@@ -7,8 +7,9 @@ update this file in the same change.
 ## What this is
 
 **Sshivo** is a lightweight desktop SSH client (a Termius-style app) written in Go with a Svelte UI, built on
-**Wails v2** (Go backend + WebView2 window, no Electron, ~16 MB exe). "Sshivo" is a **placeholder name**; the owner
-will pick the real one later (module `sshivo`, window title, data dir and exe name all use it).
+**Wails v2** (Go backend + WebView2 window, no Electron, ~16 MB exe). The name was `Kestrel` until the owner chose
+**Sshivo** (a pun on SSH + Shiva); module `sshivo`, window title, data dir and exe name all use it. Licensed
+Apache-2.0 (`LICENSE`). The repo is `github.com/Mokshj204/sshivo`.
 
 Never copy Termius branding
 or its colour palette (default theme is "Ember": dark `#1b1a1f`, accent amber `#ff9e64`).
@@ -68,7 +69,8 @@ snippets), `settings.json`, `vault.json`, `known_hosts`, `themes\`, `fonts\`, `l
   content. Check the app by launching it and inspecting the process/window title and data dir instead.
 - The Edit and Write tools refuse to change an existing file you have not **Read** in this session. Read first.
 - `wails.json` must not carry an author name/email (the template once filled in someone else's).
-- Keep colours in CSS variables from the theme; do not hard-code colours in components.
+- Keep colours in CSS variables from the theme; do not hard-code colours in components. The one exception is the
+  logo's brand red in `Logo.svelte`.
 - Be honest in reports about what is untested (below).
 - Never leave a test instance of the app running; stop it. If hardening ever blocks termination, see Security.
 
@@ -83,9 +85,12 @@ sshivo/
 ├── api_files.go       SFTP operations + local file system helpers + file/folder pickers
 ├── api_vault.go       Vault create/unlock/lock/reset, keys, host passwords, deploy key
 ├── api_recovery.go    USB recovery key: create/save/find/read/recover/remove, removable drives
+├── api_drop.go        Drag-and-drop upload: PrepareDrop / StartDrop / ScpCommand
 ├── api_fido.go        Security-key (FIDO2) status, generate key, cancel
 ├── api_themes.go      Theme/font list/get/save/delete/import, open folders
 ├── wails.json         Wails project config
+├── branding/          Logo masters (SVG): symbol, light/dark app icon, symbol on light/dark; renders/ = PNG previews
+├── LICENSE            Apache-2.0
 ├── ROADMAP.md  README.md  THIRD_PARTY_NOTICES.md  CLAUDE.md
 ├── internal/
 │   ├── paths/         Data-dir resolution (SSHIVO_HOME, portable, user config dir)
@@ -93,7 +98,8 @@ sshivo/
 │   ├── store/         data.json + settings.json with atomic writes
 │   ├── vault/         Encrypted vault v2 (keys, host passwords, cloud creds, recovery key)
 │   ├── secmem/        Locked/encrypted memory buffer for the vault data key + process hardening
-│   ├── sshx/          SSH client: auth, dial/jump chain, sessions, forwards, SFTP, host keys, sk keys, key tools
+│   ├── sshx/          SSH client: auth, dial/jump chain, connection pool, sessions, forwards, SFTP, drop helpers
+│   │                  (cwd.go, scpcmd.go), host keys, sk keys, key tools
 │   ├── termx/         Terminal interface + output Sink (batching); local PTY; serial
 │   ├── fido/          libfido2 loader and API (Windows impl embeds DLLs under native/, stubs elsewhere)
 │   ├── themes/        Theme manager, validation, file watcher, fonts; samples/*.json embedded
@@ -107,7 +113,9 @@ sshivo/
         ├── store.svelte.ts        The single `app` $state object + actions (refresh, openHost, tabs, dialogs, toasts, event wiring)
         ├── theme.ts               Applies a theme as CSS variables, fonts (@font-face from /_fonts/), xterm theme
         ├── Terminal.svelte        xterm.js instance bound to one Go terminal
-        ├── PaneTree / TermTab     Split panes, broadcast, per-tab toolbar
+        ├── PaneTree / TermTab     Split panes (flat id-keyed list, so a split never remounts a pane), broadcast, toolbar
+        ├── DropCard.svelte        Floating card for file-drop uploads (progress, destination, scp command)
+        ├── Logo.svelte            The mark; left S follows `--text`, right S is the brand red (lighter on dark themes)
         ├── TabBar.svelte          Horizontal OR vertical tabs, drag reorder, Home pinned first
         ├── Home.svelte            Sidebar + routes to views/
         ├── SftpTab.svelte         Dual-pane file manager, transfer queue, text editor
@@ -139,12 +147,47 @@ for pwsh/powershell/cmd/Git Bash/WSL), `serial`. Optional session logging to `lo
 - `auth.go`: order is explicit key (vault `KeyID` or file `KeyPath`) → ssh-agent (Windows OpenSSH pipe or `SSH_AUTH_SOCK`)
   → default `~/.ssh` keys (only unencrypted ones) → password → keyboard-interactive.
 - `conn.go`: dial with jump-host chain (`JumpHostID`, loop guard, max 8), keepalive (`keepalive@openssh.com`).
+- `pool.go`: **connection pool** (see below). Terminals, SFTP and forwards all get their connection from it.
 - `session.go`: shell session with PTY, auto-reconnect with backoff, startup command, agent forwarding.
   States: `connecting | connected | reconnecting | closed | error`.
-- `forward.go` (local/remote/dynamic SOCKS5, one connection per host), `sftp.go` (own connection per SFTP tab,
-  3 concurrent transfers), `hostkeys.go` (trust-on-first-use, `known_hosts` in the data dir), `keytool.go`
+- `forward.go` (local/remote/dynamic SOCKS5, pooled connection), `sftp.go` (pooled connection, 3 concurrent
+  transfers), `hostkeys.go` (trust-on-first-use, `known_hosts` in the data dir), `keytool.go`
   (generate/import keys, deploy to `authorized_keys`, test connection), `importconf.go` (`~/.ssh/config` import),
   `sk.go` (FIDO2 `sk-ssh-ed25519` / `sk-ecdsa` signer and key-file import).
+
+### Connection pool (`internal/sshx/pool.go`)
+Works like OpenSSH ControlMaster. `Env.Acquire(ctx, sid, host)` returns a `*Lease` on a shared `ssh.Client`; it dials
+only if no live connection exists for the same `poolKey` (username, address, port, auth method, key, jump host,
+agent-forward). The first pane authenticates and answers prompts; every other pane, SFTP tab, port forward and drop
+upload just opens another channel on it, so **splitting a pane never asks for a password again**. Simultaneous callers
+wait for the same dial. `Lease.Close()` releases the hold and the connection closes when the last lease goes;
+`Lease.Done()` fires when it dies (sessions use it to reconnect). `Env.OpenConnections()` counts live pooled
+connections (one per server, not per pane) and drives the quit confirmation. Agent forwarding is set up once per
+connection (`Lease.ForwardAgent`). Callers must not close the shared `ssh.Client` directly.
+
+### Quit confirmation (`app.go` `beforeClose`)
+Wails `OnBeforeClose` shows a Yes/No `MessageDialog` when `OpenConnections() > 0` ("N SSH connection(s) still open.
+Quit and close all connections?"). Windows returns the literal "Yes"/"No", not custom button labels, so `beforeClose`
+accepts "Yes", "Quit", "Ok" and "OK". Local terminals do not count.
+
+### Drag-and-drop upload (`api_drop.go`, `internal/sshx/cwd.go`, `scpcmd.go`, `DropCard.svelte`)
+Dropping files or folders from Explorer onto an SSH pane uploads them to the folder the shell is currently in.
+- **Window setup** (`main.go`): `DragAndDrop{EnableFileDrop: true, DisableWebViewDrop: true}`. The frontend registers
+  `OnFileDrop` once in `store.svelte.ts` `init`; `leafAt(x,y)` finds the pane under the pointer via `data-leaf` on the
+  leaf div in `PaneTree.svelte`. Without `DisableWebViewDrop` WebView2 just opens the file.
+- **Where it goes**: each SSH shell is started with env var `LC_SSHIVO_PANE=<pane id>`
+  (`paneEnv`, set with `sess.Setenv` in `session.go`; servers only accept `LC_*` by default). `Session.Cwd` runs a
+  `sh -c` script over a fresh channel that finds the shell by that variable in `/proc/<pid>/environ` and reads
+  `/proc/<pid>/cwd` (source `session`, exact). Fallback: a shell whose `SSH_CONNECTION` matches our local port (source
+  `connection`, skipped when the host uses a jump host). Linux servers only; elsewhere it falls back to the SFTP home
+  directory. 6 s timeout.
+- **Flow**: `PrepareDrop(termID, paths)` returns a `DropPlan` {dest, source, names, command}. If `source` is `session`
+  the upload starts at once; otherwise a confirm card with an editable destination appears (`refreshDropCommand` calls
+  `ScpCommand` as the destination changes). `StartDrop` queues the transfer on an SFTP session named `drop-<termID>`
+  (on the pooled connection, closed in `CloseTerm`), so progress shows in the same `transfer:update` events.
+- **scp command**: `Env.ScpCommand` only *builds* the equivalent `scp` line for the user to see/copy (adds `-r` for
+  folders, `-P`, `-i`, `-J`; double-quoted on Windows). Sshivo never runs it; the upload itself is SFTP.
+- `DropCard` closes 6 s after a fully successful upload; the Cancel button stops the transfers.
 
 ### Vault (`internal/vault`, file `vault.json`)
 - v2 format: a random 32-byte **data key** (DEK) lives in a `secmem.Buf`. It is wrapped by a **password slot**
@@ -196,10 +239,13 @@ Tabs are `TermTab` (a tree of split `Leaf`/`Split` panes) or `SftpTab`; all stay
 
 Tested: unit tests for vault (create/unlock/recovery/tamper/old format/no plaintext on disk), secmem (including
 nested `Use`), fido (DLL load, software-authenticator signing checked with `x/crypto`'s own sk verification), sshx
-(sk key parsing/signing); `go vet` clean for Windows, Linux and macOS targets; frontend builds; the exe launches,
+(sk key parsing/signing), the connection pool (`pool_test.go`: one dial shared by many leases, last lease closes it,
+`OpenConnections` counts a shared connection once, in-process test SSH server); `go vet` clean for Windows, Linux and macOS targets; frontend builds; the exe launches,
 shows the window, creates its data dir, and hardening behaves as described.
 
-**Never tested** (say so when reporting): connecting to any real SSH server, SFTP, port forwards, jump hosts,
+**Never tested** (say so when reporting): connecting to a real SSH server (only the in-process test server), the
+drop-upload working-directory detection against a real Linux server (the owner confirmed drops work), the quit dialog
+beyond the owner's check, SFTP, port forwards, jump hosts,
 auto-reconnect, serial ports, cloud APIs (DigitalOcean/AWS/Azure), a real FIDO2 hardware key, running on Linux or
 macOS, the UI flows by hand beyond launch (no interactive UI test harness exists), and the USB recovery flow with a
 physical removable drive. There are no frontend tests.
