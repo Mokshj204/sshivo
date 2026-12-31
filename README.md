@@ -35,3 +35,7 @@ developers and agents are in CLAUDE.md.
     wails dev            # live development
 
 Data lives in `%AppData%\sshivo` (set `SSHIVO_HOME` to override, or put a `sshivo-data` folder next to the exe for portable mode).
+
+## License
+
+Sshivo is licensed under the [Apache License 2.0](LICENSE). Third-party components keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
