@@ -521,9 +521,13 @@
           ondrop={(e) => dropOn(e, '')}
         >
           <button class="caret" onclick={() => toggle('__none')} aria-expanded={!collapsed['__none']} aria-label="Toggle ungrouped">{collapsed['__none'] ? '▸' : '▾'}</button>
-          <button class="gname" onclick={() => toggle('__none')}>Ungrouped</button>
+          <button class="gname" onclick={() => toggle('__none')}>{app.groups.length ? 'Ungrouped' : 'All hosts'}</button>
           <span class="muted count">{ungrouped.length}</span>
+          <button class="btn sm ghost newgroup" onclick={() => newGroup()} title="Create a group, then drag hosts onto it">+ New group</button>
         </div>
+        {#if !app.groups.length && !filterActive}
+          <div class="muted hint-empty">Want folders? Create a group, then drag hosts onto it, or pick a group in a host's Edit form.</div>
+        {/if}
         {#if !collapsed['__none'] || filterActive}
           {#if ungrouped.length}
             <div class="list">
@@ -641,6 +645,7 @@
   .swatches { display: flex; gap: 6px; align-items: center; padding: 4px 8px 8px 26px; }
   .sw { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--outline); cursor: pointer; padding: 0; }
   .sw.sel, .sw:hover { border-color: var(--text); }
+  .newgroup { margin-left: auto; }
   .hint-empty { padding: 6px 28px; font-size: .9em; }
 
   .host { cursor: default; outline: none; }
