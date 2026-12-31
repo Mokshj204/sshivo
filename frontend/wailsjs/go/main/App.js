@@ -18,6 +18,10 @@ export function ChangeVaultPassword(arg1, arg2) {
   return window['go']['main']['App']['ChangeVaultPassword'](arg1, arg2);
 }
 
+export function CheckHosts() {
+  return window['go']['main']['App']['CheckHosts']();
+}
+
 export function ClearFinishedTransfers() {
   return window['go']['main']['App']['ClearFinishedTransfers']();
 }
@@ -272,6 +276,10 @@ export function RemoveRecoveryKey() {
 
 export function RenameKey(arg1, arg2) {
   return window['go']['main']['App']['RenameKey'](arg1, arg2);
+}
+
+export function RepairImportedHosts() {
+  return window['go']['main']['App']['RepairImportedHosts']();
 }
 
 export function ResetVault() {

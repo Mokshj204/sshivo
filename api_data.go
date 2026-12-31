@@ -98,6 +98,37 @@ func (a *App) TestHost(id string) (string, error) {
 
 // ---- known hosts ----
 
+// CheckHosts runs static checks (no network) on every saved SSH host and returns the problems per host id.
+func (a *App) CheckHosts() map[string][]sshx.HostIssue {
+	var keys map[string]bool
+	if a.vault.Unlocked() {
+		keys = map[string]bool{}
+		for _, k := range a.vault.Keys() {
+			keys[k.ID] = true
+		}
+	}
+	return sshx.CheckHosts(a.store.Data().Hosts, keys)
+}
+
+// RepairImportedHosts fixes hosts imported by an older version, which were all given the key file
+// ~/.ssh/identity that ssh_config only names as a default. It returns how many hosts were changed.
+func (a *App) RepairImportedHosts() (int, error) {
+	var fix []model.Host
+	for _, h := range a.store.Data().Hosts {
+		if h.Source == "sshconfig" && h.Auth == "key" && h.KeyID == "" && h.KeyPath == "~/.ssh/identity" {
+			if _, err := os.Stat(sshx.ExpandHome(h.KeyPath)); err != nil {
+				h.Auth, h.KeyPath = "auto", ""
+				fix = append(fix, h)
+			}
+		}
+	}
+	if len(fix) == 0 {
+		return 0, nil
+	}
+	_, err := a.store.SaveHosts(fix)
+	return len(fix), err
+}
+
 func (a *App) KnownHosts() []sshx.KnownHost { return sshx.ListKnownHosts() }
 func (a *App) ForgetKnownHost(host string, port int) { sshx.ForgetHost(host, port) }
 

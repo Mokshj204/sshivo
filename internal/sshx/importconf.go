@@ -45,14 +45,24 @@ func ImportSSHConfig(file string) ([]model.Host, error) {
 			if alias == "" || strings.ContainsAny(alias, "*?!") || byAlias[alias] != nil {
 				continue
 			}
-			get := func(k string) string { v, _ := cfg.Get(alias, k); return v }
+			// Only values the file really sets: ssh_config.Get fills in defaults (notably IdentityFile
+			// "~/.ssh/identity"), which would make every host look key-based with a key that does not exist.
+			get := func(k string) string {
+				if v, _ := cfg.GetAll(alias, k); len(v) > 0 {
+					return strings.TrimSpace(v[0])
+				}
+				return ""
+			}
 			h := &model.Host{
-				ID: store.NewID(), Label: alias, Kind: "ssh", Address: get("HostName"),
+				ID: store.NewID(), Label: alias, Kind: "ssh", Address: strings.ReplaceAll(get("HostName"), "%h", alias),
 				Username: get("User"), Auth: "auto", Source: "sshconfig", Created: now,
 				AgentForward: strings.EqualFold(get("ForwardAgent"), "yes"),
 			}
 			if h.Address == "" {
 				h.Address = alias
+			}
+			if pc := get("ProxyCommand"); pc != "" && !strings.EqualFold(pc, "none") && get("ProxyJump") == "" {
+				h.Notes = ProxyCommandNote + pc
 			}
 			if p, err := strconv.Atoi(get("Port")); err == nil && p > 0 {
 				h.Port = p
@@ -60,7 +70,7 @@ func ImportSSHConfig(file string) ([]model.Host, error) {
 				h.Port = 22
 			}
 			if id := get("IdentityFile"); id != "" {
-				h.KeyPath = id
+				h.KeyPath = expandTokens(id, alias, h.Address, h.Username)
 				h.Auth = "key"
 			}
 			if n, err := strconv.Atoi(get("ServerAliveInterval")); err == nil {
@@ -84,4 +94,14 @@ func ImportSSHConfig(file string) ([]model.Host, error) {
 		out = append(out, *h)
 	}
 	return out, nil
+}
+
+// ProxyCommandNote starts the notes of an imported host that relies on a ProxyCommand, which Sshivo cannot run.
+const ProxyCommandNote = "ProxyCommand (not supported by Sshivo): "
+
+// expandTokens resolves the ssh_config tokens that commonly appear in IdentityFile.
+func expandTokens(v, alias, host, user string) string {
+	home, _ := os.UserHomeDir()
+	r := strings.NewReplacer("%d", home, "%h", host, "%n", alias, "%r", user, "%%", "%")
+	return r.Replace(v)
 }

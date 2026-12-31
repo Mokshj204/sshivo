@@ -253,3 +253,6 @@ func (e *Env) savedHost(id string) bool {
 	_, ok := e.Store.Host(id)
 	return ok
 }
+
+// ExpandHome resolves a leading ~ to the user's home directory.
+func ExpandHome(p string) string { return expandHome(p) }

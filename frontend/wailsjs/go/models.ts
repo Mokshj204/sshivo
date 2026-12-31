@@ -426,7 +426,6 @@ export namespace model {
 	    keepAlive: number;
 	    autoReconnect: boolean;
 	    reconnectMax: number;
-	    confirmClose: boolean;
 	    logSessions: boolean;
 	    rememberVault: boolean;
 	    autoLockMinutes: number;
@@ -460,7 +459,6 @@ export namespace model {
 	        this.keepAlive = source["keepAlive"];
 	        this.autoReconnect = source["autoReconnect"];
 	        this.reconnectMax = source["reconnectMax"];
-	        this.confirmClose = source["confirmClose"];
 	        this.logSessions = source["logSessions"];
 	        this.rememberVault = source["rememberVault"];
 	        this.autoLockMinutes = source["autoLockMinutes"];

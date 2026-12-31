@@ -62,10 +62,9 @@
         on<string>('term:data:' + id, (b64) => term.write(b64ToBytes(b64))),
         on<{ state: string; message: string }>('term:state:' + id, (s) => {
           setState(s.state, s.message)
-          if (s.state === 'closed' && s.message === '') {
-            // clean exit (e.g. `exit`): close the pane unless the user wants to read output
-            if (app.settings.confirmClose === false) onclose()
-          }
+          // The shell ended on its own (e.g. you typed `exit`): just close the pane, no card.
+          // Errors and unexpected drops still show the card so you can read why and reconnect.
+          if (s.state === 'closed' && (s.message === '' || s.message === 'Process exited')) onclose()
         }),
       )
       const st = await api.TermState(id)

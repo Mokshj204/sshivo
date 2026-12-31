@@ -11,6 +11,7 @@
 
   let query = $state('')
   let tagFilter = $state('')
+  let problemsOnly = $state(false)
   let busy = $state<Record<string, boolean>>({})
   let colorFor = $state('') // group id whose swatch row is open
   let dragOver = $state('') // group id (or '__none') being hovered by a dragged host
@@ -34,12 +35,26 @@
 
   // ---------- derived data ----------
 
-  const filterActive = $derived(query.trim() !== '' || tagFilter !== '')
+  const filterActive = $derived(query.trim() !== '' || tagFilter !== '' || problemsOnly)
+  const problemHosts = $derived(app.hosts.filter((h) => app.issues[h.id]?.length))
+  const errorCount = $derived(problemHosts.filter((h) => app.issues[h.id].some((i) => i.level === 'error')).length)
+  const fixable = $derived(app.hosts.filter((h) => h.source === 'sshconfig' && h.auth === 'key' && h.keyPath === '~/.ssh/identity').length)
+  const worst = (h: Host) => (app.issues[h.id]?.some((i) => i.level === 'error') ? 'error' : app.issues[h.id]?.length ? 'warn' : '')
+  const issueText = (h: Host) => (app.issues[h.id] ?? []).map((i) => '• ' + i.msg).join('\n')
+
+  async function repair() {
+    await guard(async () => {
+      const n = await api.RepairImportedHosts()
+      await refresh()
+      toast(n ? `Fixed ${n} imported host${n === 1 ? '' : 's'}` : 'Nothing to fix', n ? 'ok' : 'info')
+    })
+  }
   const allTags = $derived([...new Set(app.hosts.flatMap((h) => h.tags ?? []))].sort((a, b) => a.localeCompare(b)))
   const groupIds = $derived(new Set(app.groups.map((g) => g.id)))
 
   function matches(h: Host, q: string) {
     if (tagFilter && !(h.tags ?? []).includes(tagFilter)) return false
+    if (problemsOnly && !app.issues[h.id]?.length) return false
     if (!q) return true
     const hay = [h.label, h.address, h.username, ...(h.tags ?? [])].join('\n').toLowerCase()
     return hay.includes(q)
@@ -317,8 +332,9 @@
   >
     <span class="dot" style:background={h.color || undefined}></span>
     <div class="grow">
-      <div class="name">{h.label}</div>
+      <div class="name">{h.label}{#if worst(h)}<span class="flag {worst(h)}" title={issueText(h)} aria-label="Problems: {issueText(h)}">{worst(h) === 'error' ? '✕' : '!'}</span>{/if}</div>
       <div class="sub muted mono">{sub(h)}</div>
+      {#if app.issues[h.id]?.length}<div class="why {worst(h)}">{app.issues[h.id][0].msg}{app.issues[h.id].length > 1 ? ` (+${app.issues[h.id].length - 1} more)` : ''}</div>{/if}
     </div>
     <div class="tags">
       {#each h.tags ?? [] as t}
@@ -439,6 +455,14 @@
       {#if connectHint}<span class="hint">{connectHint}</span>{/if}
     </div>
   </div>
+
+  {#if problemHosts.length}
+    <div class="problems" role="status">
+      <span><b>{problemHosts.length}</b> host{problemHosts.length === 1 ? '' : 's'} with problems{errorCount ? `, ${errorCount} that cannot connect as saved` : ''}. Static checks only: nothing was contacted.</span>
+      <button class="btn sm" class:primary={!problemsOnly} onclick={() => (problemsOnly = !problemsOnly)}>{problemsOnly ? 'Show all hosts' : 'Show only these'}</button>
+      {#if fixable}<button class="btn sm primary" onclick={repair} title="Imported hosts were given a key file that does not exist. Switch them back to automatic sign-in.">Fix {fixable} imported</button>{/if}
+    </div>
+  {/if}
 
   {#if tagFilter || allTags.length}
     <div class="tagrow">
@@ -579,6 +603,14 @@
   .moremenu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 190px; background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-sm); box-shadow: 0 8px 28px var(--shadow); padding: 4px; z-index: 50; }
   .moremenu button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 7px 12px; border-radius: 4px; cursor: pointer; color: var(--text); font: inherit; }
   .moremenu button:hover { background: var(--surface-hover); }
+  .problems { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 12px; margin-bottom: 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--outline); }
+  .problems span { flex: 1; min-width: 220px; }
+  .flag { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 8px; border-radius: 50%; font-size: 11px; font-weight: 800; vertical-align: 1px; color: var(--on-accent); }
+  .flag.error { background: var(--danger); }
+  .flag.warn { background: var(--warning); }
+  .why { font-size: .85em; margin-top: 2px; }
+  .why.error { color: var(--danger); }
+  .why.warn { color: var(--warning); }
   .tagrow { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
   .welcome { max-width: 640px; margin: 48px auto 0; text-align: center; color: var(--secondary); }
   .welcome svg { color: var(--dim); margin-bottom: 6px; }

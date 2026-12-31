@@ -155,6 +155,20 @@ for pwsh/powershell/cmd/Git Bash/WSL), `serial`. Optional session logging to `lo
   (generate/import keys, deploy to `authorized_keys`, test connection), `importconf.go` (`~/.ssh/config` import),
   `sk.go` (FIDO2 `sk-ssh-ed25519` / `sk-ecdsa` signer and key-file import).
 
+### Host checks and ssh_config import
+- `importconf.go` must read only values the file actually sets (`cfg.GetAll`), never `cfg.Get`: the library supplies
+  defaults such as `IdentityFile ~/.ssh/identity`, which once made every imported host key-based with a missing key.
+  A `ProxyCommand` (not supported) is recorded in the host's notes with the prefix `ProxyCommandNote`.
+- `hostcheck.go` `CheckHosts` runs **static** checks (no network): empty or malformed address, bad port, missing /
+  public-key / non-key key file, deleted vault key (only when the vault is unlocked), broken or looping jump hosts,
+  ProxyCommand, no username (warning). `App.CheckHosts()` feeds `app.issues`; `HostsView` shows a flag per host, a
+  banner with a "show only these" filter and `RepairImportedHosts` (resets the bogus `~/.ssh/identity` key).
+
+### Closing sessions
+When a shell ends by itself (`exit`: state `closed` with message "" or "Process exited") the pane closes with no card or
+dialog, and the tab closes with its last pane. Failures and unexpected drops still show the Reconnect/Close card.
+There is no "close this session?" confirmation any more; the only prompt is the quit confirmation above.
+
 ### Connection pool (`internal/sshx/pool.go`)
 Works like OpenSSH ControlMaster. `Env.Acquire(ctx, sid, host)` returns a `*Lease` on a shared `ssh.Client`; it dials
 only if no live connection exists for the same `poolKey` (username, address, port, auth method, key, jump host,

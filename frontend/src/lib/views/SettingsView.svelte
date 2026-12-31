@@ -112,10 +112,6 @@
       </div>
     {/if}
 
-    <label class="check" style="margin-top:12px">
-      <input type="checkbox" checked={s.confirmClose} onchange={(e) => save({ confirmClose: e.currentTarget.checked })} />
-      Ask before closing a tab with a running session
-    </label>
   </section>
 
   <!-- ===================== Terminal ===================== -->

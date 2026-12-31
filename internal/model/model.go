@@ -86,7 +86,6 @@ type Settings struct {
 	KeepAlive        int     `json:"keepAlive"`
 	AutoReconnect    bool    `json:"autoReconnect"`
 	ReconnectMax     int     `json:"reconnectMax"`
-	ConfirmClose     bool    `json:"confirmClose"`
 	LogSessions      bool    `json:"logSessions"`
 	RememberVault    bool    `json:"rememberVault"`
 	AutoLockMinutes  int     `json:"autoLockMinutes"`
@@ -101,7 +100,7 @@ func DefaultSettings() Settings {
 		UIFontSize: 13, TermFontSize: 14, LineHeight: 1.15,
 		CursorStyle: "bar", CursorBlink: true, Scrollback: 10000,
 		CopyOnSelect: false, RightClickPaste: true, GPURendering: true,
-		KeepAlive: 30, AutoReconnect: true, ReconnectMax: 5, ConfirmClose: true,
+		KeepAlive: 30, AutoReconnect: true, ReconnectMax: 5,
 	}
 }
 

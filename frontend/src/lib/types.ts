@@ -20,6 +20,11 @@ export interface SerialConfig {
   flowControl?: string
 }
 
+export interface HostIssue {
+  level: 'error' | 'warn'
+  msg: string
+}
+
 export interface Host {
   id: string
   label: string
@@ -85,7 +90,6 @@ export interface Settings {
   keepAlive: number
   autoReconnect: boolean
   reconnectMax: number
-  confirmClose: boolean
   logSessions: boolean
   rememberVault: boolean
   autoLockMinutes: number

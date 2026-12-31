@@ -4,7 +4,7 @@ import { OnFileDrop } from '../../wailsjs/runtime/runtime'
 import { applyFonts, applyTheme, loadTheme } from './theme'
 import type {
   DropPlan,
-  FontFile, ForwardState, Group, Host, KeyInfo, Leaf, PaneNode, PaneSpec, Prompt, Settings, Snippet,
+  FontFile, ForwardState, Group, Host, HostIssue, KeyInfo, Leaf, PaneNode, PaneSpec, Prompt, Settings, Snippet,
   Tab, TermTab, Theme, ThemeInfo, Transfer, VaultStatus,
 } from './types'
 
@@ -47,6 +47,7 @@ export const app = $state({
   groups: [] as Group[],
   snippets: [] as Snippet[],
   keys: [] as KeyInfo[],
+  issues: {} as Record<string, HostIssue[]>,
   settings: {} as Settings,
   vault: { exists: false, unlocked: false, hasRecovery: false } as VaultStatus,
   theme: null as Theme | null,
@@ -86,6 +87,7 @@ export async function refresh() {
   app.platform = st.platform
   if (st.vault.unlocked) app.keys = (await api.ListKeys()) ?? []
   else app.keys = []
+  app.issues = (await api.CheckHosts()) ?? {}
 }
 
 export async function refreshThemes() {
@@ -223,9 +225,6 @@ export function closeTab(id: string) {
 export async function requestCloseTab(id: string) {
   const t = app.tabs.find((x) => x.id === id)
   if (!t) return
-  if (t.kind === 'term' && app.settings.confirmClose && leaves(t.root).some((l) => app.termStates[l.id] === 'connected')) {
-    if (!(await confirmDialog('Close this session?', 'The connection will be closed.', 'Close', true))) return
-  }
   closeTab(id)
 }
 

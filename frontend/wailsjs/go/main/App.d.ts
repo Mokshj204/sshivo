@@ -17,6 +17,8 @@ export function CancelTransfer(arg1:string):Promise<void>;
 
 export function ChangeVaultPassword(arg1:string,arg2:string):Promise<void>;
 
+export function CheckHosts():Promise<Record<string, Array<sshx.HostIssue>>>;
+
 export function ClearFinishedTransfers():Promise<void>;
 
 export function ClipboardGet():Promise<string>;
@@ -144,6 +146,8 @@ export function RemovableDrives():Promise<Array<drives.Drive>>;
 export function RemoveRecoveryKey():Promise<void>;
 
 export function RenameKey(arg1:string,arg2:string):Promise<void>;
+
+export function RepairImportedHosts():Promise<number>;
 
 export function ResetVault():Promise<void>;
 
