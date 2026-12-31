@@ -8,6 +8,7 @@ import (
 
 	"sshivo/internal/model"
 	"sshivo/internal/paths"
+	"sshivo/internal/sshx"
 	"sshivo/internal/store"
 	"sshivo/internal/termx"
 )
@@ -28,27 +29,14 @@ func (a *App) OpenSSH(hostID string, cols, rows int) (string, error) {
 // OpenQuick connects to "user@host:port" without saving it.
 func (a *App) OpenQuick(target string, cols, rows int) (string, error) {
 	a.touch()
-	target = strings.TrimSpace(target)
-	if target == "" {
-		return "", errors.New("type something like user@server or server:2222")
+	t, err := sshx.ParseTarget(target)
+	if err != nil {
+		return "", err
 	}
-	h := model.Host{ID: store.NewID(), Label: target, Kind: "ssh", Auth: "auto", Port: 22}
-	if i := strings.LastIndex(target, "@"); i >= 0 {
-		h.Username, target = target[:i], target[i+1:]
-	}
-	if i := strings.LastIndex(target, ":"); i > 0 && !strings.Contains(target[i:], "]") {
-		p := 0
-		for _, c := range target[i+1:] {
-			if c < '0' || c > '9' {
-				return "", errors.New("invalid port")
-			}
-			p = p*10 + int(c-'0')
-		}
-		h.Port, target = p, target[:i]
-	}
-	h.Address = strings.Trim(target, "[]")
-	if h.Address == "" {
-		return "", errors.New("missing server address")
+	h := model.Host{ID: store.NewID(), Label: strings.TrimSpace(target), Kind: "ssh", Auth: "auto", Port: t.Port,
+		Username: t.User, Address: t.Address, KeyPath: t.KeyPath, AgentForward: t.AgentForward}
+	if t.KeyPath != "" {
+		h.Auth = "key"
 	}
 	return a.startSSH(h, cols, rows)
 }

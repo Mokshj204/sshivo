@@ -74,3 +74,32 @@ func TestCheckHosts(t *testing.T) {
 		t.Errorf("nouser: %v", is)
 	}
 }
+
+func TestParseTarget(t *testing.T) {
+	ok := []struct {
+		in   string
+		want Target
+	}{
+		{"terminal.shop", Target{Address: "terminal.shop", Port: 22}},
+		{"ssh terminal.shop", Target{Address: "terminal.shop", Port: 22}},
+		{"  SSH   me@host.com ", Target{User: "me", Address: "host.com", Port: 22}},
+		{"host:2222", Target{Address: "host", Port: 2222}},
+		{"ssh -p 2200 -l bob host", Target{User: "bob", Address: "host", Port: 2200}},
+		{"ssh -i ~/.ssh/k -A u@h", Target{User: "u", Address: "h", Port: 22, KeyPath: "~/.ssh/k", AgentForward: true}},
+		{"ssh://u@h:2022/", Target{User: "u", Address: "h", Port: 2022}},
+		{"[::1]:2222", Target{Address: "::1", Port: 2222}},
+		{"fe80::1", Target{Address: "fe80::1", Port: 22}},
+		{"ssh -tt host", Target{Address: "host", Port: 22}},
+	}
+	for _, c := range ok {
+		got, err := ParseTarget(c.in)
+		if err != nil || got != c.want {
+			t.Errorf("%q: got %+v, %v; want %+v", c.in, got, err, c.want)
+		}
+	}
+	for _, in := range []string{"", "ssh", "ssh -p", "ssh -p x host", "ssh -X host", "ssh host ls -la", "host:99999"} {
+		if _, err := ParseTarget(in); err == nil {
+			t.Errorf("%q should fail", in)
+		}
+	}
+}

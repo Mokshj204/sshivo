@@ -164,6 +164,9 @@ for pwsh/powershell/cmd/Git Bash/WSL), `serial`. Optional session logging to `lo
   ProxyCommand, no username (warning). `App.CheckHosts()` feeds `app.issues`; `HostsView` shows a flag per host, a
   banner with a "show only these" filter and `RepairImportedHosts` (resets the bogus `~/.ssh/identity` key).
 
+### Quick connect (`sshx.ParseTarget`, `App.OpenQuick`)
+The Hosts search box connects without saving when you type `user@host:port` or a pasted `ssh` command (`ssh -p 2222 -i key user@host`). `ParseTarget` accepts `-p -l -i -A` and a few harmless flags, rejects other options and trailing remote commands with a clear message, and handles `ssh://` and bracketed IPv6.
+
 ### Logins that give no shell (GitHub, git-shell, SFTP-only)
 `Session.once` treats these as **signed in**, not as failures: a refused PTY is noted in the terminal and the shell
 request still goes ahead (like OpenSSH); a refused shell or session channel, or a server that ends the session within

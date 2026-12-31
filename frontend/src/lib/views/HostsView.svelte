@@ -185,7 +185,7 @@
   function submitSearch() {
     const t = query.trim()
     if (!t) return
-    const looksLikeTarget = /^[^\s@]+@[^\s@]+/.test(t)
+    const looksLikeTarget = /^[^\s@]+@[^\s@]+/.test(t) || /^ssh\s+\S/i.test(t)
     const exact = filtered.find((h) => h.label.toLowerCase() === t.toLowerCase() || h.address.toLowerCase() === t.toLowerCase())
     if (exact) return openHost(exact)
     if (looksLikeTarget || filtered.length === 0) {
@@ -444,7 +444,7 @@
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
       <input
         class="input"
-        placeholder="Search hosts, or type user@host:port and press Enter to connect"
+        placeholder="Search hosts, or type user@host:port (or a full ssh command) and press Enter to connect"
         aria-label="Search hosts or quick connect"
         bind:value={query}
         onkeydown={(e) => {
