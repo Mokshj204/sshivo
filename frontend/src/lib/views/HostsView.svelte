@@ -326,7 +326,7 @@
     draggable="true"
     ondragstart={(e) => dragStart(e, h)}
     ondragend={dragEnd}
-    ondblclick={() => openHost(h)}
+    onclick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select')) openHost(h) }}
     onkeydown={(e) => rowKey(e, h)}
     aria-label="Host {h.label}. Press Enter to connect."
   >
@@ -418,7 +418,7 @@
   <header class="phead">
     <div>
       <h1>Hosts</h1>
-      <p class="sub">{app.hosts.length} saved connection{app.hosts.length === 1 ? '' : 's'} · double-click a host to connect</p>
+      <p class="sub">{app.hosts.length} saved connection{app.hosts.length === 1 ? '' : 's'} · click a host to connect</p>
     </div>
     <div class="pactions">
       <button class="btn" onclick={() => openLocal(app.settings.defaultShell)}>Local terminal</button>
