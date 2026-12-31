@@ -1,11 +1,11 @@
 <script lang="ts">
   import { api, errText } from './api'
-  import { app, confirmDialog, refresh, toast } from './store.svelte'
+  import { app, confirmDialog, refresh, toast, vaultDialogClosed } from './store.svelte'
   import type { RecoveryFile } from './types'
 
   let pw = $state('')
   let pw2 = $state('')
-  let remember = $state(false)
+  let remember = $state(true)
   let busy = $state(false)
   let error = $state('')
 
@@ -21,6 +21,7 @@
     app.vaultModal = false
     pw = pw2 = error = code = note = ''
     recovering = false
+    vaultDialogClosed()
   }
 
   async function startRecovery() {

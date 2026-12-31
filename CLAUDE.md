@@ -225,7 +225,7 @@ The UI shows a touch overlay from the `fido:wait` event; `CancelSecurityKey` abo
   cursorAccent,selection,ansi[16]}, fonts{ui,terminal,uiSize,terminalSize} }`. Everything is optional and falls back
   to the base. Colours are `#RRGGBB` or `#RRGGBBAA`. Limits: 64 KiB per file, 128 files, no symlinks.
 - Samples (embedded, written once, never overwritten; tracked by `.installed-themes`): Ember, Daylight, Gruvbox,
-  Gruvbox Light, Nord, Rose Pine, Rose Pine Dawn, Tokyo Night, Catppuccin Mocha.
+  Gruvbox Light, Nord, Rose Pine, Rose Pine Dawn, Tokyo Night, Catppuccin Mocha, Neon Black (pure black UI and terminal, neon ANSI). Terminal background defaults to the theme's `panel` colour unless `terminal.background` is set.
 - Fonts: ttf/otf/woff/woff2 up to 32 MB, 64 files, served at `/_fonts/<file>` and loaded with `@font-face`.
 - A file watcher (250 ms debounce) emits `themes:changed`; the UI also has a reload button.
 - Settings pick theme: `system` (uses `lightTheme`/`darkTheme` pair), `dark`, `light` or `custom` (`customTheme`).

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { api, errText } from './api'
-  import { app, refresh, toast, uid } from './store.svelte'
+  import { app, openHost, refresh, requestVault, toast, uid } from './store.svelte'
   import type { Forward, Host, SerialConfig, Shell } from './types'
 
   // Colour choices for hosts (user data, stored as hex on the host record).
@@ -173,7 +173,7 @@
     return null
   }
 
-  async function save() {
+  async function save(connect = false) {
     if (!h || saving) return
     const out = $state.snapshot(h) as Host
     out.label = out.label.trim()
@@ -214,6 +214,8 @@
       const saved: Host = (await api.SaveHost(out)) ?? out
       const id = saved.id || out.id
       if (out.kind === 'ssh' && (out.auth === 'password' || out.auth === 'auto') && password && id) {
+        // The password field is always usable: if the vault is missing or locked, ask for it right here.
+        if (!app.vault.unlocked) await requestVault()
         if (app.vault.unlocked) {
           try {
             await api.SetHostPassword(id, password)
@@ -221,11 +223,12 @@
             toast('Host saved, but the password was not: ' + errText(e), 'error')
           }
         } else {
-          toast('Host saved. Unlock the vault to store its password.', 'info')
+          toast('Host saved without its password. You will be asked for it when you connect.', 'info')
         }
       }
       await refresh()
       close()
+      if (connect) openHost(saved.id ? saved : { ...out, id })
     } catch (e) {
       error = errText(e)
     } finally {
@@ -241,7 +244,7 @@
       const t = e.target as HTMLElement
       if ((t.tagName === 'INPUT' && (t as HTMLInputElement).type !== 'checkbox') || e.ctrlKey || e.metaKey) {
         e.preventDefault()
-        save()
+        save(isNew && h?.kind !== "serial")
       }
     }
   }
@@ -298,16 +301,18 @@
                 <div class="field grow">
                   <label for="he-pw">Password{h.auth === 'auto' ? ' (optional)' : ''}</label>
                   <div class="row">
-                    <input id="he-pw" class="input grow" type="password" bind:value={password} autocomplete="new-password" disabled={!app.vault.unlocked} placeholder={app.vault.unlocked ? (hasPw ? 'Saved. Type to replace' : 'Ask when connecting') : 'Vault locked'} />
+                    <input id="he-pw" class="input grow" type="password" bind:value={password} autocomplete="new-password" placeholder={hasPw ? 'Saved. Type to replace' : 'Ask when connecting'} />
                     {#if hasPw}<button class="btn sm danger" onclick={clearPassword} disabled={!app.vault.unlocked}>Clear</button>{/if}
                   </div>
                 </div>
               {/if}
             </div>
 
-            {#if (h.auth === 'password' || h.auth === 'auto' || h.auth === 'key') && !app.vault.unlocked}
+            {#if password && !app.vault.unlocked}
+              <div class="hint gapb">{app.vault.exists ? 'The vault is locked: you will be asked to unlock it when you save.' : 'Saving a password sets up your encrypted vault first (one master password, once).'}</div>
+            {:else if h.auth === 'key' && !app.vault.unlocked}
               <div class="notice gapb">
-                <span>{app.vault.exists ? 'The vault is locked.' : 'No vault exists yet.'} Saving a password or choosing a stored key needs an unlocked vault; otherwise you are asked each time you connect.</span>
+                <span>{app.vault.exists ? 'The vault is locked.' : 'No vault exists yet.'} Choosing a stored key needs an unlocked vault.</span>
                 <button class="btn sm" onclick={() => (app.vaultModal = true)}>{app.vault.exists ? 'Unlock vault' : 'Create vault'}</button>
               </div>
             {/if}
@@ -549,7 +554,10 @@
       </div>
       <footer>
         <button class="btn" onclick={close}>Cancel</button>
-        <button class="btn primary" disabled={saving} onclick={save}>{saving ? 'Saving…' : 'Save'}</button>
+        <button class="btn" disabled={saving} onclick={() => save()}>{saving ? 'Saving…' : 'Save'}</button>
+        {#if isNew && h.kind !== 'serial'}
+          <button class="btn primary" disabled={saving} onclick={() => save(true)}>Save &amp; connect</button>
+        {/if}
       </footer>
     </div>
   </div>

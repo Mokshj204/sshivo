@@ -293,6 +293,22 @@ export function sendToTerminal(text: string, all = false) {
   return sent
 }
 
+let vaultWaiters: ((ok: boolean) => void)[] = []
+
+/** Opens the vault dialog (create or unlock) and resolves once it closes: true if the vault is now unlocked. */
+export function requestVault(): Promise<boolean> {
+  if (app.vault.unlocked) return Promise.resolve(true)
+  app.vaultModal = true
+  return new Promise((res) => vaultWaiters.push(res))
+}
+
+/** Called by the vault dialog when it closes. */
+export function vaultDialogClosed() {
+  const w = vaultWaiters
+  vaultWaiters = []
+  for (const r of w) r(app.vault.unlocked)
+}
+
 export async function ensureVault(): Promise<boolean> {
   if (app.vault.unlocked) return true
   app.vaultModal = true
