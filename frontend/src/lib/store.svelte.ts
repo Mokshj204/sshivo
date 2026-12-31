@@ -1,0 +1,343 @@
+// Global UI state (Svelte 5 runes). Import `app` and read/write its fields.
+import { api, errText, on } from './api'
+import { OnFileDrop } from '../../wailsjs/runtime/runtime'
+import { applyFonts, applyTheme, loadTheme } from './theme'
+import type {
+  DropPlan,
+  FontFile, ForwardState, Group, Host, KeyInfo, Leaf, PaneNode, PaneSpec, Prompt, Settings, Snippet,
+  Tab, TermTab, Theme, ThemeInfo, Transfer, VaultStatus,
+} from './types'
+
+export type Section =
+  | 'hosts' | 'keys' | 'snippets' | 'forwards' | 'known' | 'cloud' | 'themes' | 'settings'
+
+export interface DropState {
+  plan: DropPlan
+  paths: string[]
+  dest: string
+  command: string
+  phase: 'confirm' | 'running'
+  ids: string[]
+  error: string
+}
+
+export interface Toast {
+  id: number
+  text: string
+  kind: 'info' | 'error' | 'ok'
+}
+
+export interface DialogReq {
+  kind: 'confirm' | 'input'
+  title: string
+  message?: string
+  value?: string
+  placeholder?: string
+  okLabel?: string
+  danger?: boolean
+  resolve: (v: any) => void
+}
+
+export const app = $state({
+  ready: false,
+  version: '',
+  dataDir: '',
+  platform: 'windows',
+  hosts: [] as Host[],
+  groups: [] as Group[],
+  snippets: [] as Snippet[],
+  keys: [] as KeyInfo[],
+  settings: {} as Settings,
+  vault: { exists: false, unlocked: false, hasRecovery: false } as VaultStatus,
+  theme: null as Theme | null,
+  themes: [] as ThemeInfo[],
+  fonts: [] as FontFile[],
+
+  tabs: [] as Tab[],
+  active: 'home', // 'home' or a tab id
+  section: 'hosts' as Section,
+  editHost: null as Host | null, // non-null opens the host editor
+  prompts: [] as Prompt[],
+  toasts: [] as Toast[],
+  dialog: null as DialogReq | null,
+  palette: false,
+  vaultModal: false,
+  transfers: [] as Transfer[],
+  forwards: [] as ForwardState[],
+  termStates: {} as Record<string, string>, // leaf id -> state
+  fido: { active: false, message: '' }, // waiting for a security key touch
+  drop: null as DropState | null, // a file drop onto an SSH terminal
+})
+
+let seq = 1
+export const uid = () => 'x' + (seq++).toString(36) + Math.random().toString(36).slice(2, 7)
+
+// ---------- loading ----------
+
+export async function refresh() {
+  const st = await api.GetState()
+  app.hosts = st.data.hosts ?? []
+  app.groups = st.data.groups ?? []
+  app.snippets = st.data.snippets ?? []
+  app.settings = st.settings
+  app.vault = st.vault
+  app.version = st.version
+  app.dataDir = st.dataDir
+  app.platform = st.platform
+  if (st.vault.unlocked) app.keys = (await api.ListKeys()) ?? []
+  else app.keys = []
+}
+
+export async function refreshThemes() {
+  app.themes = (await api.ListThemes()) ?? []
+  app.fonts = (await api.ListFonts()) ?? []
+  applyFonts(app.fonts)
+  await restyle()
+}
+
+export async function restyle() {
+  const t = await loadTheme(app.settings)
+  app.theme = t
+  applyTheme(t, app.settings)
+}
+
+export async function init() {
+  await refresh()
+  await refreshThemes()
+  app.transfers = (await api.Transfers()) ?? []
+  app.forwards = (await api.ListForwards()) ?? []
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (app.settings.theme === 'system') restyle()
+  })
+  on('themes:changed', () => refreshThemes())
+  on<Prompt>('prompt', (p) => app.prompts.push(p))
+  on<string>('prompt:cancel', (id) => {
+    app.prompts = app.prompts.filter((p) => p.id !== id)
+  })
+  OnFileDrop((x, y, paths) => handleDrop(x, y, paths), false)
+  on<{ active: boolean; message: string }>('fido:wait', (e) => {
+    app.fido = { active: !!e?.active, message: e?.message ?? '' }
+  })
+  on('vault:locked', async () => {
+    await refresh()
+    toast('Vault locked after inactivity', 'info')
+  })
+  on<Transfer>('transfer:update', (t) => {
+    const i = app.transfers.findIndex((x) => x.id === t.id)
+    if (i >= 0) app.transfers[i] = t
+    else app.transfers.push(t)
+  })
+  on<ForwardState>('forward:state', (f) => {
+    const i = app.forwards.findIndex((x) => x.hostId === f.hostId && x.forwardId === f.forwardId)
+    if (f.state === 'stopped') {
+      if (i >= 0) app.forwards.splice(i, 1)
+    } else if (i >= 0) app.forwards[i] = f
+    else app.forwards.push(f)
+  })
+  app.ready = true
+}
+
+// ---------- settings ----------
+
+export async function saveSettings(patch: Partial<Settings>) {
+  const next = { ...app.settings, ...patch }
+  try {
+    await api.SaveSettings(next)
+    app.settings = next
+    await restyle()
+  } catch (e) {
+    toast(errText(e), 'error')
+  }
+}
+
+// ---------- toasts & dialogs ----------
+
+export function toast(text: string, kind: Toast['kind'] = 'info') {
+  const id = seq++
+  app.toasts.push({ id, text, kind })
+  setTimeout(() => {
+    app.toasts = app.toasts.filter((t) => t.id !== id)
+  }, kind === 'error' ? 7000 : 3500)
+}
+
+export function confirmDialog(title: string, message = '', okLabel = 'OK', danger = false): Promise<boolean> {
+  return new Promise((resolve) => {
+    app.dialog = { kind: 'confirm', title, message, okLabel, danger, resolve }
+  })
+}
+
+export function inputDialog(title: string, value = '', placeholder = '', message = ''): Promise<string | null> {
+  return new Promise((resolve) => {
+    app.dialog = { kind: 'input', title, value, placeholder, message, resolve }
+  })
+}
+
+// ---------- tabs & panes ----------
+
+export function hostById(id: string): Host | undefined {
+  return app.hosts.find((h) => h.id === id)
+}
+
+function leaf(spec: PaneSpec, title: string): Leaf {
+  return { type: 'leaf', id: uid(), spec, title }
+}
+
+function addTab(t: Tab) {
+  app.tabs.push(t)
+  app.active = t.id
+}
+
+export function openHost(h: Host) {
+  if (h.kind === 'local') return openLocal(h.localShell, h.label)
+  const spec: PaneSpec = h.kind === 'serial' ? { kind: 'serial', hostId: h.id } : { kind: 'ssh', hostId: h.id }
+  const l = leaf(spec, h.label)
+  addTab({ id: uid(), kind: 'term', title: h.label, color: h.color, root: l, focused: l.id, broadcast: false })
+}
+
+export function openQuick(target: string) {
+  const l = leaf({ kind: 'quick', target }, target)
+  addTab({ id: uid(), kind: 'term', title: target, color: '', root: l, focused: l.id, broadcast: false })
+}
+
+export function openLocal(shellId = '', title = 'Local') {
+  const l = leaf({ kind: 'local', shellId }, title)
+  addTab({ id: uid(), kind: 'term', title, color: '', root: l, focused: l.id, broadcast: false })
+}
+
+export function openSerial(cfg: any) {
+  const l = leaf({ kind: 'serial', cfg }, cfg.port)
+  addTab({ id: uid(), kind: 'term', title: cfg.port, color: '', root: l, focused: l.id, broadcast: false })
+}
+
+export function openSftp(h: Host) {
+  addTab({ id: uid(), kind: 'sftp', title: h.label + ' · files', color: h.color, hostId: h.id })
+}
+
+export function closeTab(id: string) {
+  const i = app.tabs.findIndex((t) => t.id === id)
+  if (i < 0) return
+  app.tabs.splice(i, 1)
+  if (app.active === id) app.active = app.tabs[Math.min(i, app.tabs.length - 1)]?.id ?? 'home'
+}
+
+export async function requestCloseTab(id: string) {
+  const t = app.tabs.find((x) => x.id === id)
+  if (!t) return
+  if (t.kind === 'term' && app.settings.confirmClose && leaves(t.root).some((l) => app.termStates[l.id] === 'connected')) {
+    if (!(await confirmDialog('Close this session?', 'The connection will be closed.', 'Close', true))) return
+  }
+  closeTab(id)
+}
+
+export function leaves(n: PaneNode): Leaf[] {
+  return n.type === 'leaf' ? [n] : [...leaves(n.a), ...leaves(n.b)]
+}
+
+export function moveTab(from: number, to: number) {
+  if (from === to || from < 0 || to < 0 || from >= app.tabs.length || to >= app.tabs.length) return
+  const [t] = app.tabs.splice(from, 1)
+  app.tabs.splice(to, 0, t)
+}
+
+export function splitPane(tab: TermTab, leafId: string, dir: 'row' | 'col') {
+  const find = (n: PaneNode): PaneNode => {
+    if (n.type === 'leaf') {
+      if (n.id !== leafId) return n
+      const copy = leaf(n.spec, n.title)
+      tab.focused = copy.id
+      return { type: 'split', id: uid(), dir, ratio: 0.5, a: n, b: copy }
+    }
+    return { ...n, a: find(n.a), b: find(n.b) }
+  }
+  tab.root = find(tab.root)
+}
+
+export function closePane(tab: TermTab, leafId: string) {
+  const strip = (n: PaneNode): PaneNode | null => {
+    if (n.type === 'leaf') return n.id === leafId ? null : n
+    const a = strip(n.a)
+    const b = strip(n.b)
+    if (!a) return b
+    if (!b) return a
+    return { ...n, a, b }
+  }
+  const next = strip(tab.root)
+  if (!next) return closeTab(tab.id)
+  tab.root = next
+  if (tab.focused === leafId) tab.focused = leaves(next)[0].id
+}
+
+// Terminal ids by leaf, so snippets and broadcast can find them.
+export const termIds = new Map<string, string>()
+
+export function activeTerm(): { tab: TermTab; termId: string } | null {
+  const t = app.tabs.find((x) => x.id === app.active)
+  if (!t || t.kind !== 'term') return null
+  const termId = termIds.get(t.focused)
+  return termId ? { tab: t, termId } : null
+}
+
+/** Sends text to the focused terminal, or every terminal in the tab when broadcasting. */
+export function sendToTerminal(text: string, all = false) {
+  const t = app.tabs.find((x) => x.id === app.active)
+  if (!t || t.kind !== 'term') return false
+  const targets = all || t.broadcast ? leaves(t.root).map((l) => l.id) : [t.focused]
+  let sent = false
+  for (const l of targets) {
+    const id = termIds.get(l)
+    if (id) {
+      api.WriteTerm(id, text)
+      sent = true
+    }
+  }
+  return sent
+}
+
+export async function ensureVault(): Promise<boolean> {
+  if (app.vault.unlocked) return true
+  app.vaultModal = true
+  return false
+}
+
+// ---------- dropping files onto an SSH terminal ----------
+
+function leafAt(x: number, y: number): string | null {
+  const hit = (document.elementFromPoint(x, y) as HTMLElement | null)?.closest<HTMLElement>('[data-leaf]')
+  if (hit?.dataset.leaf) return hit.dataset.leaf
+  const t = app.tabs.find((v) => v.id === app.active)
+  return t && t.kind === 'term' ? t.focused : null
+}
+
+export async function handleDrop(x: number, y: number, paths: string[]) {
+  if (!paths?.length) return
+  const t = app.tabs.find((v) => v.id === app.active)
+  if (!t || t.kind !== 'term') return toast('Drop files onto an SSH terminal to upload them.', 'info')
+  const termId = termIds.get(leafAt(x, y) ?? '')
+  if (!termId) return toast('That terminal is not connected yet.', 'info')
+  if (app.drop?.phase === 'running') return toast('Wait for the current upload to finish.', 'info')
+  try {
+    const plan: DropPlan = await api.PrepareDrop(termId, paths)
+    app.drop = { plan, paths, dest: plan.dest, command: plan.command, phase: 'confirm', ids: [], error: '' }
+    // We know the exact folder of this pane's shell: no questions asked.
+    if (plan.source === 'session') await startDrop()
+  } catch (e) {
+    toast(errText(e), 'error')
+  }
+}
+
+export async function startDrop() {
+  const d = app.drop
+  if (!d) return
+  d.error = ''
+  try {
+    d.ids = (await api.StartDrop(d.plan.termId, d.paths, d.dest)) ?? []
+    d.phase = 'running'
+  } catch (e) {
+    d.error = errText(e)
+  }
+}
+
+export async function refreshDropCommand() {
+  const d = app.drop
+  if (d) d.command = (await api.ScpCommand(d.plan.termId, d.paths, d.dest)) ?? ''
+}

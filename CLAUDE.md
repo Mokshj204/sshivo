@@ -1,0 +1,211 @@
+# CLAUDE.md — Sshivo
+
+Read this first. It tells you what the project is, where things live and how the pieces talk to each other, so you
+do not have to rediscover it. Keep it accurate: if you change structure, commands or behaviour described here,
+update this file in the same change.
+
+## What this is
+
+**Sshivo** is a lightweight desktop SSH client (a Termius-style app) written in Go with a Svelte UI, built on
+**Wails v2** (Go backend + WebView2 window, no Electron, ~16 MB exe). "Sshivo" is a **placeholder name**; the owner
+will pick the real one later (module `sshivo`, window title, data dir and exe name all use it).
+
+Never copy Termius branding
+or its colour palette (default theme is "Ember": dark `#1b1a1f`, accent amber `#ff9e64`).
+
+Owner's decisions to respect:
+- **No Mosh.** **No sync backend and no mobile apps yet** (they are on ROADMAP.md).
+- Tabs can be **horizontal or vertical** (user setting `tabLayout`).
+- Themes work like Spotifast's: one JSON per theme in a `themes` folder, base `dark`/`light`, optional colours that
+  inherit from the base. Fonts are dropped in a `fonts` folder (an extension of Spotifast's idea).
+- This is a **test build**. Breaking the vault format is fine (no migrations); the owner wipes data and restarts.
+  Do not claim production readiness.
+
+## Stack and tooling
+
+| Part | Choice |
+|---|---|
+| Backend | Go 1.27, module `sshivo`, no cgo (no C compiler is installed or needed) |
+| Shell UI | Wails v2.17.1 |
+| Frontend | Svelte 5 (runes) + TypeScript + Vite 7, xterm.js (fit, webgl, search, web-links, unicode11) |
+| SSH/SFTP | `golang.org/x/crypto/ssh`, `github.com/pkg/sftp` |
+| Local terminal | ConPTY (`UserExistsError/conpty`) on Windows, `creack/pty` elsewhere |
+| Serial | `go.bug.st/serial` |
+| Secrets at rest | Argon2id + XChaCha20-Poly1305; OS keyring via `zalando/go-keyring` |
+| FIDO2 | Yubico libfido2 1.17.0 DLLs embedded (Windows only), called through `syscall`, no cgo |
+
+## Commands
+
+Run from the project root `C:\Users\Pulin\Desktop\Dev Cell\sshivo`. `wails` lives in the Go bin dir, which is not
+on PATH by default:
+
+```powershell
+$env:Path += ";$(go env GOPATH)\bin"
+```
+
+| Task | Command |
+|---|---|
+| Build the app | `wails build` → `build\bin\sshivo.exe`. **Do not use plain `go build` for the exe**: the result prints "Wails applications will not build without the correct build tags" and exits. If you must, use `go build -tags desktop,production -ldflags "-H windowsgui"` after `npm run build` in `frontend`. Plain `go build ./...` / `go vet ./...` are fine as compile checks. |
+| Live dev | `wails dev` |
+| Regenerate JS bindings after changing/adding an exported `App` method | `wails generate module` (writes `frontend/wailsjs/`) |
+| Go checks | `go build ./... ; go vet ./... ; go test ./...` |
+| Cross-platform compile check | `$env:GOOS="linux"; go vet ./internal/...` and the same with `darwin` (compile only — never run) |
+| Frontend build | `cd frontend; npm run build` |
+| Frontend type check | `cd frontend; npx svelte-check` (currently 0 errors, ~10 warnings) |
+
+Environment variables:
+- `SSHIVO_HOME` — use this directory for all data. **Always set it to a temp dir when launching the app for tests**
+  so you never touch the owner's real vault and hosts.
+- `SSHIVO_NO_HARDEN=1` — skip process hardening (see Security). Use it if a debugger or tool needs access.
+- A `sshivo-data` folder next to the exe switches to portable mode.
+
+Data dir default: `%AppData%\sshivo` (Windows) / user config dir elsewhere. Contents: `data.json` (hosts, groups,
+snippets), `settings.json`, `vault.json`, `known_hosts`, `themes\`, `fonts\`, `logs\`, `native\` (unpacked FIDO DLLs).
+
+## Rules for working here
+
+- **Do not take screenshots of the whole screen** when smoke-testing; an earlier one captured unrelated private
+  content. Check the app by launching it and inspecting the process/window title and data dir instead.
+- The Edit and Write tools refuse to change an existing file you have not **Read** in this session. Read first.
+- `wails.json` must not carry an author name/email (the template once filled in someone else's).
+- Keep colours in CSS variables from the theme; do not hard-code colours in components.
+- Be honest in reports about what is untested (below).
+- Never leave a test instance of the app running; stop it. If hardening ever blocks termination, see Security.
+
+## Layout
+
+```
+sshivo/
+├── main.go            Wails entry: window options, embeds frontend/dist, /_fonts/<file> asset handler
+├── app.go             App struct, startup/shutdown, terminal registry, prompt plumbing, event emit helpers
+├── api_data.go        Hosts/groups/snippets/settings CRUD, known hosts, ssh_config import, cloud import, forwards, clipboard
+├── api_term.go        Open SSH/quick/local/serial terminals, write/resize/close, list shells & serial ports
+├── api_files.go       SFTP operations + local file system helpers + file/folder pickers
+├── api_vault.go       Vault create/unlock/lock/reset, keys, host passwords, deploy key
+├── api_recovery.go    USB recovery key: create/save/find/read/recover/remove, removable drives
+├── api_fido.go        Security-key (FIDO2) status, generate key, cancel
+├── api_themes.go      Theme/font list/get/save/delete/import, open folders
+├── wails.json         Wails project config
+├── ROADMAP.md  README.md  THIRD_PARTY_NOTICES.md  CLAUDE.md
+├── internal/
+│   ├── paths/         Data-dir resolution (SSHIVO_HOME, portable, user config dir)
+│   ├── model/         Plain data types shared everywhere: Host, Group, Snippet, Forward, Settings, DefaultSettings
+│   ├── store/         data.json + settings.json with atomic writes
+│   ├── vault/         Encrypted vault v2 (keys, host passwords, cloud creds, recovery key)
+│   ├── secmem/        Locked/encrypted memory buffer for the vault data key + process hardening
+│   ├── sshx/          SSH client: auth, dial/jump chain, sessions, forwards, SFTP, host keys, sk keys, key tools
+│   ├── termx/         Terminal interface + output Sink (batching); local PTY; serial
+│   ├── fido/          libfido2 loader and API (Windows impl embeds DLLs under native/, stubs elsewhere)
+│   ├── themes/        Theme manager, validation, file watcher, fonts; samples/*.json embedded
+│   ├── cloud/         DigitalOcean, AWS EC2 (hand-rolled SigV4), Azure VMs (client-credentials + ARM REST)
+│   └── drives/        Removable-drive detection (Windows API / Linux & macOS mount dirs)
+└── frontend/src/
+    ├── main.ts  App.svelte        Mounts the app; global shortcuts and layers (all tabs stay mounted)
+    └── lib/
+        ├── api.ts                 `api` proxy to `window.go.main.App[name]` (untyped), `on(event, cb)`, errText, b64ToBytes
+        ├── types.ts               TS mirrors of Go models + frontend-only pane/tab types
+        ├── store.svelte.ts        The single `app` $state object + actions (refresh, openHost, tabs, dialogs, toasts, event wiring)
+        ├── theme.ts               Applies a theme as CSS variables, fonts (@font-face from /_fonts/), xterm theme
+        ├── Terminal.svelte        xterm.js instance bound to one Go terminal
+        ├── PaneTree / TermTab     Split panes, broadcast, per-tab toolbar
+        ├── TabBar.svelte          Horizontal OR vertical tabs, drag reorder, Home pinned first
+        ├── Home.svelte            Sidebar + routes to views/
+        ├── SftpTab.svelte         Dual-pane file manager, transfer queue, text editor
+        ├── HostEditor / PromptModal / VaultModal / DialogHost / Toasts / CommandPalette / FidoOverlay
+        └── views/                 Hosts, Keys (+vault, recovery), Snippets, Forwards, KnownHosts, Cloud, Themes, Settings
+```
+
+Generated or build output (do not edit): `frontend/wailsjs/`, `frontend/dist/`, `build/bin/`.
+`frontend/dist` must exist for `go build` (it is embedded); run `npm run build` once on a fresh checkout.
+
+## How it works
+
+### Backend ↔ frontend
+- Every exported method on `*App` (in `api_*.go`) becomes a JS function. The frontend calls them through
+  `api.<Method>(...)` (`frontend/src/lib/api.ts`). After adding or renaming one, run `wails generate module`.
+- Go → UI **events** (`runtime.EventsEmit`), subscribed with `on()` in `store.svelte.ts` / components:
+  `term:data:<id>` (base64 bytes), `term:state:<id>` ({state,message}), `prompt` / `prompt:cancel`, `themes:changed`,
+  `vault:locked`, `transfer:update`, `forward:state`, `sftp:closed:<id>`, `fido:wait`.
+- **Prompts**: when SSH needs the user (host key trust, password, passphrase, keyboard-interactive, FIDO PIN),
+  Go calls `App.ask` which emits `prompt` and blocks until the UI calls `AnswerPrompt(id, answer)` or the context ends.
+  `sshx.Env` carries these callbacks (`Prompt`, `Emit`) plus the store and vault.
+
+### Terminals
+`api_term.go` creates a `term` entry in `App.terms` keyed by id. Output goes through `termx.Sink` (batches up to
+4 ms / 128 KB) → base64 event. Input arrives via `WriteTerm`. Host kinds: `ssh`, `local` (ConPTY/pty, shell detection
+for pwsh/powershell/cmd/Git Bash/WSL), `serial`. Optional session logging to `logs/`.
+
+### SSH (`internal/sshx`)
+- `auth.go`: order is explicit key (vault `KeyID` or file `KeyPath`) → ssh-agent (Windows OpenSSH pipe or `SSH_AUTH_SOCK`)
+  → default `~/.ssh` keys (only unencrypted ones) → password → keyboard-interactive.
+- `conn.go`: dial with jump-host chain (`JumpHostID`, loop guard, max 8), keepalive (`keepalive@openssh.com`).
+- `session.go`: shell session with PTY, auto-reconnect with backoff, startup command, agent forwarding.
+  States: `connecting | connected | reconnecting | closed | error`.
+- `forward.go` (local/remote/dynamic SOCKS5, one connection per host), `sftp.go` (own connection per SFTP tab,
+  3 concurrent transfers), `hostkeys.go` (trust-on-first-use, `known_hosts` in the data dir), `keytool.go`
+  (generate/import keys, deploy to `authorized_keys`, test connection), `importconf.go` (`~/.ssh/config` import),
+  `sk.go` (FIDO2 `sk-ssh-ed25519` / `sk-ecdsa` signer and key-file import).
+
+### Vault (`internal/vault`, file `vault.json`)
+- v2 format: a random 32-byte **data key** (DEK) lives in a `secmem.Buf`. It is wrapped by a **password slot**
+  (key from Argon2id t=3, m=64 MiB, p=4) and optionally a **recovery slot** (key from HKDF of a random recovery code).
+  Contents (key metadata, names) are sealed with the DEK; every secret (private key PEM, key passphrase, host
+  password, cloud credentials) is **also** sealed on its own with a labelled AAD, so a JSON dump never holds plaintext.
+- Secrets are `[]byte` and must be wiped after use (`Key.Wipe()`, `secmem.Wipe`). `Vault.Key(id)` returns a
+  decrypted **copy**; the caller wipes it.
+- "Remember" stores the DEK in the OS keyring (service `sshivo`, user `vault-key`) for auto-unlock.
+- Recovery code: 32 random bytes shown as base32 in 4-character groups. `RecoveryFileText` / `ParseRecoveryFile`
+  define the `sshivo-recovery.key` text format. Recovering sets a new master password and keeps the recovery slot.
+- Old v1 vaults are rejected with `ErrOldFormat` (no migration, by decision).
+- **Gotcha:** never call `v.save()` (or anything that calls `withDEK`) from inside a `withDEK` callback. `secmem.Buf.Use`
+  is now re-entrancy safe, but keep the structure flat anyway.
+
+### Security / memory (`internal/secmem`)
+- Windows: `VirtualAlloc` + `VirtualLock`, `CryptProtectMemory` (same process) re-encrypts the DEK between uses.
+  Linux/macOS: `mmap` + `mlock`, Linux `MADV_DONTDUMP` and `prctl(PR_SET_DUMPABLE, 0)`. Other: plain heap fallback.
+- `Harden()` (Windows) sets the process DACL: deny other processes `VM_READ | VM_WRITE | VM_OPERATION | CREATE_THREAD`,
+  allow the rest. It must keep an **allow** entry, otherwise even terminate/Task Manager is denied (this happened once
+  and needed a manual DACL reset to kill the test instance). Verified: memory access denied, terminate allowed,
+  WebView2 children alive. Administrators with the debug privilege can bypass it.
+- Known limit: parsed SSH keys and the passwords handed to `crypto/ssh` live in ordinary heap memory briefly.
+
+### FIDO2 (`internal/fido`, `internal/sshx/sk.go`, `api_fido.go`)
+Windows only. The four DLLs (`fido2`, `cbor`, `crypto-56`, `zlib1`) are gzipped in `internal/fido/native/`, checked
+against hard-coded SHA-256 values, extracted to `<data dir>/native/<hash12>/` and loaded with
+`LoadLibraryEx(LOAD_WITH_ALTERED_SEARCH_PATH)`; calls go through `syscall.SyscallN`. Licences are in
+`THIRD_PARTY_NOTICES.md`. Other platforms use stubs that return `ErrUnsupported` (use ssh-agent there).
+The UI shows a touch overlay from the `fido:wait` event; `CancelSecurityKey` aborts.
+
+### Themes and fonts (`internal/themes`, `frontend/src/lib/theme.ts`)
+- Theme JSON: `{ base, colors{window,panel,surface,surface_hover,surface_active,outline,text,secondary,dim,accent,
+  accent_hover,on_accent,danger,warning,success,overlay,shadow,tint}, terminal{background,foreground,cursor,
+  cursorAccent,selection,ansi[16]}, fonts{ui,terminal,uiSize,terminalSize} }`. Everything is optional and falls back
+  to the base. Colours are `#RRGGBB` or `#RRGGBBAA`. Limits: 64 KiB per file, 128 files, no symlinks.
+- Samples (embedded, written once, never overwritten; tracked by `.installed-themes`): Ember, Daylight, Gruvbox,
+  Gruvbox Light, Nord, Rose Pine, Rose Pine Dawn, Tokyo Night, Catppuccin Mocha.
+- Fonts: ttf/otf/woff/woff2 up to 32 MB, 64 files, served at `/_fonts/<file>` and loaded with `@font-face`.
+- A file watcher (250 ms debounce) emits `themes:changed`; the UI also has a reload button.
+- Settings pick theme: `system` (uses `lightTheme`/`darkTheme` pair), `dark`, `light` or `custom` (`customTheme`).
+
+### Frontend state
+One `$state` object `app` in `store.svelte.ts` holds everything (hosts, settings, vault status, tabs, dialogs…).
+Tabs are `TermTab` (a tree of split `Leaf`/`Split` panes) or `SftpTab`; all stay mounted and are shown/hidden.
+`refresh()` reloads state from `GetState()` after any mutation.
+
+## What is and is not tested
+
+Tested: unit tests for vault (create/unlock/recovery/tamper/old format/no plaintext on disk), secmem (including
+nested `Use`), fido (DLL load, software-authenticator signing checked with `x/crypto`'s own sk verification), sshx
+(sk key parsing/signing); `go vet` clean for Windows, Linux and macOS targets; frontend builds; the exe launches,
+shows the window, creates its data dir, and hardening behaves as described.
+
+**Never tested** (say so when reporting): connecting to any real SSH server, SFTP, port forwards, jump hosts,
+auto-reconnect, serial ports, cloud APIs (DigitalOcean/AWS/Azure), a real FIDO2 hardware key, running on Linux or
+macOS, the UI flows by hand beyond launch (no interactive UI test harness exists), and the USB recovery flow with a
+physical removable drive. There are no frontend tests.
+
+## Known issues / cleanups
+
+- Svelte warnings: non-reactive `term`/`box`/`input` variables (bind:this refs), a11y label associations.
+- `Terminal.svelte` has unused decoder variables.
+- The main JS bundle is ~750 kB; code splitting is not done.

@@ -1,0 +1,123 @@
+/* Sshivo - global styles. All colours come from CSS variables set by the active theme. */
+:root {
+  --window: #1b1a1f; --panel: #141317; --surface: #26242b; --surface-hover: #2f2d36;
+  --surface-active: #3a3742; --outline: #3d3a46; --text: #ece7e1; --secondary: #b7b0a8;
+  --dim: #7d7770; --accent: #ff9e64; --accent-hover: #ffb27f; --on-accent: #1b1a1f;
+  --danger: #f7768e; --warning: #e0af68; --success: #9ece6a; --overlay: #000000b0;
+  --shadow: #00000080; --tint: #00000000;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-term: "Cascadia Code", Consolas, monospace;
+  --ui-size: 13px;
+  --radius: 8px;
+  --radius-sm: 5px;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  background: var(--window); color: var(--text); font: var(--ui-size)/1.45 var(--font-ui);
+  overflow: hidden; user-select: none; -webkit-font-smoothing: antialiased;
+}
+input, textarea, select, button { font: inherit; color: inherit; }
+input, textarea { user-select: text; }
+.selectable, .selectable * { user-select: text; }
+::selection { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+
+/* scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface-active); border-radius: 6px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--outline); background-clip: content-box; border: 2px solid transparent; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--surface); border: 1px solid var(--outline); color: var(--text);
+  padding: 5px 12px; border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap;
+  transition: background .12s, border-color .12s;
+}
+.btn:hover { background: var(--surface-hover); }
+.btn:active { background: var(--surface-active); }
+.btn:disabled { opacity: .5; cursor: default; pointer-events: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.danger { color: var(--danger); }
+.btn.danger.fill { background: var(--danger); border-color: var(--danger); color: var(--on-accent); }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.ghost:hover { background: var(--surface-hover); }
+.btn.sm { padding: 2px 8px; font-size: .92em; }
+.btn.icon { padding: 4px 6px; min-width: 28px; }
+
+/* form controls */
+.input, select.input, textarea.input {
+  width: 100%; background: var(--panel); border: 1px solid var(--outline); border-radius: var(--radius-sm);
+  padding: 6px 9px; outline: none; transition: border-color .12s;
+}
+.input:focus { border-color: var(--accent); }
+.input::placeholder { color: var(--dim); }
+textarea.input { resize: vertical; font-family: var(--font-term); font-size: .95em; }
+select.input { appearance: none; padding-right: 26px; background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(135deg, var(--dim) 50%, transparent 50%); background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+input[type=range] { accent-color: var(--accent); }
+input[type=color] { width: 34px; height: 26px; padding: 0; border: 1px solid var(--outline); border-radius: var(--radius-sm); background: var(--panel); }
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.field > label, .label { font-size: .88em; color: var(--secondary); }
+.field .hint, .hint { font-size: .85em; color: var(--dim); }
+.row { display: flex; gap: 10px; align-items: center; }
+.row.top { align-items: flex-start; }
+.row > .grow, .grow { flex: 1; min-width: 0; }
+.check { display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 8px; }
+.gap { display: flex; flex-direction: column; gap: 8px; }
+.spacer { flex: 1; }
+
+/* page layout used by the Home sections */
+.page { padding: 22px 26px; overflow: auto; height: 100%; }
+.page > h1 { font-size: 1.5em; font-weight: 600; margin: 0 0 4px; }
+.page > .sub { color: var(--secondary); margin: 0 0 18px; }
+.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.card { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius); padding: 14px 16px; }
+.card h3 { margin: 0 0 8px; font-size: 1.05em; font-weight: 600; }
+.empty { color: var(--dim); text-align: center; padding: 40px 10px; }
+.tag { display: inline-block; background: var(--surface-active); color: var(--secondary); border-radius: 10px; padding: 0 8px; font-size: .85em; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--dim); }
+.dot.ok { background: var(--success); } .dot.err { background: var(--danger); } .dot.wait { background: var(--warning); }
+.mono { font-family: var(--font-term); }
+.muted { color: var(--dim); }
+.err { color: var(--danger); }
+.ok { color: var(--success); }
+
+/* list rows */
+.list { display: flex; flex-direction: column; border: 1px solid var(--outline); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.list .item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--outline); cursor: default; }
+.list .item:last-child { border-bottom: 0; }
+.list .item:hover { background: var(--surface-hover); }
+.list .item.sel { background: var(--surface-active); }
+
+/* modal */
+.modal-back { position: fixed; inset: 0; background: var(--overlay); display: flex; align-items: center; justify-content: center; z-index: 100; animation: fade .12s; }
+.modal { background: var(--window); border: 1px solid var(--outline); border-radius: 12px; box-shadow: 0 18px 60px var(--shadow); width: min(560px, calc(100vw - 40px)); max-height: calc(100vh - 50px); display: flex; flex-direction: column; animation: pop .14s; }
+.modal.wide { width: min(780px, calc(100vw - 40px)); }
+.modal > header { padding: 16px 20px 6px; font-size: 1.15em; font-weight: 600; display: flex; align-items: center; }
+.modal > .body { padding: 8px 20px 12px; overflow: auto; }
+.modal > footer { padding: 12px 20px 16px; display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--outline); }
+@keyframes fade { from { opacity: 0 } }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.98) } }
+
+.tabs-inline { display: flex; gap: 2px; border-bottom: 1px solid var(--outline); margin-bottom: 14px; }
+.tabs-inline button { background: none; border: 0; padding: 7px 12px; color: var(--secondary); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs-inline button.on { color: var(--text); border-bottom-color: var(--accent); }
+
+/* toasts */
+.toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 300; max-width: 420px; }
+/* Notifications are solid fills from the theme (no edge stripes). Text uses the
+   window colour on the status colours, which contrasts in dark and light themes. */
+.toast { background: var(--accent); color: var(--on-accent); border: 0; padding: 10px 16px; border-radius: var(--radius-sm); box-shadow: 0 6px 24px var(--shadow); animation: pop .15s; user-select: text; font-weight: 500; }
+.toast.error { background: var(--danger); color: var(--window); }
+.toast.ok { background: var(--success); color: var(--window); }
+
+kbd { background: var(--surface-active); border: 1px solid var(--outline); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-family: var(--font-term); font-size: .85em; }
+.menu { position: fixed; background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-sm); box-shadow: 0 8px 28px var(--shadow); padding: 4px; z-index: 200; min-width: 170px; }
+.menu button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+.menu button:hover { background: var(--surface-hover); }
+.menu hr { border: 0; border-top: 1px solid var(--outline); margin: 4px 0; }

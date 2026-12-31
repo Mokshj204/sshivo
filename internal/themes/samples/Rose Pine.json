@@ -1,0 +1,7 @@
+{
+  "base": "dark",
+  "colors": { "window": "#191724", "panel": "#13111e", "surface": "#1f1d2e", "text": "#e0def4", "accent": "#ebbcba", "on_accent": "#191724" },
+  "terminal": {
+    "ansi": ["#26233a","#eb6f92","#31748f","#f6c177","#9ccfd8","#c4a7e7","#ebbcba","#e0def4","#6e6a86","#eb6f92","#31748f","#f6c177","#9ccfd8","#c4a7e7","#ebbcba","#e0def4"]
+  }
+}

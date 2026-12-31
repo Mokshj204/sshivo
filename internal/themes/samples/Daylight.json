@@ -1,0 +1,4 @@
+{
+  "base": "light",
+  "colors": { "window": "#f6f3ee", "panel": "#ebe6de", "surface": "#ffffff", "text": "#2b2823", "accent": "#c2410c" }
+}
