@@ -164,6 +164,13 @@ for pwsh/powershell/cmd/Git Bash/WSL), `serial`. Optional session logging to `lo
   ProxyCommand, no username (warning). `App.CheckHosts()` feeds `app.issues`; `HostsView` shows a flag per host, a
   banner with a "show only these" filter and `RepairImportedHosts` (resets the bogus `~/.ssh/identity` key).
 
+### Logins that give no shell (GitHub, git-shell, SFTP-only)
+`Session.once` treats these as **signed in**, not as failures: a refused PTY is noted in the terminal and the shell
+request still goes ahead (like OpenSSH); a refused shell or session channel, or a server that ends the session within
+10 s before anything was typed, returns a `sessionNote`. `run` shows that as state `closed` with a message starting
+"Signed in", never reconnects, and `Terminal.svelte` keeps the server's output readable above a "Signed in, but no
+shell" card. Tests use `testServer.mode` (`nopty-greet`, `noshell`, `greet`) in `pool_test.go`.
+
 ### Closing sessions
 When a shell ends by itself (`exit`: state `closed` with message "" or "Process exited") the pane closes with no card or
 dialog, and the tab closes with its last pane. Failures and unexpected drops still show the Reconnect/Close card.

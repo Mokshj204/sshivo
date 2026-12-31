@@ -307,9 +307,10 @@
   {/if}
 
   {#if status === 'closed' || status === 'error'}
-    <div class="overlay">
+    <!-- A login that worked but gave no shell keeps the server's own words readable above the card. -->
+    <div class="overlay" class:note={status === 'closed' && message.startsWith('Signed in')}>
       <div class="card">
-        <div class:err={status === 'error'}>{status === 'error' ? 'Connection failed' : 'Session closed'}</div>
+        <div class:err={status === 'error'}>{status === 'error' ? 'Connection failed' : message.startsWith('Signed in') ? 'Signed in, but no shell' : 'Session closed'}</div>
         {#if message}<div class="muted selectable msg">{message}</div>{/if}
         <div class="row" style="margin-top:10px;justify-content:center">
           <button class="btn primary" onclick={reconnect}>Reconnect</button>
@@ -340,6 +341,8 @@
   .search .input { width: 200px; }
   .badge { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--outline); border-radius: 14px; padding: 2px 12px; display: flex; gap: 8px; align-items: center; z-index: 5; color: var(--secondary); }
   .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--window) 70%, transparent); z-index: 6; }
+  .overlay.note { align-items: flex-end; background: none; pointer-events: none; padding-bottom: 16px; }
+  .overlay.note .card { pointer-events: auto; box-shadow: 0 6px 24px var(--shadow); }
   .overlay .card { text-align: center; min-width: 280px; max-width: 520px; }
   .msg { margin-top: 6px; word-break: break-word; }
 </style>

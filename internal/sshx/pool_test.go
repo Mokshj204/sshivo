@@ -7,6 +7,7 @@ import (
 	"net"
 	"os"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -34,6 +35,7 @@ func TestMain(m *testing.M) {
 // testServer is a tiny in-process SSH server that accepts one password and
 // lets clients open session channels.
 type testServer struct {
+	mode    string // "" accepts and ignores requests; "greet", "nopty-greet", "noshell" mimic Git hosts
 	ln      net.Listener
 	accepts atomic.Int32
 	open    atomic.Int32
@@ -75,8 +77,12 @@ func startServer(t *testing.T) *testServer {
 					for nc := range chans {
 						ch, r, err := nc.Accept()
 						if err == nil {
-							go ssh.DiscardRequests(r)
-							_ = ch
+							if s.mode == "" {
+								go ssh.DiscardRequests(r)
+								_ = ch
+							} else {
+								go s.serveSession(ch, r)
+							}
 						}
 					}
 				}()
@@ -85,6 +91,27 @@ func startServer(t *testing.T) *testServer {
 		}
 	}()
 	return s
+}
+
+// serveSession behaves like a Git host: it may refuse a terminal or a shell, or greet and hang up.
+func (s *testServer) serveSession(ch ssh.Channel, reqs <-chan *ssh.Request) {
+	for r := range reqs {
+		switch r.Type {
+		case "pty-req":
+			_ = r.Reply(s.mode != "nopty-greet", nil)
+		case "shell":
+			if s.mode == "noshell" {
+				_ = r.Reply(false, nil)
+				continue
+			}
+			_ = r.Reply(true, nil)
+			_, _ = ch.Write([]byte("Hi test! You've successfully authenticated, but this server does not provide shell access.\r\n"))
+			_, _ = ch.SendRequest("exit-status", false, ssh.Marshal(struct{ C uint32 }{1}))
+			_ = ch.Close()
+		default:
+			_ = r.Reply(false, nil)
+		}
+	}
 }
 
 func newTestEnv(t *testing.T) (*Env, *atomic.Int32) {
@@ -255,4 +282,64 @@ func TestOpenConnectionsCountsSharedOnce(t *testing.T) {
 		l.Close()
 	}
 	waitFor(t, func() bool { return e.OpenConnections() == 0 }, "count to drop to 0")
+}
+
+// runSession starts a shell on the test server and returns the output and the final state and message.
+func runSession(t *testing.T, srv *testServer) (out, state, msg string) {
+	t.Helper()
+	e, _ := newTestEnv(t)
+	var mu sync.Mutex
+	var buf []byte
+	done := make(chan [2]string, 8)
+	sess := e.NewSession("sx", hostFor(srv), 80, 24,
+		func(b []byte) { mu.Lock(); buf = append(buf, b...); mu.Unlock() },
+		func(st, m string) {
+			if st == "closed" || st == "error" {
+				done <- [2]string{st, m}
+			}
+		}, nil)
+	sess.Start()
+	defer sess.Close()
+	select {
+	case r := <-done:
+		mu.Lock()
+		defer mu.Unlock()
+		return string(buf), r[0], r[1]
+	case <-time.After(10 * time.Second):
+		t.Fatal("session never finished")
+	}
+	return
+}
+
+func TestGitHostWithoutPTYShowsGreetingNotFailure(t *testing.T) {
+	srv := startServer(t)
+	srv.mode = "nopty-greet"
+	out, state, msg := runSession(t, srv)
+	if state != "closed" || !strings.HasPrefix(msg, "Signed in") {
+		t.Fatalf("state %q message %q, want closed + a Signed in note", state, msg)
+	}
+	if !strings.Contains(out, "does not provide shell access") {
+		t.Fatalf("greeting missing from output: %q", out)
+	}
+	if !strings.Contains(out, "refused a terminal") {
+		t.Fatalf("no notice about the refused PTY: %q", out)
+	}
+}
+
+func TestShellRefusedIsNotAConnectionFailure(t *testing.T) {
+	srv := startServer(t)
+	srv.mode = "noshell"
+	_, state, msg := runSession(t, srv)
+	if state != "closed" || !strings.HasPrefix(msg, "Signed in, but the server refused to start a shell") {
+		t.Fatalf("state %q message %q", state, msg)
+	}
+}
+
+func TestGreetThenHangUpWithPTY(t *testing.T) {
+	srv := startServer(t)
+	srv.mode = "greet"
+	_, state, msg := runSession(t, srv)
+	if state != "closed" || !strings.Contains(msg, "ended the session straight away (exit status 1)") {
+		t.Fatalf("state %q message %q", state, msg)
+	}
 }
