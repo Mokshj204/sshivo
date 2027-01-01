@@ -172,7 +172,7 @@
 
 <div class="tabs" class:vertical style:width={vertical ? app.settings.verticalTabWidth + 'px' : undefined}>
   {#if vertical}
-    <div class="brand"><Logo size={24} /><span>Sshivo</span></div>
+    <div class="brand"><Logo size={24} /><span>SSHivo</span></div>
   {/if}
 
   <button

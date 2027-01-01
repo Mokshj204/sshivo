@@ -117,7 +117,7 @@ func (a *App) beforeClose(ctx context.Context) bool {
 	// ignoring custom labels, so answer in those terms.
 	res, err := runtime.MessageDialog(ctx, runtime.MessageDialogOptions{
 		Type:          runtime.QuestionDialog,
-		Title:         "Quit Sshivo?",
+		Title:         "Quit SSHivo?",
 		Message:       message,
 		DefaultButton: "No",
 		CancelButton:  "No",

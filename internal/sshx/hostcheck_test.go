@@ -103,3 +103,11 @@ func TestParseTarget(t *testing.T) {
 		}
 	}
 }
+
+// Hosts imported before the name was written SSHivo have the old spelling in their notes.
+func TestProxyCommandNoteWithOldSpelling(t *testing.T) {
+	h := model.Host{ID: "x", Kind: "ssh", Label: "x", Address: "a.com", Username: "u", Notes: "ProxyCommand (not supported by Sshivo): ssh -W %h:%p gate"}
+	if got := CheckHosts([]model.Host{h}, nil)["x"]; len(got) != 1 {
+		t.Errorf("issues: %v", got)
+	}
+}

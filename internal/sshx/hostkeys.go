@@ -105,7 +105,7 @@ func checkKnown(text, hostname string, key ssh.PublicKey) (trusted bool, others 
 	return trusted, others, nil
 }
 
-// hostKeyCallback verifies against Sshivo's own known hosts and asks the
+// hostKeyCallback verifies against SSHivo's own known hosts and asks the
 // user (trust on first use) when a host or key type has not been seen before.
 func (e *Env) hostKeyCallback(ctx context.Context, sessionID string, h model.Host) ssh.HostKeyCallback {
 	plain := func(hostname string, _ net.Addr, key ssh.PublicKey) error {

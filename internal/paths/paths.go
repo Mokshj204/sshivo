@@ -1,4 +1,4 @@
-// Package paths resolves where Sshivo keeps its files.
+// Package paths resolves where SSHivo keeps its files.
 package paths
 
 import (

@@ -9,7 +9,7 @@ import (
 
 func makeApp(t *testing.T, dir, marker string) string {
 	t.Helper()
-	app := filepath.Join(dir, "Sshivo.app")
+	app := filepath.Join(dir, "SSHivo.app")
 	macos := filepath.Join(app, "Contents", "MacOS")
 	if err := os.MkdirAll(macos, 0o750); err != nil {
 		t.Fatal(err)

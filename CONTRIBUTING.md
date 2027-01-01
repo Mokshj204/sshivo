@@ -1,12 +1,12 @@
-# Contributing to Sshivo
+# Contributing to SSHivo
 
-Thanks for helping. Sshivo is still a test build, so bug reports and testing on real servers are as useful as code.
+Thanks for helping. SSHivo is still a test build, so bug reports and testing on real servers are as useful as code.
 
 ## Reporting a bug
 
 Open an [issue](https://github.com/Mokshj204/sshivo/issues) with:
 
-- your system and the Sshivo version (Settings shows it)
+- your system and the SSHivo version (Settings shows it)
 - what you did, what you expected and what happened
 - the kind of server, if it is about a connection
 
@@ -32,7 +32,7 @@ You need Go 1.27, Node.js and the Wails command line tool:
 On Linux, also install `libgtk-3-dev` and `libwebkit2gtk-4.1-dev`, and add `-tags webkit2_41` to the Wails commands.
 
 Builds you make yourself are development builds. They keep their data in a separate `sshivo-dev` folder and show
-"(dev)" in the title, so they do not touch an installed Sshivo. They do still use your real `~/.ssh` keys and config.
+"(dev)" in the title, so they do not touch an installed SSHivo. They do still use your real `~/.ssh` keys and config.
 
 ## Rules for changes
 
@@ -91,5 +91,5 @@ Releases are made by the maintainer, so leave version numbers and tags alone.
 
 ## Licence
 
-Sshivo is licensed under [Apache-2.0](LICENSE). By contributing, you agree that your contribution is under the same
+SSHivo is licensed under [Apache-2.0](LICENSE). By contributing, you agree that your contribution is under the same
 licence.

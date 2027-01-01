@@ -74,7 +74,7 @@
         return `Downloading version ${up.version}… ${up.progress}%`
       case 'ready':
         return s.autoUpdate && !up.message
-          ? `Version ${up.version} is ready. It installs when you close Sshivo.`
+          ? `Version ${up.version} is ready. It installs when you close SSHivo.`
           : `Version ${up.version} is ready to install.`
       case 'available':
         return `Version ${up.version} is available.`
@@ -385,7 +385,7 @@
     <h3>About</h3>
     <dl class="about">
       <dt>Version</dt>
-      <dd>Sshivo {app.version || 'dev'}</dd>
+      <dd>SSHivo {app.version || 'dev'}</dd>
       <dt>Updates</dt>
       <dd class="updates">
         <div class="uprow">
@@ -411,7 +411,7 @@
           Update automatically
         </label>
         <div class="hint">
-          Asks GitHub for a new version at most twice a day and installs it after you close Sshivo, never while you
+          Asks GitHub for a new version at most twice a day and installs it after you close SSHivo, never while you
           work.
         </div>
       </dd>

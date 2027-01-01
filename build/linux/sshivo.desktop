@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Sshivo
+Name=SSHivo
 Comment=Lightweight SSH client
 Exec=sshivo
 Icon=sshivo

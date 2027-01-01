@@ -103,7 +103,7 @@ func (e *Env) clientConfig(ctx context.Context, sid string, h model.Host) (*ssh.
 		User:            name,
 		Auth:            methods,
 		HostKeyCallback: e.hostKeyCallback(ctx, sid, h),
-		ClientVersion:   "SSH-2.0-Sshivo",
+		ClientVersion:   "SSH-2.0-SSHivo",
 	}, cleanup, nil
 }
 

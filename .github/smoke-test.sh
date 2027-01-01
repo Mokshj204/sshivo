@@ -17,7 +17,7 @@ case "$RUNNER_OS" in
     ;;
   macOS)
     ditto -x -k dist/*.zip "$work"
-    bin=$(echo "$work"/*/Sshivo.app/Contents/MacOS/*)
+    bin=$(echo "$work"/*/SSHivo.app/Contents/MacOS/*)
     data="$HOME/Library/Application Support/sshivo"
     ;;
   Windows)

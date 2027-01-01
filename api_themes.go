@@ -89,7 +89,7 @@ func (a *App) OpenFontsFolder() error  { return openFolder(paths.Fonts()) }
 func (a *App) OpenLogsFolder() error   { return openFolder(a.logDir()) }
 func (a *App) OpenDataFolder() error   { return openFolder(paths.Root()) }
 
-// openPath shows one of Sshivo's own folders in the system's file manager.
+// openPath shows one of SSHivo's own folders in the system's file manager.
 func openPath(p string) error {
 	program := "xdg-open"
 	switch goos() {

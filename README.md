@@ -1,9 +1,9 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="branding/sshivo-symbol-on-dark.svg">
-    <img src="branding/sshivo-symbol-on-light.svg" alt="Sshivo logo: two mirrored letters S" width="140" height="140">
+    <img src="branding/sshivo-symbol-on-light.svg" alt="SSHivo logo: two mirrored letters S" width="140" height="140">
   </picture>
-  <h1>Sshivo</h1>
+  <h1>SSHivo</h1>
   <p><b>A lightweight SSH client for Windows, macOS and Linux</b></p>
   <p>
     <a href="https://github.com/Mokshj204/sshivo/releases">Download</a> ·
@@ -28,7 +28,7 @@ Download the file for your system from the [releases page](https://github.com/Mo
 Every release has a `SHA256SUMS.txt` to check the download against.
 
 **Windows 10/11 (64-bit Intel/AMD)**: run `sshivo-<version>-windows-amd64-setup.exe`. It installs for your user without
-admin rights. The installer is not code-signed, so SmartScreen may warn: choose "More info", then "Run anyway". Sshivo
+admin rights. The installer is not code-signed, so SmartScreen may warn: choose "More info", then "Run anyway". SSHivo
 needs the WebView2 runtime, which Windows 11 already has. Uninstalling keeps your hosts, settings and vault.
 
 **Linux (64-bit Intel/AMD)**: install GTK 3 and WebKitGTK 4.1, then unpack and run. It is built on Ubuntu 22.04, so it
@@ -42,7 +42,7 @@ needs a distribution of about that age or newer.
 For a menu entry, put `sshivo` on your PATH, `sshivo.desktop` in `~/.local/share/applications` and `sshivo.png` in
 `~/.local/share/icons`.
 
-**macOS 13 or later (Apple silicon and Intel)**: unzip `sshivo-<version>-macos-universal.zip` and move `Sshivo.app` to
+**macOS 13 or later (Apple silicon and Intel)**: unzip `sshivo-<version>-macos-universal.zip` and move `SSHivo.app` to
 Applications. The app is not notarised by Apple, so macOS blocks the first start: try to open it once, then go to
 System Settings > Privacy & Security and choose "Open Anyway".
 
@@ -79,7 +79,7 @@ developers and agents are in CLAUDE.md.
 
 ## What leaves your computer
 
-Sshivo has no account, no tracking and no servers of its own. Besides the servers and cloud providers you connect to, it
+SSHivo has no account, no tracking and no servers of its own. Besides the servers and cloud providers you connect to, it
 only asks `api.github.com` for new releases: at most twice a day by itself, and whenever you press "Check for updates".
 Downloads are checked against the release's SHA-256 checksums before they are installed. You can turn automatic updates
 off in Settings.
@@ -104,4 +104,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report bugs, set up the projec
 
 ## License
 
-Sshivo is licensed under the [Apache License 2.0](LICENSE). Third-party components keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+SSHivo is licensed under the [Apache License 2.0](LICENSE). Third-party components keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

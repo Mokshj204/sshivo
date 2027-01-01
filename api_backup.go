@@ -41,9 +41,9 @@ func (a *App) ExportData(password string) (string, error) {
 	}
 	defer p.Wipe()
 	path, err := wr.SaveFileDialog(a.ctx, wr.SaveDialogOptions{
-		Title:           "Export Sshivo data",
+		Title:           "Export SSHivo data",
 		DefaultFilename: "sshivo-" + time.Now().Format("2006-01-02") + backup.Ext,
-		Filters:         []wr.FileFilter{{DisplayName: "Sshivo export (*" + backup.Ext + ")", Pattern: "*" + backup.Ext}},
+		Filters:         []wr.FileFilter{{DisplayName: "SSHivo export (*" + backup.Ext + ")", Pattern: "*" + backup.Ext}},
 	})
 	if err != nil || path == "" {
 		return "", err
@@ -102,8 +102,8 @@ func writeExport(path, password string, p backup.Payload) error {
 // PickImportFile lets the user choose an export, or a data.json from an old data folder.
 func (a *App) PickImportFile() (string, error) {
 	return wr.OpenFileDialog(a.ctx, wr.OpenDialogOptions{
-		Title:   "Import Sshivo data",
-		Filters: []wr.FileFilter{{DisplayName: "Sshivo export or data.json", Pattern: "*" + backup.Ext + ";*.json"}},
+		Title:   "Import SSHivo data",
+		Filters: []wr.FileFilter{{DisplayName: "SSHivo export or data.json", Pattern: "*" + backup.Ext + ";*.json"}},
 	})
 }
 

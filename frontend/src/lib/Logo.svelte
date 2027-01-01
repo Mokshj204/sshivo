@@ -2,7 +2,7 @@
   let { size = 22 }: { size?: number } = $props()
 </script>
 
-<!-- The Sshivo mark: two mirrored S shapes. The left one follows the text colour, the right one is the brand red. -->
+<!-- The SSHivo mark: two mirrored S shapes. The left one follows the text colour, the right one is the brand red. -->
 <svg class="logo" width={size} height={Math.round((size * 160) / 192)} viewBox="32 48 192 160" aria-hidden="true">
   <g fill="none" stroke-width="32">
     <path

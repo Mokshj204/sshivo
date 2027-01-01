@@ -58,7 +58,7 @@ func (a *App) startUpdates() {
 	u.mu.Lock()
 	if v := u.state.Version; v != "" && !u.state.Ready(appVersion) {
 		if v == appVersion {
-			a.notify("Sshivo was updated to version " + v + ".")
+			a.notify("SSHivo was updated to version " + v + ".")
 		}
 		u.state.ClearDownload(u.dir)
 		_ = u.state.Save(u.path)

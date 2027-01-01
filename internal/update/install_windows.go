@@ -19,7 +19,7 @@ func CanInstall() (bool, string) {
 	return true, ""
 }
 
-// Install starts the verified setup file, which waits until Sshivo has closed. Call it while quitting.
+// Install starts the verified setup file, which waits until SSHivo has closed. Call it while quitting.
 func Install(file string, relaunch bool) error {
 	exe, err := os.Executable()
 	if err != nil {

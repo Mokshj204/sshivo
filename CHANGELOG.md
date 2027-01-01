@@ -4,7 +4,7 @@ Each release has one section here; the release workflow uses it as the GitHub re
 
 ## 0.1.1
 
-Your hosts are now encrypted, Sshivo updates itself, and large uploads survive a lost connection. **This is still a
+Your hosts are now encrypted, SSHivo updates itself, and large uploads survive a lost connection. **This is still a
 test build:** keep a backup, which the new Export button makes easy.
 
 ### Before you install
@@ -13,6 +13,7 @@ test build:** keep a backup, which the new Export button makes easy.
   updates are automatic.
 - If you have a vault, your hosts move into it the next time you unlock it. **0.1.0 cannot read them after that**, so
   copy the data folder first if you might go back (Windows: `%AppData%\sshivo`).
+- USB recovery keys made with 0.1.0 do not work any more. Create a new one under Keys & vault
 - If you forget the master password, your hosts are lost together with your keys. Create a USB recovery key under
   Keys & vault, or keep an export.
 
@@ -33,16 +34,20 @@ start. The [README](https://github.com/Mokshj204/sshivo#install) explains what t
   enter the master password. Open connections keep running when the vault locks
 - **Export and import** (Settings > Backup): everything in one password-protected file, for a backup or a new computer.
   Import also reads the `data.json` of an old data folder
-- **Automatic updates:** checks GitHub at most twice a day and installs after you close Sshivo, never while you work.
+- **Automatic updates:** checks GitHub at most twice a day and installs after you close SSHivo, never while you work.
   There is a "Check for updates" button, and you can turn it off in Settings
 - **Resumable uploads:** uploads of 8 MB and more continue after a lost connection, with the Resume button or by
   uploading the same file again
 - **Faster uploads** to distant servers: 4 to 5 times faster in our tests
 
+### Changed
+
+- The name is now written **SSHivo**. File names and your data folder stay the same
+
 ### Safer
 
 - The old file on the server stays intact until the new one has arrived completely and its size was checked
-- Sshivo asks before it replaces files on the server, and before closing a pane, a tab or the app during a transfer
+- SSHivo asks before it replaces files on the server, and before closing a pane, a tab or the app during a transfer
 - Files uploaded from Windows get the server's normal permissions instead of being writable by everyone
 - The vault no longer opens without the master password unless you choose that
 

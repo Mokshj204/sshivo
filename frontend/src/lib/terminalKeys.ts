@@ -1,4 +1,4 @@
-/** What a key press in a terminal means to Sshivo. null: let the terminal have it. */
+/** What a key press in a terminal means to SSHivo. null: let the terminal have it. */
 export type TerminalKey = 'copy' | 'paste' | 'search' | 'handled' | 'app' | null
 
 export function terminalKey(e: KeyboardEvent): TerminalKey {

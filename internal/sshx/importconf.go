@@ -97,8 +97,8 @@ func ImportSSHConfig(file string) ([]model.Host, error) {
 	return out, nil
 }
 
-// ProxyCommandNote starts the notes of an imported host that relies on a ProxyCommand, which Sshivo cannot run.
-const ProxyCommandNote = "ProxyCommand (not supported by Sshivo): "
+// ProxyCommandNote starts the notes of an imported host that relies on a ProxyCommand, which SSHivo cannot run.
+const ProxyCommandNote = "ProxyCommand (not supported by SSHivo): "
 
 // expandTokens resolves the ssh_config tokens that commonly appear in IdentityFile.
 func expandTokens(v, alias, host, user string) string {

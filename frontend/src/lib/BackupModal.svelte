@@ -110,7 +110,7 @@
         </div>
       {:else}
         <p class="muted" style="margin-top:0">
-          Choose a Sshivo export, or the <span class="mono">data.json</span> from an old data folder. It only adds what is
+          Choose an SSHivo export, or the <span class="mono">data.json</span> from an old data folder. It only adds what is
           missing: nothing you have is changed.
         </p>
         <div class="field">

@@ -103,7 +103,7 @@
     {#if showCmd}
       <div class="cmd mono selectable">{d.command}</div>
       <button class="btn sm" onclick={copyCmd}>Copy command</button>
-      <div class="hint">Sshivo doesn't run this. It uploads over your open connection, so no new login is needed.</div>
+      <div class="hint">SSHivo doesn't run this. It uploads over your open connection, so no new login is needed.</div>
     {/if}
 
     <div class="foot">

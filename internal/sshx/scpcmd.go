@@ -16,7 +16,7 @@ func shQuote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
-// ScpCommand is the OpenSSH `scp` command that would do the same upload. Sshivo
+// ScpCommand is the OpenSSH `scp` command that would do the same upload. SSHivo
 // does not run it; it is shown so people can copy it into scripts.
 func (e *Env) ScpCommand(h model.Host, locals []string, remoteDir string) string {
 	parts := []string{"scp"}

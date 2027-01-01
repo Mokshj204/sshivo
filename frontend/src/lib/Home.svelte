@@ -45,7 +45,7 @@
     {#if app.settings.tabLayout !== 'vertical'}
       <div class="brand">
         <Logo size={24} />
-        {#if !collapsed}<span>Sshivo</span>{/if}
+        {#if !collapsed}<span>SSHivo</span>{/if}
       </div>
     {:else if !collapsed}
       <div class="navtitle">Manage</div>

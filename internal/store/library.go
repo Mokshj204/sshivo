@@ -295,7 +295,7 @@ func (s *Store) Import(d model.Data, known string) (hosts, groups, snippets int,
 }
 
 // mergeKnown adds trusted keys, but never a second key of the same kind for a server that has one:
-// an import must not make Sshivo accept a different key than the one it trusts now.
+// an import must not make SSHivo accept a different key than the one it trusts now.
 func mergeKnown(have, add string) string {
 	seen := map[string]bool{}
 	id := func(line string) (string, bool) {

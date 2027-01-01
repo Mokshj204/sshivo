@@ -8,8 +8,8 @@ import (
 func TestSetupArguments(t *testing.T) {
 	t.Setenv("ProgramFiles", `C:\Program Files`)
 	const local = `C:\Users\me\AppData\Local`
-	user := setupArgs(local+`\Programs\Sshivo\sshivo.exe`, local, true)
-	all := setupArgs(`C:\Program Files\Sshivo\sshivo.exe`, local, false)
+	user := setupArgs(local+`\Programs\SSHivo\sshivo.exe`, local, true)
+	all := setupArgs(`C:\Program Files\SSHivo\sshivo.exe`, local, false)
 	if !slices.Contains(user, "/CURRENTUSER") || slices.Contains(user, "/ALLUSERS") || !slices.Contains(user, "/RELAUNCH=1") {
 		t.Errorf("for one user: %v", user)
 	}

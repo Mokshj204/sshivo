@@ -44,11 +44,11 @@ func (fontServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func main() {
 	app := NewApp()
 
-	title, webviewData := "Sshivo", ""
+	title, webviewData := "SSHivo", ""
 	if paths.Dev() {
 		// WebView2 otherwise names its folder after the exe, which is the same
 		// for the installed app.
-		title, webviewData = "Sshivo (dev)", paths.File("webview")
+		title, webviewData = "SSHivo (dev)", paths.File("webview")
 	}
 
 	err := wails.Run(&options.App{

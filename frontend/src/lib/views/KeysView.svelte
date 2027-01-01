@@ -486,7 +486,7 @@
             Remember on this device
           </label>
           <div class="hint">
-            Keeps the vault key in the operating system keychain so the vault unlocks automatically when Sshivo starts.
+            Keeps the vault key in the operating system keychain so the vault unlocks automatically when SSHivo starts.
             Less safe: any program running on your account could read it there.
           </div>
         </div>
@@ -694,7 +694,7 @@
           Uses one of the key's limited slots. Leave off unless you want to recover it from the device later.
         </span>
         <p class="hint">
-          If your key has a PIN, Sshivo will ask for it. Windows Hello can also appear in the list, but most servers
+          If your key has a PIN, SSHivo will ask for it. Windows Hello can also appear in the list, but most servers
           will not accept it.
         </p>
         {#if skErr}<div class="err selectable" role="alert">{skErr}</div>{/if}
@@ -772,7 +772,7 @@
       <div class="body">
         <p class="muted" style="margin-top:0">
           Adds the public key to <span class="mono">~/.ssh/authorized_keys</span> on the chosen server so you can sign in
-          with it. Sshivo connects to the host to do this, so it may ask you to authenticate.
+          with it. SSHivo connects to the host to do this, so it may ask you to authenticate.
         </p>
         <div class="field">
           <label for="kd-host">Host</label>

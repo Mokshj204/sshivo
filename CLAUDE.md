@@ -1,4 +1,4 @@
-# CLAUDE.md — Sshivo
+# CLAUDE.md — SSHivo
 
 Read this first. It tells you what the project is, where things live and how the pieces talk to each other, so you
 do not have to rediscover it. Keep it accurate: if you change structure, commands or behaviour described here,
@@ -6,10 +6,11 @@ update this file in the same change.
 
 ## What this is
 
-**Sshivo** is a lightweight desktop SSH client (a Termius-style app) written in Go with a Svelte UI, built on
+**SSHivo** is a lightweight desktop SSH client (a Termius-style app) written in Go with a Svelte UI, built on
 **Wails v2** (Go backend + WebView2 window, no Electron, ~16 MB exe). The name was `Kestrel` until the owner chose
-**Sshivo** (a pun on SSH + Shiva); module `sshivo`, window title, data dir and exe name all use it. Licensed
-Apache-2.0 (`LICENSE`). The repo is `github.com/Mokshj204/sshivo`.
+**SSHivo** (a pun on SSH + Shiva). Write it **SSHivo** wherever people read it (the owner decided this for 0.1.1; before
+that it was "Sshivo"). Technical names stay lowercase `sshivo` and must not change: module, exe, data dir, keyring entry,
+repo and release file names. Licensed Apache-2.0 (`LICENSE`). The repo is `github.com/Mokshj204/sshivo`.
 
 Never copy Termius branding
 or its colour palette (default theme is "Ember": dark `#1b1a1f`, accent amber `#ff9e64`).
@@ -256,7 +257,7 @@ Dropping files or folders from Explorer onto an SSH pane uploads them to the fol
   `requestClosePane`). Downloads cannot be resumed.
 - **Replacing files**: `DropConflicts` / `UploadConflicts` list what already exists, and the UI asks before overwriting.
 - **scp command**: `Env.ScpCommand` only *builds* the equivalent `scp` line for the user to see/copy (adds `-r` for
-  folders, `-P`, `-i`, `-J`; double-quoted on Windows). Sshivo never runs it; the upload itself is SFTP.
+  folders, `-P`, `-i`, `-J`; double-quoted on Windows). SSHivo never runs it; the upload itself is SFTP.
 - `DropCard` closes 6 s after a fully successful upload; the Cancel button stops the transfers.
 
 ### Vault (`internal/vault`, file `vault.json`)

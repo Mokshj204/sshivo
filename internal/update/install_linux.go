@@ -20,7 +20,7 @@ func CanInstall() (bool, string) {
 		return false, err.Error()
 	}
 	if unix.Access(filepath.Dir(exe), unix.W_OK) != nil {
-		return false, "Sshivo may not write to " + filepath.Dir(exe) + ", so it cannot update itself."
+		return false, "SSHivo may not write to " + filepath.Dir(exe) + ", so it cannot update itself."
 	}
 	return true, ""
 }

@@ -39,7 +39,7 @@ var (
 	ErrBadSecret   = errors.New("wrong master password")
 	ErrBadRecovery = errors.New("that recovery key does not open this vault")
 	ErrNoVault     = errors.New("no vault has been created yet")
-	ErrOldFormat   = errors.New("this vault was made by an older test version of Sshivo and cannot be opened. Reset the vault to start again")
+	ErrOldFormat   = errors.New("this vault was made by an older test version of SSHivo and cannot be opened. Reset the vault to start again")
 )
 
 const (
@@ -588,7 +588,7 @@ func (v *Vault) HasRecovery() bool {
 }
 
 // AddRecovery creates (or replaces) the recovery key and returns its code. The
-// code is shown once; Sshivo does not keep it.
+// code is shown once; SSHivo does not keep it.
 func (v *Vault) AddRecovery() (string, error) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
@@ -664,12 +664,12 @@ func (v *Vault) RecoverWithCode(code, newMaster string) error {
 	return v.setPasswordLocked(newMaster)
 }
 
-const recoveryFileHeader = "Sshivo vault recovery key"
+const recoveryFileHeader = "SSHivo vault recovery key"
 
 // RecoveryFileText is the content written to sshivo-recovery.key.
 func RecoveryFileText(vaultID, code string) string {
 	return recoveryFileHeader + "\n" +
-		"Keep this file on a USB stick in a safe place. Anyone who has it can open your Sshivo vault.\n" +
+		"Keep this file on a USB stick in a safe place. Anyone who has it can open your SSHivo vault.\n" +
 		"vault: " + vaultID + "\n" +
 		"code: " + code + "\n"
 }
@@ -677,7 +677,7 @@ func RecoveryFileText(vaultID, code string) string {
 // ParseRecoveryFile extracts the vault id and code from a recovery file.
 func ParseRecoveryFile(text string) (vaultID, code string, err error) {
 	if !strings.HasPrefix(strings.TrimSpace(text), recoveryFileHeader) {
-		return "", "", errors.New("that is not a Sshivo recovery file")
+		return "", "", errors.New("that is not an SSHivo recovery file")
 	}
 	for line := range strings.SplitSeq(text, "\n") {
 		line = strings.TrimSpace(line)

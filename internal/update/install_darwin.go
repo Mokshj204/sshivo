@@ -18,10 +18,10 @@ func CanInstall() (bool, string) {
 		return false, err.Error()
 	}
 	if strings.Contains(app, "/AppTranslocation/") {
-		return false, "Move Sshivo to the Applications folder first, then it can update itself."
+		return false, "Move SSHivo to the Applications folder first, then it can update itself."
 	}
 	if unix.Access(filepath.Dir(app), unix.W_OK) != nil {
-		return false, "Sshivo may not write to " + filepath.Dir(app) + ", so it cannot update itself."
+		return false, "SSHivo may not write to " + filepath.Dir(app) + ", so it cannot update itself."
 	}
 	return true, ""
 }

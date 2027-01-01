@@ -82,7 +82,7 @@ func (c *Client) get(ctx context.Context, address string) (*http.Response, error
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "Sshivo")
+	req.Header.Set("User-Agent", "SSHivo")
 	resp, err := c.http.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("could not reach GitHub: %w", err)
@@ -149,7 +149,7 @@ func assetName(version, goos string) string {
 }
 
 // Latest returns the newest release that is newer than current and complete for this system, or nil.
-// Pre-releases count: so far Sshivo publishes nothing else.
+// Pre-releases count: so far SSHivo publishes nothing else.
 func (c *Client) Latest(ctx context.Context, current string) (*Release, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()

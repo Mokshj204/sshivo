@@ -171,7 +171,7 @@ func TestOldFileStaysUntilTheUploadIsComplete(t *testing.T) {
 	}
 }
 
-// Dropping the same file again, for example after restarting Sshivo, continues too.
+// Dropping the same file again, for example after restarting SSHivo, continues too.
 func TestSameFileAgainContinuesButAnEditedOneDoesNot(t *testing.T) {
 	srv, s, g := gated(t)
 	p, want := bigFile(t, 40*unit)

@@ -1,6 +1,6 @@
 name: Release
 
-# Builds Sshivo for Windows, Linux and macOS. Pushing a v* tag also publishes a
+# Builds SSHivo for Windows, Linux and macOS. Pushing a v* tag also publishes a
 # GitHub release; a release/** branch is a dry run that only keeps the artifacts.
 on:
   push:
@@ -94,11 +94,11 @@ jobs:
         run: |
           dir="sshivo-$VERSION-macos-universal"
           mkdir -p "dist/$dir"
-          cp -R build/bin/*.app "dist/$dir/Sshivo.app"
+          cp -R build/bin/*.app "dist/$dir/SSHivo.app"
           # Ad-hoc signature only: there is no Apple developer certificate.
-          codesign --force --deep --sign - "dist/$dir/Sshivo.app"
-          codesign --verify --deep --strict "dist/$dir/Sshivo.app"
-          lipo -archs "dist/$dir/Sshivo.app/Contents/MacOS/"*
+          codesign --force --deep --sign - "dist/$dir/SSHivo.app"
+          codesign --verify --deep --strict "dist/$dir/SSHivo.app"
+          lipo -archs "dist/$dir/SSHivo.app/Contents/MacOS/"*
           cp LICENSE THIRD_PARTY_NOTICES.md "dist/$dir/"
           ditto -c -k --keepParent "dist/$dir" "dist/$dir.zip"
           rm -r "dist/${dir:?}"
@@ -142,5 +142,5 @@ jobs:
           grep -q . notes.md || { echo "CHANGELOG.md has no section for $GITHUB_REF_NAME"; exit 1; }
           # Still a test build, so every release is marked as a pre-release.
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
-            --title "Sshivo $GITHUB_REF_NAME" --notes-file notes.md \
+            --title "SSHivo $GITHUB_REF_NAME" --notes-file notes.md \
             dist/* LICENSE THIRD_PARTY_NOTICES.md

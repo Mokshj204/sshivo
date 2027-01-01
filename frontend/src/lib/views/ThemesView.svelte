@@ -539,7 +539,7 @@
 <div class="page">
   <h1>Themes &amp; fonts</h1>
   <p class="sub">
-    Choose how Sshivo looks. Themes are plain JSON files, so you can edit them here or in any text editor.
+    Choose how SSHivo looks. Themes are plain JSON files, so you can edit them here or in any text editor.
   </p>
 
   <!-- ===================== Appearance ===================== -->

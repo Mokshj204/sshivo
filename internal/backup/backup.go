@@ -1,4 +1,4 @@
-// Package backup reads and writes export files: everything Sshivo knows, in one file that is encrypted
+// Package backup reads and writes export files: everything SSHivo knows, in one file that is encrypted
 // with a password of its own, so that it can be opened on another computer.
 package backup
 
@@ -29,7 +29,7 @@ const format = "sshivo-export-1"
 
 var (
 	ErrBadPassword = errors.New("wrong password, or the file is damaged")
-	ErrNotExport   = errors.New("that is not a Sshivo export")
+	ErrNotExport   = errors.New("that is not an SSHivo export")
 )
 
 // Payload is the content of an export.
@@ -85,7 +85,7 @@ func Seal(password string, p Payload) ([]byte, error) {
 	return json.Marshal(e)
 }
 
-// Encrypted reports whether the file needs a password. A data.json copied from Sshivo's data folder
+// Encrypted reports whether the file needs a password. A data.json copied from SSHivo's data folder
 // does not.
 func Encrypted(file []byte) (bool, error) {
 	var e envelope

@@ -65,7 +65,7 @@ func ParseTarget(in string) (Target, error) {
 		case a == "-t" || a == "-tt" || a == "-T" || a == "-q" || a == "-v" || a == "-4" || a == "-6" || a == "-C":
 			// harmless here: the shell always gets a terminal when the server allows one
 		case strings.HasPrefix(a, "-"):
-			return t, fmt.Errorf("Sshivo cannot use the ssh option %s from this box. Save the server as a host to set it up.", a)
+			return t, fmt.Errorf("SSHivo cannot use the ssh option %s from this box. Save the server as a host to set it up.", a)
 		case dest == "":
 			dest = a
 		default:

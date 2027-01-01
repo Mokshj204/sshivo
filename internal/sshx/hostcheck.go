@@ -104,8 +104,8 @@ func CheckHosts(hosts []model.Host, vaultKeys map[string]bool) map[string][]Host
 		if strings.TrimSpace(h.Username) == "" {
 			add("warn", "No username: your local user name will be used, which is rarely what the server expects.")
 		}
-		if strings.HasPrefix(h.Notes, ProxyCommandNote) {
-			add("error", "Uses an ssh_config ProxyCommand, which Sshivo cannot run. Use a jump host instead.")
+		if len(h.Notes) >= len(ProxyCommandNote) && strings.EqualFold(h.Notes[:len(ProxyCommandNote)], ProxyCommandNote) {
+			add("error", "Uses an ssh_config ProxyCommand, which SSHivo cannot run. Use a jump host instead.")
 		}
 		switch {
 		case h.Auth == "key" && h.KeyID == "" && strings.TrimSpace(h.KeyPath) == "":

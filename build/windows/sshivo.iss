@@ -9,13 +9,13 @@
 [Setup]
 ; Never change AppId: it is how an update finds the installed copy.
 AppId={{6F0B8C52-3D1E-4B7A-9C64-5A2E7D90B1F3}
-AppName=Sshivo
+AppName=SSHivo
 AppVersion={#AppVersion}
-AppVerName=Sshivo {#AppVersion}
-AppPublisher=Sshivo
+AppVerName=SSHivo {#AppVersion}
+AppPublisher=SSHivo
 AppPublisherURL=https://github.com/Mokshj204/sshivo
 VersionInfoVersion={#AppVersion}
-DefaultDirName={autopf}\Sshivo
+DefaultDirName={autopf}\SSHivo
 DisableProgramGroupPage=yes
 ; Installs for the current user without admin rights; the user can pick all users.
 PrivilegesRequired=lowest
@@ -42,12 +42,12 @@ Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ign
 Source: "{#Root}\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; DestName: "THIRD_PARTY_NOTICES.txt"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Sshivo"; Filename: "{app}\sshivo.exe"
-Name: "{autodesktop}\Sshivo"; Filename: "{app}\sshivo.exe"; Tasks: desktopicon
+Name: "{autoprograms}\SSHivo"; Filename: "{app}\sshivo.exe"
+Name: "{autodesktop}\SSHivo"; Filename: "{app}\sshivo.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\sshivo.exe"; Description: "{cm:LaunchProgram,Sshivo}"; Flags: nowait postinstall skipifsilent
-; After "Restart to update" inside Sshivo.
+Filename: "{app}\sshivo.exe"; Description: "{cm:LaunchProgram,SSHivo}"; Flags: nowait postinstall skipifsilent
+; After "Restart to update" inside SSHivo.
 Filename: "{app}\sshivo.exe"; Flags: nowait runasoriginaluser; Check: Relaunch
 
 [Code]
@@ -75,7 +75,7 @@ begin
     end;
 end;
 
-// Sshivo starts its own update while it is closing, so give it time to be gone.
+// SSHivo starts its own update while it is closing, so give it time to be gone.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   I: Integer;
@@ -89,5 +89,5 @@ begin
       Exit;
     Sleep(500);
   end;
-  Result := 'Sshivo is still running.';
+  Result := 'SSHivo is still running.';
 end;

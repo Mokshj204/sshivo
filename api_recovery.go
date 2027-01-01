@@ -92,7 +92,7 @@ func (a *App) ReadRecoveryFile(path string) (string, error) {
 
 func (a *App) PickRecoveryFile() (string, error) {
 	return wr.OpenFileDialog(a.ctx, wr.OpenDialogOptions{
-		Title:   "Choose your Sshivo recovery file",
+		Title:   "Choose your SSHivo recovery file",
 		Filters: []wr.FileFilter{{DisplayName: "Recovery key (*.key)", Pattern: "*.key"}, {DisplayName: "All files", Pattern: "*"}},
 	})
 }

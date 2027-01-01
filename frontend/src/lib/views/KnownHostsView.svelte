@@ -73,7 +73,7 @@
     const name = label(target)
     const ok = await confirmDialog(
       `Forget ${name}?`,
-      "Sshivo will no longer remember this server's key. The next time you connect it will ask you to trust the key again.",
+      "SSHivo will no longer remember this server's key. The next time you connect it will ask you to trust the key again.",
       'Forget',
       true,
     )
@@ -100,7 +100,7 @@
 <div class="page">
   <h1>Known hosts</h1>
   <p class="sub">
-    The first time you connect to a server Sshivo remembers its key (trust on first use). If the key ever changes you
+    The first time you connect to a server SSHivo remembers its key (trust on first use). If the key ever changes you
     are warned before connecting, which protects you from impostor servers.
   </p>
 

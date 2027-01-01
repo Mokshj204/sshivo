@@ -1,6 +1,6 @@
 # Third-party notices
 
-Sshivo itself is licensed under Apache-2.0 (see `LICENSE`). The released apps also contain the components below. Each
+SSHivo itself is licensed under Apache-2.0 (see `LICENSE`). The released apps also contain the components below. Each
 keeps its own licence, and the full texts follow the lists. Components marked with a system are only in that build.
 
 The Windows build embeds unmodified DLLs from Yubico's libfido2 1.17.0 release
