@@ -52,13 +52,23 @@ Builds you make yourself are development builds. They keep their data in a separ
 
 Build once first (`frontend/dist` must exist), then run:
 
+    gofmt -w .
     go vet ./...
     go test ./...
     cd frontend
-    npx svelte-check    # must report 0 errors
+    npm run format       # Prettier
+    npm run lint         # ESLint
+    npm run check        # types; must report 0 errors
+    npm test
 
-These checks do not run automatically on pull requests, so please run them yourself. Format Go code with `gofmt`, and
-add a test when you fix a bug or add logic in `internal/`. There are no frontend tests, so try UI changes by hand.
+GitHub runs these on every pull request, on Windows, Linux and macOS, together with
+[golangci-lint](https://golangci-lint.run) (`.golangci.yml`), a build of the app, and checks that `go.mod`, the generated
+bindings and the third-party licence list are up to date. A maintainer may have to start the first run for a new
+contributor.
+
+Add a test when you fix a bug or add logic. `internal/sshx/server_test.go` has an SSH server that runs inside the tests,
+with logins, a shell, SFTP and port forwarding, so SSH changes can be tested without a real server. Frontend tests sit
+next to the code as `*.test.ts`. They do not cover how the app looks, so try UI changes by hand as well.
 
 In the pull request:
 

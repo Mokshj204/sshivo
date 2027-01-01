@@ -1,0 +1,144 @@
+import { beforeEach, expect, test, vi } from 'vitest'
+import { backend } from '../test/setup'
+import {
+  app,
+  closePane,
+  closeTab,
+  handleDrop,
+  leaves,
+  moveTab,
+  openHost,
+  openQuick,
+  requestVault,
+  saveSettings,
+  sendToTerminal,
+  splitPane,
+  termIds,
+  vaultDialogClosed,
+} from './store.svelte'
+import type { Host, Settings, TermTab } from './types'
+
+beforeEach(() => {
+  app.tabs = []
+  app.active = 'home'
+  app.toasts = []
+  app.drop = null
+  app.vaultModal = false
+  app.vault = { exists: true, unlocked: false, hasRecovery: false } as typeof app.vault
+  termIds.clear()
+})
+
+const tab = (i = 0) => app.tabs[i] as TermTab
+const ids = (t: TermTab) => leaves(t.root).map((l) => l.id)
+
+test('opening a host adds a tab and shows it', () => {
+  openHost({ id: 'h1', label: 'web', kind: 'ssh', color: '#fff' } as Host)
+  expect(app.tabs).toHaveLength(1)
+  expect(app.active).toBe(tab().id)
+  expect(leaves(tab().root)[0].spec).toEqual({ kind: 'ssh', hostId: 'h1' })
+})
+
+test('closing tabs moves to a neighbour, then home', () => {
+  for (const t of ['a', 'b', 'c']) openQuick(t)
+  const [a, b, c] = app.tabs.map((t) => t.id)
+  app.active = b
+  closeTab(b)
+  expect(app.active).toBe(c)
+  closeTab(c)
+  expect(app.active).toBe(a)
+  closeTab('unknown')
+  expect(app.tabs).toHaveLength(1)
+  closeTab(a)
+  expect(app.active).toBe('home')
+})
+
+test('closing a background tab keeps the current one', () => {
+  for (const t of ['a', 'b']) openQuick(t)
+  const active = app.active
+  closeTab(app.tabs[0].id)
+  expect(app.active).toBe(active)
+})
+
+test('tabs can be reordered, and bad positions are ignored', () => {
+  for (const t of ['a', 'b', 'c']) openQuick(t)
+  const order = () => app.tabs.map((t) => t.title).join('')
+  moveTab(0, 2)
+  expect(order()).toBe('bca')
+  moveTab(5, 0)
+  moveTab(0, -1)
+  expect(order()).toBe('bca')
+})
+
+test('splitting keeps the original pane, and closing gives the space back', () => {
+  openQuick('srv')
+  const first = ids(tab())[0]
+  splitPane(tab(), first, 'row')
+  const second = ids(tab())[1]
+  expect(ids(tab())[0]).toBe(first) // a new id would reconnect the running terminal
+  expect(tab().focused).toBe(second)
+  splitPane(tab(), second, 'col')
+  const third = tab().focused
+  expect(ids(tab())).toEqual([first, second, third])
+
+  closePane(tab(), third)
+  expect(ids(tab())).toEqual([first, second])
+  expect(tab().focused).toBe(first)
+  closePane(tab(), first)
+  expect(tab().root.type).toBe('leaf')
+  closePane(tab(), second)
+  expect(app.tabs).toHaveLength(0)
+})
+
+test('typing goes to the focused pane, or to all when broadcasting', () => {
+  backend.WriteTerm = vi.fn()
+  expect(sendToTerminal('x')).toBe(false)
+  openQuick('srv')
+  splitPane(tab(), ids(tab())[0], 'row')
+  const [a, b] = ids(tab())
+  termIds.set(a, 'A').set(b, 'B')
+  const sent = () => backend.WriteTerm.mock.calls.map((c) => c[0]).join('')
+
+  expect(sendToTerminal('x')).toBe(true)
+  expect(sent()).toBe('B')
+  tab().broadcast = true
+  sendToTerminal('x')
+  expect(sent()).toBe('BAB')
+})
+
+test('settings are kept only when the backend saved them', async () => {
+  app.settings = { theme: 'dark', scrollback: 1 } as Settings
+  backend.GetTheme = vi.fn(async () => ({ colors: {}, base: 'dark' }))
+  backend.SaveSettings = vi.fn(async () => {})
+  await saveSettings({ scrollback: 2 })
+  expect(app.settings.scrollback).toBe(2)
+  backend.SaveSettings = vi.fn(async () => Promise.reject('disk full'))
+  await saveSettings({ scrollback: 3 })
+  expect(app.settings.scrollback).toBe(2)
+  expect(app.toasts.at(-1)).toMatchObject({ text: 'disk full', kind: 'error' })
+})
+
+test('everyone waiting for the vault gets the answer', async () => {
+  const both = Promise.all([requestVault(), requestVault()])
+  expect(app.vaultModal).toBe(true)
+  app.vault.unlocked = true
+  vaultDialogClosed()
+  expect(await both).toEqual([true, true])
+})
+
+test('dropped files upload at once only when the folder is known', async () => {
+  document.elementFromPoint = () => null
+  openQuick('srv')
+  termIds.set(ids(tab())[0], 'T')
+  backend.StartDrop = vi.fn(async () => ['x1'])
+  const plan = (source: string) => ({ termId: 'T', dest: '/srv', source, names: ['a'], command: 'scp' })
+
+  backend.PrepareDrop = vi.fn(async () => plan('home'))
+  await handleDrop(1, 1, ['C:/a'])
+  expect(app.drop?.phase).toBe('confirm')
+  expect(backend.StartDrop).not.toHaveBeenCalled()
+
+  backend.PrepareDrop = vi.fn(async () => plan('session'))
+  await handleDrop(1, 1, ['C:/a'])
+  expect(backend.StartDrop).toHaveBeenCalledWith('T', ['C:/a'], '/srv')
+  expect(app.drop?.phase).toBe('running')
+})

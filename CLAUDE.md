@@ -52,7 +52,16 @@ $env:Path += ";$(go env GOPATH)\bin"
 | Go checks | `go build ./... ; go vet ./... ; go test ./...` |
 | Cross-platform compile check | `$env:GOOS="linux"; go vet ./internal/...` and the same with `darwin` (compile only — never run) |
 | Frontend build | `cd frontend; npm run build` |
-| Frontend type check | `cd frontend; npx svelte-check` (currently 0 errors, ~10 warnings) |
+| Frontend type check | `cd frontend; npm run check` (currently 0 errors, ~10 warnings) |
+| Frontend format / lint / tests | `cd frontend; npm run format` (Prettier) / `npm run lint` (ESLint) / `npm test` (Vitest) |
+| Go lint and format | `golangci-lint run ./...` (config `.golangci.yml`, includes gofmt) |
+| Licence list check | `node .github/check-notices.mjs` |
+
+### Checks on pull requests
+`.github/workflows/ci.yml` runs on every pull request, every push to `main` and weekly: Go format and lint for all three
+systems, Go tests on all three (with the race detector on Linux and macOS, in random order), frontend format, lint, types
+and tests, a Linux and a Windows app build, tidy `go.mod`, committed bindings and the licence list. The vulnerability scan
+does not run on pull requests. Push a `ci/**` branch to try changes to it.
 
 ### Releasing
 `.github/workflows/release.yml` builds Windows (amd64 installer, Inno Setup 6 script `build/windows/sshivo.iss`), Linux (amd64 tar.gz, WebKitGTK 4.1) and macOS (universal
@@ -61,7 +70,7 @@ zip, ad-hoc signed only), runs the Go tests and launches each package (`.github/
 `appVersion` in `app.go` **and** `info.productVersion` in `wails.json` (the workflow checks they match the tag), add a
 `## x.y.z` section to `CHANGELOG.md` (it becomes the release notes), then tag `vx.y.z`.
 `THIRD_PARTY_NOTICES.md` holds the full licence text of everything shipped (DLLs, linked Go modules on each OS, bundled
-JS) and goes into the release. Update it by hand when a dependency is added, removed or upgraded.
+JS) and goes into the release. Update it by hand when a dependency is added, removed or upgraded; CI fails if it is stale.
 
 Environment variables:
 - `SSHIVO_HOME` — use this directory for all data. **Always set it to a temp dir when launching the app for tests**
@@ -107,7 +116,7 @@ sshivo/
 ├── LICENSE            Apache-2.0
 ├── CONTRIBUTING.md    Rules for outside contributors; keep in line with this file
 ├── CHANGELOG.md       One section per version; source of the GitHub release notes
-├── .github/           Release workflow and the CI launch test
+├── .github/           Workflows (ci.yml: PR checks, release.yml), the CI launch test, the licence list check
 ├── ROADMAP.md  README.md  THIRD_PARTY_NOTICES.md  CLAUDE.md
 ├── internal/
 │   ├── paths/         Data-dir resolution (SSHIVO_HOME, portable, user config dir)
@@ -281,18 +290,20 @@ Tabs are `TermTab` (a tree of split `Leaf`/`Split` panes) or `SftpTab`; all stay
 Tested: unit tests for vault (create/unlock/recovery/tamper/old format/no plaintext on disk), secmem (including
 nested `Use`), fido (DLL load, software-authenticator signing checked with `x/crypto`'s own sk verification), sshx
 (sk key parsing/signing), the connection pool (`pool_test.go`: one dial shared by many leases, last lease closes it,
-`OpenConnections` counts a shared connection once, in-process test SSH server); `go vet` clean for Windows, Linux and macOS targets; frontend builds; the exe launches,
+`OpenConnections` counts a shared connection once), logins with key files, vault keys, saved and typed passwords and
+keyboard-interactive, host key checks, jump hosts, port forwards, SFTP, shells and auto-reconnect (`server_test.go` is a
+full SSH server inside the tests), the store, themes and fonts, cloud imports against faked replies; `go vet` clean for Windows, Linux and macOS targets; frontend builds; the exe launches,
 shows the window, creates its data dir, and hardening behaves as described.
 
 **Never tested** (say so when reporting): connecting to a real SSH server (only the in-process test server), the
 drop-upload working-directory detection against a real Linux server (the owner confirmed drops work), the quit dialog
-beyond the owner's check, SFTP, port forwards, jump hosts,
-auto-reconnect, serial ports, cloud APIs (DigitalOcean/AWS/Azure), a real FIDO2 hardware key, running on Linux or
-macOS, the UI flows by hand beyond launch (no interactive UI test harness exists), and the USB recovery flow with a
-physical removable drive. There are no frontend tests.
+beyond the owner's check, SFTP, port forwards, jump hosts and auto-reconnect outside the in-process test server, serial
+ports, the real cloud APIs (DigitalOcean/AWS/Azure), a real FIDO2 hardware key, using the app on
+Linux or macOS (CI only launches it), the UI flows by hand beyond launch (no interactive UI test harness exists), and the USB recovery flow with a
+physical removable drive. Frontend tests cover `api.ts`, `theme.ts` and the tab, pane, vault and drop logic in
+`store.svelte.ts`, not the components.
 
 ## Known issues / cleanups
 
 - Svelte warnings: non-reactive `term`/`box`/`input` variables (bind:this refs), a11y label associations.
-- `Terminal.svelte` has unused decoder variables.
 - The main JS bundle is ~750 kB; code splitting is not done.
