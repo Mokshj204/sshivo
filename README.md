@@ -1,6 +1,24 @@
-# Sshivo
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/sshivo-symbol-on-dark.svg">
+    <img src="branding/sshivo-symbol-on-light.svg" alt="Sshivo logo: two mirrored letters S" width="140" height="140">
+  </picture>
+  <h1>Sshivo</h1>
+  <p><b>A lightweight SSH client for Windows, macOS and Linux</b></p>
+  <p>
+    <a href="https://github.com/Mokshj204/sshivo/releases">Download</a> ·
+    <a href="#install">Install</a> ·
+    <a href="#features">Features</a> ·
+    <a href="CHANGELOG.md">Changelog</a> ·
+    <a href="CONTRIBUTING.md">Contribute</a>
+  </p>
+  <p>
+    <a href="https://github.com/Mokshj204/sshivo/actions/workflows/ci.yml"><img src="https://github.com/Mokshj204/sshivo/actions/workflows/ci.yml/badge.svg?branch=main" alt="Checks"></a>
+  </p>
+</div>
 
-A lightweight SSH client for Windows/macOS/Linux. Go backend + Svelte/TypeScript UI on Wails v2 (system web view, no Electron, ~16 MB exe).
+Terminals, file transfer, port forwarding and an encrypted vault for your keys, in one small app of about 16 MB. It is
+written in Go with a Svelte interface on [Wails](https://wails.io), and uses the system's web view instead of Electron.
 
 **Status: test build.** It has not had an independent security review, and the vault format may change without migration.
 
