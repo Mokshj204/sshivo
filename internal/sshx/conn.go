@@ -68,7 +68,7 @@ func (e *Env) chainFor(h model.Host) ([]model.Host, error) {
 		if seen[cur.JumpHostID] {
 			return nil, errors.New("jump hosts form a loop")
 		}
-		j, ok := e.Store.Host(cur.JumpHostID)
+		j, ok := e.Store.JumpHost(cur.JumpHostID)
 		if !ok {
 			return nil, errors.New("the jump host for this host no longer exists")
 		}

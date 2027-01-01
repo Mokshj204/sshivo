@@ -1,7 +1,8 @@
 <script lang="ts">
   import Logo from './Logo.svelte'
+  import LockedCard from './LockedCard.svelte'
   import { api } from './api'
-  import { app, saveSettings, type Section } from './store.svelte'
+  import { app, libraryLocked, saveSettings, type Section } from './store.svelte'
   import HostsView from './views/HostsView.svelte'
   import KeysView from './views/KeysView.svelte'
   import SnippetsView from './views/SnippetsView.svelte'
@@ -25,12 +26,18 @@
   const collapsed = $derived(app.settings.sidebarCollapsed)
 
   async function toggleVault() {
-    if (app.vault.unlocked) {
-      await api.LockVault()
-      app.vault.unlocked = false
-      app.keys = []
-    } else app.vaultModal = true
+    if (app.vault.unlocked) await api.LockVault()
+    else app.vaultModal = true
   }
+
+  // What is inside the vault, and how to call it while that is locked.
+  const inVault: Partial<Record<Section, string>> = {
+    hosts: 'Your hosts',
+    snippets: 'Your snippets',
+    forwards: 'Your port forwardings',
+    known: 'Your known hosts',
+  }
+  const locked = $derived(libraryLocked() ? inVault[app.section] : undefined)
 </script>
 
 <div class="home">
@@ -50,6 +57,16 @@
       </button>
     {/each}
     <div class="spacer"></div>
+    {#if app.update.phase === 'ready'}
+      <button
+        class="nav update"
+        onclick={() => (app.section = 'settings')}
+        title="Update to {app.update.version} is ready"
+      >
+        <span class="ic">↑</span>
+        {#if !collapsed}<span>Update ready</span>{/if}
+      </button>
+    {/if}
     <button
       class="nav"
       onclick={toggleVault}
@@ -90,7 +107,8 @@
   </nav>
 
   <main>
-    {#if app.section === 'hosts'}<HostsView />
+    {#if locked}<LockedCard what={locked} />
+    {:else if app.section === 'hosts'}<HostsView />
     {:else if app.section === 'keys'}<KeysView />
     {:else if app.section === 'snippets'}<SnippetsView />
     {:else if app.section === 'forwards'}<ForwardsView />
@@ -156,6 +174,9 @@
   .nav.on {
     background: var(--surface-active);
     color: var(--text);
+  }
+  .nav.update {
+    color: var(--accent);
   }
   .ic {
     width: 18px;

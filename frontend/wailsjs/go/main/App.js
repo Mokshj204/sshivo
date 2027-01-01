@@ -18,6 +18,10 @@ export function ChangeVaultPassword(arg1, arg2) {
   return window['go']['main']['App']['ChangeVaultPassword'](arg1, arg2);
 }
 
+export function CheckForUpdates() {
+  return window['go']['main']['App']['CheckForUpdates']();
+}
+
 export function CheckHosts() {
   return window['go']['main']['App']['CheckHosts']();
 }
@@ -294,6 +298,10 @@ export function ResizeTerm(arg1, arg2, arg3) {
   return window['go']['main']['App']['ResizeTerm'](arg1, arg2, arg3);
 }
 
+export function RestartToUpdate() {
+  return window['go']['main']['App']['RestartToUpdate']();
+}
+
 export function RetryTransfer(arg1, arg2) {
   return window['go']['main']['App']['RetryTransfer'](arg1, arg2);
 }
@@ -420,6 +428,10 @@ export function Transfers() {
 
 export function UnlockVault(arg1) {
   return window['go']['main']['App']['UnlockVault'](arg1);
+}
+
+export function UpdateStatus() {
+  return window['go']['main']['App']['UpdateStatus']();
 }
 
 export function UploadConflicts(arg1, arg2, arg3) {

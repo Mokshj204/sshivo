@@ -103,6 +103,9 @@ func (a *App) RecoverVault(code, newMaster string) error {
 	if err := a.vault.RecoverWithCode(strings.TrimSpace(code), newMaster); err != nil {
 		return err
 	}
+	if err := a.openLibrary(); err != nil {
+		return err
+	}
 	if a.store.Settings().RememberVault {
 		_ = a.vault.Remember(true)
 	}

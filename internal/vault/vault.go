@@ -258,6 +258,55 @@ func (v *Vault) fieldAAD(kind, id string) string {
 	return "sshivo-field:" + v.hdr.ID + ":" + kind + ":" + id
 }
 
+// sealedFile is a file outside vault.json that only this vault can open.
+type sealedFile struct {
+	V     int    `json:"v"`
+	Vault string `json:"vault"`
+	Data  string `json:"data"`
+}
+
+// ErrOtherVault means that a file was encrypted by a vault that has since been replaced.
+var ErrOtherVault = errors.New("it belongs to a different vault")
+
+// SealFile encrypts a file with the vault's data key. kind keeps one file from being swapped for another.
+func (v *Vault) SealFile(kind string, plain []byte) ([]byte, error) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	f := sealedFile{V: 1, Vault: v.hdr.ID}
+	err := v.withDEK(func(dek []byte) (err error) {
+		f.Data, err = sealField(dek, v.fieldAAD("file", kind), plain)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(f)
+}
+
+// OpenFile decrypts what SealFile returned.
+func (v *Vault) OpenFile(kind string, sealed []byte) (plain []byte, err error) {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	var f sealedFile
+	if err := json.Unmarshal(sealed, &f); err != nil || f.V != 1 {
+		return nil, errors.New("the file is damaged")
+	}
+	if v.dek == nil {
+		return nil, ErrLocked
+	}
+	if f.Vault != v.hdr.ID {
+		return nil, ErrOtherVault
+	}
+	err = v.withDEK(func(dek []byte) (err error) {
+		plain, err = openField(dek, v.fieldAAD("file", kind), f.Data)
+		return err
+	})
+	if err != nil {
+		return nil, errors.New("the file is damaged or was changed")
+	}
+	return plain, nil
+}
+
 // ---- persistence ----
 
 func (v *Vault) readHeader() (file, error) {

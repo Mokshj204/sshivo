@@ -41,5 +41,18 @@ cat smoke/app.log
 kill -0 "$pid" || { echo "the app exited by itself"; exit 1; }
 ls -A "$data"
 [ -n "$(ls -A "$data/themes")" ] || { echo "no sample themes were written"; exit 1; }
-kill "$pid" || true
+if [ "$RUNNER_OS" = Windows ]; then
+  # An update is started by the app while it closes: setup has to wait for it, and start it again.
+  MSYS_NO_PATHCONV=1 dist/*-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /UPDATE=1 /RELAUNCH=1 &
+  setup=$!
+  sleep 6
+  kill -0 "$pid" || { echo "setup closed the running app"; exit 1; }
+  taskkill //F //IM sshivo.exe >/dev/null
+  wait "$setup" || { echo "the update failed"; exit 1; }
+  sleep 5
+  tasklist | grep -qi sshivo.exe || { echo "the app was not started again"; exit 1; }
+  taskkill //F //IM sshivo.exe >/dev/null
+  echo "update ok"
+fi
+kill "$pid" 2>/dev/null || true
 echo "launch ok"

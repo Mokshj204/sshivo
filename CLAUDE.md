@@ -84,7 +84,8 @@ version. Only the release workflow passes `-ldflags "-X sshivo/internal/paths.ch
 `sshivo` names. Use `paths.AppID()` for anything new that is stored per machine.
 
 Data dir default: `%AppData%\sshivo`, or `sshivo-dev` for a dev build (Windows) / user config dir elsewhere. Contents: `data.json` (hosts, groups,
-snippets), `settings.json`, `vault.json`, `known_hosts`, `themes\`, `fonts\`, `logs\`, `native\` (unpacked FIDO DLLs).
+snippets) and `known_hosts` while there is no vault, `library.enc` instead of both once there is one, `settings.json`,
+`vault.json`, `update.json`, `updates\`, `themes\`, `fonts\`, `logs\`, `native\` (unpacked FIDO DLLs).
 
 ## Rules for working here
 
@@ -110,6 +111,7 @@ sshivo/
 ├── api_recovery.go    USB recovery key: create/save/find/read/recover/remove, removable drives
 ├── api_drop.go        Drag-and-drop upload: PrepareDrop / StartDrop / ScpCommand
 ├── api_fido.go        Security-key (FIDO2) status, generate key, cancel
+├── api_update.go      Update status, manual check, restart to update, install on quit
 ├── api_themes.go      Theme/font list/get/save/delete/import, open folders
 ├── wails.json         Wails project config
 ├── branding/          Logo masters (SVG): symbol, light/dark app icon, symbol on light/dark; renders/ = PNG previews
@@ -121,7 +123,8 @@ sshivo/
 ├── internal/
 │   ├── paths/         Data-dir resolution (SSHIVO_HOME, portable, user config dir)
 │   ├── model/         Plain data types shared everywhere: Host, Group, Snippet, Forward, Settings, DefaultSettings
-│   ├── store/         data.json + settings.json with atomic writes
+│   ├── store/         settings.json, and the library (hosts, groups, snippets, known hosts): plain or library.enc
+│   ├── update/        GitHub releases: find, download, verify, install per system
 │   ├── vault/         Encrypted vault v2 (keys, host passwords, cloud creds, recovery key)
 │   ├── secmem/        Locked/encrypted memory buffer for the vault data key + process hardening
 │   ├── sshx/          SSH client: auth, dial/jump chain, connection pool, sessions, forwards, SFTP, drop helpers
@@ -267,6 +270,25 @@ Dropping files or folders from Explorer onto an SSH pane uploads them to the fol
 - Old v1 vaults are rejected with `ErrOldFormat` (no migration, by decision).
 - **Gotcha:** never call `v.save()` (or anything that calls `withDEK`) from inside a `withDEK` callback. `secmem.Buf.Use`
   is now re-entrancy safe, but keep the structure flat anyway.
+
+### Host library and the vault (`internal/store/library.go`)
+Owner's decision: with a vault, hosts, groups, snippets and known hosts are encrypted with the vault's data key
+(`vault.SealFile`) in `library.enc` and are **not visible until the master password is entered**. Without a vault they are
+plain files. `App.openLibrary` runs after every create, unlock, recovery and auto-unlock: it moves plain files in, reads
+the result back, then deletes them. A library that cannot be decrypted locks the vault again and is never overwritten.
+`LockVault` clears the library from memory, except the known hosts and the jump hosts in use, which open connections
+need to reconnect. While locked, `store` refuses every change (`ErrLocked`), and a server whose key cannot be checked is
+refused, never shown as new. Deleting an unlocked vault writes the hosts back to plain files; deleting a locked one
+deletes them. Session log file names still contain host labels.
+
+### Updates (`internal/update`, `api_update.go`)
+Automatic checks are at least 12 h apart (two a day) and counted before asking; manual ones are unlimited. Pre-releases
+count. A release is used only if it is newer and has both the file for this system and `SHA256SUMS.txt`; only GitHub
+hosts are allowed, and the file is verified after the download and again right before installing. Installing happens in
+`shutdown`, so it never interrupts anything; after two failed tries only the user can start it. Windows runs the setup
+with `/UPDATE=1` (it waits for the app to close), Linux swaps the binary, macOS the bundle. Development builds and copies
+that were not installed never update themselves. Releases are not signed yet: whoever controls the GitHub account or the
+workflow can ship an update.
 
 ### Security / memory (`internal/secmem`)
 - Windows: `VirtualAlloc` + `VirtualLock`, `CryptProtectMemory` (same process) re-encrypts the DEK between uses.

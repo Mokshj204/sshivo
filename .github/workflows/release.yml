@@ -42,7 +42,7 @@ jobs:
 
       - name: Work out and check the version
         run: |
-          app=$(sed -n 's/^const appVersion = "\(.*\)"/\1/p' app.go)
+          app=$(sed -n 's/^var appVersion = "\(.*\)"/\1/p' app.go)
           cfg=$(node -p "require('./wails.json').info.productVersion")
           [ -n "$app" ] && [ "$app" = "$cfg" ] || { echo "app.go has '$app' but wails.json has '$cfg'"; exit 1; }
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$app" ]; then

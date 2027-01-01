@@ -24,6 +24,7 @@ import type {
   Theme,
   ThemeInfo,
   Transfer,
+  UpdateStatus,
   VaultStatus,
 } from './types'
 
@@ -135,6 +136,9 @@ export interface Backend {
   ThemeTemplate(): Promise<string>
   Transfers(): Promise<Transfer[] | null>
   UnlockVault(master: string): Promise<void>
+  UpdateStatus(): Promise<UpdateStatus>
+  CheckForUpdates(): Promise<UpdateStatus>
+  RestartToUpdate(): Promise<void>
   VaultStatus(): Promise<VaultStatus>
   WriteTerm(id: string, data: string): Promise<void>
 }

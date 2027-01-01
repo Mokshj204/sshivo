@@ -22,6 +22,7 @@ import type {
   Theme,
   ThemeInfo,
   Transfer,
+  UpdateStatus,
   VaultStatus,
 } from './types'
 
@@ -82,8 +83,12 @@ export const app = $state({
   forwards: [] as ForwardState[],
   termStates: {} as Record<string, string>, // leaf id -> state
   fido: { active: false, message: '' }, // waiting for a security key touch
+  update: { phase: 'idle', lastCheck: 0 } as UpdateStatus,
   drop: null as DropState | null, // a file drop onto an SSH terminal
 })
+
+/** True while hosts, snippets and known hosts are out of reach inside the locked vault. */
+export const libraryLocked = () => app.vault.exists && !app.vault.unlocked
 
 let seq = 1
 export const uid = () => 'x' + (seq++).toString(36) + Math.random().toString(36).slice(2, 7)
@@ -103,6 +108,7 @@ export async function refresh() {
   if (st.vault.unlocked) app.keys = (await api.ListKeys()) ?? []
   else app.keys = []
   app.issues = (await api.CheckHosts()) ?? {}
+  if (st.notice) toast(st.notice, 'info', 15000)
 }
 
 export async function refreshThemes() {
@@ -136,8 +142,9 @@ export async function init() {
     app.fido = { active: !!e?.active, message: e?.message ?? '' }
   })
   on('vault:locked', async () => {
+    app.editHost = null
     await refresh()
-    toast('Vault locked after inactivity', 'info')
+    toast('Vault locked. Open connections keep running.', 'info')
   })
   on<Transfer>('transfer:update', (t) => {
     const i = app.transfers.findIndex((x) => x.id === t.id)
@@ -151,7 +158,10 @@ export async function init() {
     } else if (i >= 0) app.forwards[i] = f
     else app.forwards.push(f)
   })
+  on<UpdateStatus>('update:state', (s) => (app.update = s))
+  app.update = await api.UpdateStatus()
   app.ready = true
+  if (libraryLocked()) app.vaultModal = true
 }
 
 // ---------- settings ----------
@@ -169,15 +179,12 @@ export async function saveSettings(patch: Partial<Settings>) {
 
 // ---------- toasts & dialogs ----------
 
-export function toast(text: string, kind: Toast['kind'] = 'info') {
+export function toast(text: string, kind: Toast['kind'] = 'info', ms = kind === 'error' ? 7000 : 3500) {
   const id = seq++
   app.toasts.push({ id, text, kind })
-  setTimeout(
-    () => {
-      app.toasts = app.toasts.filter((t) => t.id !== id)
-    },
-    kind === 'error' ? 7000 : 3500,
-  )
+  setTimeout(() => {
+    app.toasts = app.toasts.filter((t) => t.id !== id)
+  }, ms)
 }
 
 export function confirmDialog(title: string, message = '', okLabel = 'OK', danger = false): Promise<boolean> {
@@ -215,6 +222,8 @@ export function openHost(h: Host) {
 }
 
 export function openQuick(target: string) {
+  // The trusted server keys are in the vault, and without them a server cannot be checked.
+  if (libraryLocked()) return void requestVault().then((ok) => ok && openQuick(target))
   const l = leaf({ kind: 'quick', target }, target)
   addTab({ id: uid(), kind: 'term', title: target, color: '', root: l, focused: l.id, broadcast: false })
 }

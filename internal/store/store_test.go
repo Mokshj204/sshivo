@@ -24,10 +24,10 @@ func TestMain(m *testing.M) {
 
 func fresh(t *testing.T) *Store {
 	t.Helper()
-	for _, f := range []string{"data.json", "settings.json"} {
+	for _, f := range []string{"data.json", "settings.json", "known_hosts", "library.enc"} {
 		_ = os.Remove(paths.File(f))
 	}
-	return Open()
+	return Open(false)
 }
 
 func must[T any](t *testing.T) func(T, error) T {
@@ -51,11 +51,11 @@ func TestHostsSurviveARestart(t *testing.T) {
 	must[model.Host](t)(s.SaveHost(edited))
 	s.Touch(h.ID)
 
-	got, ok := Open().Host(h.ID)
+	got, ok := Open(false).Host(h.ID)
 	if !ok || got.Label != "web" || got.Created != h.Created || got.LastUsed == 0 {
 		t.Fatalf("after a restart: %+v", got)
 	}
-	if n := len(Open().Data().Hosts); n != 1 {
+	if n := len(Open(false).Data().Hosts); n != 1 {
 		t.Fatalf("editing made %d hosts", n)
 	}
 	if left, _ := filepath.Glob(filepath.Join(paths.Root(), "*.tmp")); len(left) != 0 {
@@ -74,7 +74,7 @@ func TestDeletingAHostUnlinksIt(t *testing.T) {
 	if err := s.DeleteHost(hs[0].ID); err != nil {
 		t.Fatal(err)
 	}
-	d := Open().Data()
+	d := Open(false).Data()
 	if len(d.Hosts) != 1 || d.Hosts[0].ID != hs[1].ID || d.Hosts[0].JumpHostID != "" {
 		t.Fatalf("left: %+v", d.Hosts)
 	}
@@ -90,7 +90,7 @@ func TestDeletingAGroupMovesItsContentsUp(t *testing.T) {
 	if err := s.DeleteGroup(mid.ID); err != nil {
 		t.Fatal(err)
 	}
-	d := Open().Data()
+	d := Open(false).Data()
 	if len(d.Groups) != 2 || d.Groups[1].ID != low.ID || d.Groups[1].ParentID != top.ID {
 		t.Errorf("groups: %+v", d.Groups)
 	}
@@ -109,7 +109,7 @@ func TestSnippets(t *testing.T) {
 	if err := s.DeleteSnippet(b.ID); err != nil {
 		t.Fatal(err)
 	}
-	if d := Open().Data(); len(d.Snippets) != 1 || d.Snippets[0].Command != "uptime" {
+	if d := Open(false).Data(); len(d.Snippets) != 1 || d.Snippets[0].Command != "uptime" {
 		t.Fatalf("snippets: %+v", d.Snippets)
 	}
 }
@@ -119,7 +119,7 @@ func TestSettingsMissingFromTheFileKeepDefaults(t *testing.T) {
 	if err := os.WriteFile(paths.File("settings.json"), []byte(`{"tabLayout":"vertical","autoReconnect":false}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	got, want := Open().Settings(), model.DefaultSettings()
+	got, want := Open(false).Settings(), model.DefaultSettings()
 	want.TabLayout, want.AutoReconnect = "vertical", false
 	if got != want {
 		t.Fatalf("got  %+v\nwant %+v", got, want)

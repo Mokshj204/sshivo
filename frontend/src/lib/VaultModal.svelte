@@ -5,7 +5,10 @@
 
   let pw = $state('')
   let pw2 = $state('')
-  let remember = $state(true)
+  let remember = $state(false)
+  $effect(() => {
+    if (app.vaultModal) remember = !!app.settings.rememberVault
+  })
   let busy = $state(false)
   let error = $state('')
 
@@ -85,7 +88,7 @@
     try {
       if (creating) await api.CreateVault(pw)
       else await api.UnlockVault(pw)
-      if (remember) await api.RememberVault(true)
+      if (remember !== !!app.settings.rememberVault) await api.RememberVault(remember)
       await refresh()
       toast(creating ? 'Vault created' : 'Vault unlocked', 'ok')
       close()
@@ -100,7 +103,7 @@
     if (
       !(await confirmDialog(
         'Delete the vault?',
-        'All saved keys, passwords and cloud credentials will be permanently erased. This cannot be undone.',
+        'Everything in it is permanently erased: hosts, groups, snippets, keys, passwords and cloud credentials. Nobody can read them without the master password. This cannot be undone.',
         'Delete vault',
         true,
       ))
@@ -191,8 +194,8 @@
         <div class="body">
           <p class="muted" style="margin-top:0">
             {creating
-              ? 'The vault stores SSH keys, saved passwords and cloud credentials, encrypted with a master password. Nothing leaves this computer.'
-              : 'Enter your master password to use saved keys and passwords.'}
+              ? 'The vault stores your hosts, SSH keys, saved passwords and cloud credentials, encrypted with a master password. Nothing leaves this computer.'
+              : 'Enter your master password to see your hosts and use saved keys and passwords.'}
           </p>
           <div class="field">
             <label for="vault-pw">Master password</label>
@@ -209,7 +212,8 @@
             </div>
           {/if}
           <label class="check">
-            <input type="checkbox" bind:checked={remember} /> Remember on this device (stores an unlock key in the OS keychain)
+            <input type="checkbox" bind:checked={remember} /> Open automatically on this device (less safe: programs on this
+            account could open it too)
           </label>
           {#if error}<div class="err selectable">{error}</div>{/if}
         </div>

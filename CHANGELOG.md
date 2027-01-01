@@ -4,6 +4,10 @@ Each release has one section here; the release workflow uses it as the GitHub re
 
 ## Unreleased
 
+- Hosts, groups, snippets and known hosts are encrypted in the vault and hidden until you unlock it. Existing ones are moved in the next time you unlock or create the vault
+- The vault no longer offers to open automatically by default
+- Sshivo updates itself: it checks at most twice a day, installs after you close it, and has a "Check for updates" button
+- Fixing imported hosts no longer creates duplicates
 - Uploads are several times faster to distant servers
 - Large uploads (8 MB and up) can be resumed after a lost connection, with the Resume button or by uploading the same file again
 - The old file on the server stays intact until the new one has arrived completely and its size was checked

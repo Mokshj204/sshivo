@@ -1,6 +1,15 @@
 <script lang="ts">
   import Logo from './Logo.svelte'
-  import { app, moveTab, openHost, openLocal, requestCloseTabs, leaves, saveSettings } from './store.svelte'
+  import {
+    app,
+    libraryLocked,
+    moveTab,
+    openHost,
+    openLocal,
+    requestCloseTabs,
+    leaves,
+    saveSettings,
+  } from './store.svelte'
 
   const vertical = $derived(app.settings.tabLayout === 'vertical')
   let dragFrom = -1
@@ -249,7 +258,13 @@
         </button>
       {/each}
       {#if !matches.length}
-        <div class="none">{app.hosts.length ? 'No matches.' : 'No saved connections yet. Add one from Home.'}</div>
+        <div class="none">
+          {app.hosts.length
+            ? 'No matches.'
+            : libraryLocked()
+              ? 'Unlock the vault to see your hosts.'
+              : 'No saved connections yet. Add one from Home.'}
+        </div>
       {/if}
     </div>
   </div>

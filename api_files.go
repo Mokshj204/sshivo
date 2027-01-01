@@ -17,9 +17,9 @@ import (
 // SftpOpen connects and returns the session id plus the remote home folder.
 func (a *App) SftpOpen(hostID string) (map[string]string, error) {
 	a.touch()
-	h, ok := a.store.Host(hostID)
-	if !ok {
-		return nil, errors.New("host not found")
+	h, err := a.savedHost(hostID)
+	if err != nil {
+		return nil, err
 	}
 	ctx, cancel := contextWithMinute(a)
 	defer cancel()

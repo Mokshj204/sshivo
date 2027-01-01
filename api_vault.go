@@ -8,6 +8,7 @@ import (
 
 	"sshivo/internal/paths"
 	"sshivo/internal/sshx"
+	"sshivo/internal/store"
 	"sshivo/internal/vault"
 
 	wr "github.com/wailsapp/wails/v2/pkg/runtime"
@@ -25,9 +26,34 @@ func (a *App) VaultStatus() VaultStatus {
 	return VaultStatus{Exists: a.vault.Exists(), Unlocked: a.vault.Unlocked(), HasRecovery: a.vault.HasRecovery()}
 }
 
+// openLibrary decrypts the hosts with the open vault. If that fails the vault is locked again, so that
+// the app never works on, or saves over, a library it could not read.
+func (a *App) openLibrary() error {
+	err := a.store.Unlock(a.vault)
+	if errors.Is(err, store.ErrLeftover) {
+		a.notify(err.Error())
+		return nil
+	}
+	if err != nil {
+		a.vault.Lock()
+	}
+	return err
+}
+
+// CreateVault makes a vault and moves the hosts into it.
 func (a *App) CreateVault(master string) error {
 	a.touch()
+	if !a.vault.Exists() {
+		if err := store.SetAside(); err != nil {
+			return err
+		}
+	}
 	if err := a.vault.Create(master); err != nil {
+		return err
+	}
+	if err := a.openLibrary(); err != nil {
+		// Back to how it was: the hosts are still in their plain files.
+		_ = a.vault.Wipe()
 		return err
 	}
 	if a.store.Settings().RememberVault {
@@ -44,13 +70,21 @@ func (a *App) UnlockVault(master string) error {
 		}
 		return err
 	}
+	if err := a.openLibrary(); err != nil {
+		return err
+	}
 	if a.store.Settings().RememberVault {
 		_ = a.vault.Remember(true)
 	}
 	return nil
 }
 
-func (a *App) LockVault() { a.vault.Lock(); a.emit("vault:locked", nil) }
+// LockVault hides the hosts as well. Open connections keep running.
+func (a *App) LockVault() {
+	a.vault.Lock()
+	a.store.Lock()
+	a.emit("vault:locked", nil)
+}
 
 func (a *App) ChangeVaultPassword(oldPw, newPw string) error {
 	return a.vault.ChangePassword(oldPw, newPw)
@@ -66,8 +100,15 @@ func (a *App) RememberVault(on bool) error {
 	return a.store.SetSettings(s)
 }
 
-// ResetVault deletes the vault and everything in it. The UI must confirm first.
-func (a *App) ResetVault() error { return a.vault.Wipe() }
+// ResetVault deletes the vault with its keys and passwords. The hosts go back to unencrypted files when
+// the vault is open; when it is locked nothing can read them, and they are deleted too. The UI must
+// confirm first.
+func (a *App) ResetVault() error {
+	if err := a.store.Detach(); err != nil {
+		return err
+	}
+	return a.vault.Wipe()
+}
 
 // ---- keys ----
 
@@ -130,9 +171,9 @@ func (a *App) DeployKey(keyID, hostID string) error {
 	if !ok {
 		return errors.New("key not found")
 	}
-	h, ok := a.store.Host(hostID)
-	if !ok {
-		return errors.New("host not found")
+	h, err := a.savedHost(hostID)
+	if err != nil {
+		return err
 	}
 	ctx, cancel := contextWithMinute(a)
 	defer cancel()

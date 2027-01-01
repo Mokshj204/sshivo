@@ -35,6 +35,7 @@ OutputBaseFilename=sshivo-v{#AppVersion}-windows-amd64-setup
 [Tasks]
 Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 
+; The user's hosts, settings and vault in %AppData%\sshivo are kept on uninstall.
 [Files]
 Source: "{#Root}\build\bin\sshivo.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
@@ -46,5 +47,47 @@ Name: "{autodesktop}\Sshivo"; Filename: "{app}\sshivo.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\sshivo.exe"; Description: "{cm:LaunchProgram,Sshivo}"; Flags: nowait postinstall skipifsilent
+; After "Restart to update" inside Sshivo.
+Filename: "{app}\sshivo.exe"; Flags: nowait runasoriginaluser; Check: Relaunch
 
-; The user's hosts, settings and vault in %AppData%\sshivo are kept on uninstall.
+[Code]
+function Param(const Name: String): Boolean;
+begin
+  Result := ExpandConstant('{param:' + Name + '|0}') = '1';
+end;
+
+function Relaunch: Boolean;
+begin
+  Result := WizardSilent and Param('RELAUNCH');
+end;
+
+function InUse(const FileName: String): Boolean;
+var
+  S: TFileStream;
+begin
+  Result := False;
+  if FileExists(FileName) then
+    try
+      S := TFileStream.Create(FileName, fmOpenReadWrite or fmShareExclusive);
+      S.Free;
+    except
+      Result := True;
+    end;
+end;
+
+// Sshivo starts its own update while it is closing, so give it time to be gone.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  I: Integer;
+begin
+  Result := '';
+  if not Param('UPDATE') then
+    Exit;
+  for I := 1 to 120 do
+  begin
+    if not InUse(ExpandConstant('{app}\sshivo.exe')) then
+      Exit;
+    Sleep(500);
+  end;
+  Result := 'Sshivo is still running.';
+end;

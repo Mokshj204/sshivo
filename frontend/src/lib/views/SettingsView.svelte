@@ -53,6 +53,37 @@
     }
   }
 
+  // ---------- updates ----------
+  const up = $derived(app.update)
+  const checked = $derived(up.lastCheck ? 'Last checked ' + new Date(up.lastCheck * 1000).toLocaleString() : '')
+  const updateText = $derived.by(() => {
+    switch (up.phase) {
+      case 'checking':
+        return 'Checking…'
+      case 'current':
+        return 'You have the latest version.'
+      case 'downloading':
+        return `Downloading version ${up.version}… ${up.progress}%`
+      case 'ready':
+        return s.autoUpdate && !up.message
+          ? `Version ${up.version} is ready. It installs when you close Sshivo.`
+          : `Version ${up.version} is ready to install.`
+      case 'available':
+        return `Version ${up.version} is available.`
+      case 'error':
+        return 'The update did not work.'
+      case 'idle':
+        return ''
+    }
+  })
+  async function check() {
+    try {
+      app.update = await api.CheckForUpdates()
+    } catch (e) {
+      toast(errText(e), 'error')
+    }
+  }
+
   const SHORTCUTS: [string, string][] = [
     ['Ctrl+K', 'Command palette'],
     ['Ctrl+T', 'New local terminal'],
@@ -331,6 +362,35 @@
     <dl class="about">
       <dt>Version</dt>
       <dd>Sshivo {app.version || 'dev'}</dd>
+      <dt>Updates</dt>
+      <dd class="updates">
+        <div class="uprow">
+          <button class="btn sm" disabled={up.phase === 'checking' || up.phase === 'downloading'} onclick={check}>
+            Check for updates
+          </button>
+          {#if up.phase === 'ready'}
+            <button class="btn sm primary" onclick={() => open(() => api.RestartToUpdate())}>Restart to update</button>
+          {/if}
+          {#if up.url}
+            <button class="btn sm ghost" onclick={() => open(() => api.OpenURL(up.url))}>What's new</button>
+          {/if}
+        </div>
+        <div role="status">{updateText}</div>
+        {#if up.message}<div class:err={up.phase === 'error'} class:hint={up.phase !== 'error'}>{up.message}</div>{/if}
+        {#if checked}<div class="hint">{checked}</div>{/if}
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={s.autoUpdate}
+            onchange={(e) => save({ autoUpdate: e.currentTarget.checked })}
+          />
+          Update automatically
+        </label>
+        <div class="hint">
+          Asks GitHub for a new version at most twice a day and installs it after you close Sshivo, never while you
+          work.
+        </div>
+      </dd>
       <dt>Data folder</dt>
       <dd class="datadir">
         <span class="mono selectable path">{app.dataDir}</span>
@@ -355,6 +415,16 @@
 </div>
 
 <style>
+  .updates {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .uprow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
   .card {
     margin-bottom: 14px;
     max-width: 820px;

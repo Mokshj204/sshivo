@@ -94,7 +94,7 @@
         id: 'vault',
         label: app.vault.unlocked ? 'Lock vault' : 'Unlock vault',
         run: () => {
-          if (app.vault.unlocked) void api.LockVault().then(() => ((app.vault.unlocked = false), (app.keys = [])))
+          if (app.vault.unlocked) void api.LockVault()
           else app.vaultModal = true
         },
       },

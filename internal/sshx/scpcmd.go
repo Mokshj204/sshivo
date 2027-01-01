@@ -33,7 +33,7 @@ func (e *Env) ScpCommand(h model.Host, locals []string, remoteDir string) string
 		parts = append(parts, "-i", shQuote(h.KeyPath))
 	}
 	if h.JumpHostID != "" {
-		if j, ok := e.Store.Host(h.JumpHostID); ok {
+		if j, ok := e.Store.JumpHost(h.JumpHostID); ok {
 			js := j.Address
 			if j.Username != "" {
 				js = j.Username + "@" + js

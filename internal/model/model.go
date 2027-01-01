@@ -91,6 +91,7 @@ type Settings struct {
 	AutoLockMinutes  int     `json:"autoLockMinutes"`
 	ShowHiddenFiles  bool    `json:"showHiddenFiles"`
 	SidebarCollapsed bool    `json:"sidebarCollapsed"`
+	AutoUpdate       bool    `json:"autoUpdate"`
 }
 
 func DefaultSettings() Settings {
@@ -101,6 +102,7 @@ func DefaultSettings() Settings {
 		CursorStyle: "bar", CursorBlink: true, Scrollback: 10000,
 		CopyOnSelect: false, RightClickPaste: true, GPURendering: true,
 		KeepAlive: 30, AutoReconnect: true, ReconnectMax: 5,
+		AutoUpdate: true,
 	}
 }
 

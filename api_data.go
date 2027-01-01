@@ -24,6 +24,7 @@ type State struct {
 	Version  string         `json:"version"`
 	DataDir  string         `json:"dataDir"`
 	Platform string         `json:"platform"`
+	Notice   string         `json:"notice"` // a message to show once
 }
 
 func (a *App) GetState() State {
@@ -31,7 +32,11 @@ func (a *App) GetState() State {
 	if paths.Dev() {
 		version += " (dev)"
 	}
-	return State{Data: a.store.Data(), Settings: a.store.Settings(), Vault: a.VaultStatus(), Version: version, DataDir: paths.Root(), Platform: goos()}
+	a.mu.Lock()
+	notice := a.notice
+	a.notice = ""
+	a.mu.Unlock()
+	return State{Notice: notice, Data: a.store.Data(), Settings: a.store.Settings(), Vault: a.VaultStatus(), Version: version, DataDir: paths.Root(), Platform: goos()}
 }
 
 func (a *App) SaveSettings(s model.Settings) error {
@@ -56,6 +61,17 @@ func (a *App) SaveSettings(s model.Settings) error {
 
 // ---- hosts / groups / snippets ----
 
+// savedHost looks a host up, and says so when the reason for not finding it is the locked vault.
+func (a *App) savedHost(id string) (model.Host, error) {
+	if h, ok := a.store.Host(id); ok {
+		return h, nil
+	}
+	if a.store.Locked() {
+		return model.Host{}, store.ErrLocked
+	}
+	return model.Host{}, errors.New("that host no longer exists")
+}
+
 func (a *App) SaveHost(h model.Host) (model.Host, error) { a.touch(); return a.store.SaveHost(h) }
 func (a *App) DeleteHost(id string) error {
 	a.touch()
@@ -79,9 +95,9 @@ func (a *App) DeleteSnippet(id string) error { a.touch(); return a.store.DeleteS
 
 // DuplicateHost copies a host (the saved password is not copied).
 func (a *App) DuplicateHost(id string) (model.Host, error) {
-	h, ok := a.store.Host(id)
-	if !ok {
-		return model.Host{}, errors.New("host not found")
+	h, err := a.savedHost(id)
+	if err != nil {
+		return model.Host{}, err
 	}
 	h.ID = ""
 	h.Label += " copy"
@@ -91,9 +107,9 @@ func (a *App) DuplicateHost(id string) (model.Host, error) {
 
 // TestHost connects, authenticates and disconnects.
 func (a *App) TestHost(id string) (string, error) {
-	h, ok := a.store.Host(id)
-	if !ok {
-		return "", errors.New("host not found")
+	h, err := a.savedHost(id)
+	if err != nil {
+		return "", err
 	}
 	ctx, cancel := context.WithTimeout(a.ctx, 60*time.Second)
 	defer cancel()
@@ -133,8 +149,10 @@ func (a *App) RepairImportedHosts() (int, error) {
 	return len(fix), err
 }
 
-func (a *App) KnownHosts() []sshx.KnownHost          { return sshx.ListKnownHosts() }
-func (a *App) ForgetKnownHost(host string, port int) { sshx.ForgetHost(host, port) }
+func (a *App) KnownHosts() []sshx.KnownHost { return a.env.ListKnownHosts() }
+func (a *App) ForgetKnownHost(host string, port int) error {
+	return a.env.ForgetHost(host, port)
+}
 
 // ---- ssh_config import ----
 
@@ -224,9 +242,9 @@ func (a *App) ImportCloud(list []cloud.Instance, username, groupID string) (int,
 
 func (a *App) StartForward(hostID, fwdID string) error {
 	a.touch()
-	h, ok := a.store.Host(hostID)
-	if !ok {
-		return errors.New("host not found")
+	h, err := a.savedHost(hostID)
+	if err != nil {
+		return err
 	}
 	for _, f := range h.Forwards {
 		if f.ID == fwdID {
@@ -249,5 +267,3 @@ func (a *App) OpenURL(u string) {
 
 func (a *App) ClipboardGet() string  { s, _ := runtime.ClipboardGetText(a.ctx); return s }
 func (a *App) ClipboardSet(s string) { _ = runtime.ClipboardSetText(a.ctx, s) }
-
-var _ = store.NewID

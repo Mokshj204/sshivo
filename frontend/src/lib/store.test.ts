@@ -10,6 +10,7 @@ import {
   startDrop,
   handleDrop,
   leaves,
+  libraryLocked,
   moveTab,
   openHost,
   openQuick,
@@ -30,7 +31,7 @@ beforeEach(() => {
   app.dialog = null
   app.transfers = []
   app.vaultModal = false
-  app.vault = { exists: true, unlocked: false, hasRecovery: false } as typeof app.vault
+  app.vault = { exists: false, unlocked: false, hasRecovery: false } as typeof app.vault
   termIds.clear()
 })
 
@@ -125,6 +126,7 @@ test('settings are kept only when the backend saved them', async () => {
 })
 
 test('everyone waiting for the vault gets the answer', async () => {
+  app.vault.exists = true
   const both = Promise.all([requestVault(), requestVault()])
   expect(app.vaultModal).toBe(true)
   app.vault.unlocked = true
@@ -219,4 +221,20 @@ test('finished transfers and other panes do not hold a tab open', async () => {
   await requestCloseTabs([tab().id])
   expect(app.tabs).toHaveLength(0)
   expect(app.dialog).toBeNull()
+})
+
+test('quick connect opens the vault first, because the trusted keys are in it', async () => {
+  app.vault = { exists: true, unlocked: false, hasRecovery: false }
+  expect(libraryLocked()).toBe(true)
+  openQuick('me@srv')
+  expect(app.tabs).toHaveLength(0)
+  expect(app.vaultModal).toBe(true)
+  vaultDialogClosed() // cancelled
+  await Promise.resolve()
+  expect(app.tabs).toHaveLength(0)
+
+  openQuick('me@srv')
+  app.vault.unlocked = true
+  vaultDialogClosed()
+  await vi.waitFor(() => expect(app.tabs).toHaveLength(1))
 })

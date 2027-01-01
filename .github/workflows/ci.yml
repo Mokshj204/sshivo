@@ -140,6 +140,7 @@ jobs:
           (cd frontend && npm ci)
           "$(go env GOPATH)/bin/wails" build -tags "${{ matrix.tags }}"
           go vet -tags "${{ matrix.tags }}" ./...
+          go test -tags "${{ matrix.tags }}" .
       - name: Generated bindings are committed
         run: |
           git -c core.fileMode=false diff --exit-code -- frontend/wailsjs || {

@@ -25,8 +25,9 @@ import (
 	"sshivo/internal/vault"
 )
 
-// appVersion must match info.productVersion in wails.json and the release tag.
-const appVersion = "0.1.0"
+// appVersion must match info.productVersion in wails.json and the release tag. It is a variable only so
+// that the update test can build an old version.
+var appVersion = "0.1.0"
 
 // term is one open terminal pane (ssh, local shell or serial port).
 type term struct {
@@ -49,25 +50,29 @@ type App struct {
 	env    *sshx.Env
 	sftp   *sshx.SFTPService
 	fwd    *sshx.ForwardService
+	upd    *updater
 
 	mu      sync.Mutex
 	terms   map[string]*term
 	prompts map[string]chan sshx.Answer
 
 	lastActive atomic.Int64
+
+	notice string // shown by the UI at the next refresh; guarded by mu
 }
 
 func NewApp() *App {
 	a := &App{
-		store:   store.Open(),
 		vault:   vault.New(),
 		themes:  themes.New(),
 		terms:   map[string]*term{},
 		prompts: map[string]chan sshx.Answer{},
 	}
+	a.store = store.Open(a.vault.Exists())
 	a.env = &sshx.Env{Store: a.store, Vault: a.vault, Prompt: a.ask, Emit: a.emit}
 	a.sftp = sshx.NewSFTPService(a.env)
 	a.fwd = sshx.NewForwardService(a.env)
+	a.upd = newUpdater()
 	a.touch()
 	return a
 }
@@ -81,8 +86,13 @@ func (a *App) startup(ctx context.Context) {
 	a.themes.InstallSamples()
 	a.themes.Watch(func() { a.emit("themes:changed", nil) })
 	if a.store.Settings().RememberVault {
-		a.vault.AutoUnlock()
+		if a.vault.AutoUnlock() {
+			if err := a.openLibrary(); err != nil {
+				a.notify(err.Error())
+			}
+		}
 	}
+	a.startUpdates()
 	go a.autoLockLoop()
 }
 
@@ -117,6 +127,7 @@ func (a *App) beforeClose(ctx context.Context) bool {
 	case "Yes", "Quit", "Ok", "OK":
 		return false
 	}
+	a.keepRunning()
 	return true
 }
 
@@ -133,6 +144,7 @@ func (a *App) shutdown(ctx context.Context) {
 	}
 	a.fwd.StopAll()
 	a.sftp.CloseAll()
+	a.installWaitingUpdate()
 }
 
 func (a *App) emit(event string, data any) {
@@ -140,6 +152,13 @@ func (a *App) emit(event string, data any) {
 		return
 	}
 	runtime.EventsEmit(a.ctx, event, data)
+}
+
+// notify leaves a message for the user, which also works before the window is up.
+func (a *App) notify(msg string) {
+	a.mu.Lock()
+	a.notice = msg
+	a.mu.Unlock()
 }
 
 func (a *App) touch() { a.lastActive.Store(time.Now().Unix()) }
@@ -154,8 +173,7 @@ func (a *App) autoLockLoop() {
 		case <-t.C:
 			m := a.store.Settings().AutoLockMinutes
 			if m > 0 && a.vault.Unlocked() && time.Now().Unix()-a.lastActive.Load() > int64(m)*60 {
-				a.vault.Lock()
-				a.emit("vault:locked", nil)
+				a.LockVault()
 			}
 		}
 	}

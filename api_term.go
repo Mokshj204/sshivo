@@ -19,9 +19,9 @@ func (a *App) logDir() string { return paths.Logs() }
 // Output arrives as base64 on "term:data:<id>", status on "term:state:<id>".
 func (a *App) OpenSSH(hostID string, cols, rows int) (string, error) {
 	a.touch()
-	h, ok := a.store.Host(hostID)
-	if !ok {
-		return "", errors.New("that host no longer exists")
+	h, err := a.savedHost(hostID)
+	if err != nil {
+		return "", err
 	}
 	return a.startSSH(h, cols, rows)
 }

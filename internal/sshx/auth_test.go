@@ -279,12 +279,14 @@ func TestHostKeyChecks(t *testing.T) {
 		t.Fatalf("new key was not saved: %v %v", err, log.kinds())
 	}
 
-	ForgetHost(h.Address, h.Port)
+	if err := e.ForgetHost(h.Address, h.Port); err != nil {
+		t.Fatal(err)
+	}
 	if log, err := connect(true); err != nil || log.count("hostkey") != 1 {
 		t.Fatalf("after forgetting the host: %v %v", err, log.kinds())
 	}
 	found := false
-	for _, k := range ListKnownHosts() {
+	for _, k := range e.ListKnownHosts() {
 		found = found || k.Fingerprint == ssh.FingerprintSHA256(key2.PublicKey())
 	}
 	if !found {
@@ -310,9 +312,7 @@ func TestJumpHost(t *testing.T) {
 			t.Errorf("the jump host was asked for %v, want %s", jump.dialed, target.addr)
 		}
 	})
-	if target.loginCount() != 1 {
-		t.Error("no login on the target")
-	}
+	waitFor(t, func() bool { return target.loginCount() == 1 }, "the login on the target") // counted just after the client is in
 	l.Close()
 
 	// Losing the jump host must be noticed as losing the connection.

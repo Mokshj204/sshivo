@@ -1,4 +1,5 @@
-// Package store persists hosts, groups, snippets and settings as JSON files.
+// Package store persists settings as JSON, and hosts, groups, snippets and known hosts either as plain
+// files or, once there is a vault, encrypted in library.enc (see library.go).
 package store
 
 import (
@@ -6,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"os"
+	"slices"
 	"sync"
 	"time"
 
@@ -17,6 +19,12 @@ type Store struct {
 	mu       sync.RWMutex
 	data     model.Data
 	settings model.Settings
+
+	crypt       Cryptor // nil without a vault
+	locked      bool
+	known       string // trusted host keys, known_hosts format
+	knownLoaded bool
+	used        map[string]model.Host // jump hosts in use, for reconnecting while locked
 }
 
 func NewID() string {
@@ -30,25 +38,28 @@ func writeJSON(path string, v any) error {
 	if err != nil {
 		return err
 	}
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, path)
+	return writeAtomic(path, b)
 }
 
-func Open() *Store {
-	s := &Store{settings: model.DefaultSettings()}
-	if b, err := os.ReadFile(paths.File("data.json")); err == nil {
-		_ = json.Unmarshal(b, &s.data)
-	}
+// Open loads the settings and, when there is no vault, the library from its plain files.
+func Open(hasVault bool) *Store {
+	s := &Store{settings: model.DefaultSettings(), used: map[string]model.Host{}}
 	if b, err := os.ReadFile(paths.File("settings.json")); err == nil {
 		_ = json.Unmarshal(b, &s.settings) // missing keys keep their defaults
 	}
+	if hasVault {
+		s.locked = true
+		return s
+	}
+	if b, err := os.ReadFile(plainPath()); err == nil {
+		_ = json.Unmarshal(b, &s.data)
+	}
+	if b, err := os.ReadFile(knownPath()); err == nil {
+		s.known = string(b)
+	}
+	s.knownLoaded = true
 	return s
 }
-
-func (s *Store) saveData() error { return writeJSON(paths.File("data.json"), s.data) }
 
 // ---- settings ----
 
@@ -88,6 +99,22 @@ func (s *Store) Host(id string) (model.Host, bool) {
 	return model.Host{}, false
 }
 
+// JumpHost is Host for a server on the way to another one. It still answers while locked when that
+// server was used before, so that open connections can reconnect.
+func (s *Store) JumpHost(id string) (model.Host, bool) {
+	h, ok := s.Host(id)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if ok {
+		s.used[id] = h
+		return h, true
+	}
+	if s.locked {
+		h, ok = s.used[id]
+	}
+	return h, ok
+}
+
 func normalizeHost(h *model.Host) {
 	if h.Kind == "" {
 		h.Kind = "ssh"
@@ -111,6 +138,9 @@ func normalizeHost(h *model.Host) {
 func (s *Store) SaveHost(h model.Host) (model.Host, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.locked {
+		return h, ErrLocked
+	}
 	normalizeHost(&h)
 	if h.ID == "" {
 		h.ID = NewID()
@@ -131,26 +161,36 @@ func (s *Store) SaveHost(h model.Host) (model.Host, error) {
 			s.data.Hosts = append(s.data.Hosts, h)
 		}
 	}
-	return h, s.saveData()
+	return h, s.save()
 }
 
 func (s *Store) SaveHosts(hs []model.Host) ([]model.Host, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.locked {
+		return hs, ErrLocked
+	}
 	for i := range hs {
 		normalizeHost(&hs[i])
 		if hs[i].ID == "" {
 			hs[i].ID = NewID()
 			hs[i].Created = time.Now().Unix()
 		}
-		s.data.Hosts = append(s.data.Hosts, hs[i])
+		if at := slices.IndexFunc(s.data.Hosts, func(h model.Host) bool { return h.ID == hs[i].ID }); at >= 0 {
+			s.data.Hosts[at] = hs[i]
+		} else {
+			s.data.Hosts = append(s.data.Hosts, hs[i])
+		}
 	}
-	return hs, s.saveData()
+	return hs, s.save()
 }
 
 func (s *Store) DeleteHost(id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.locked {
+		return ErrLocked
+	}
 	out := s.data.Hosts[:0]
 	for _, h := range s.data.Hosts {
 		if h.ID == id {
@@ -162,18 +202,21 @@ func (s *Store) DeleteHost(id string) error {
 		out = append(out, h)
 	}
 	s.data.Hosts = out
-	return s.saveData()
+	return s.save()
 }
 
 func (s *Store) Touch(id string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.locked {
+		return
+	}
 	for i := range s.data.Hosts {
 		if s.data.Hosts[i].ID == id {
 			s.data.Hosts[i].LastUsed = time.Now().Unix()
 		}
 	}
-	_ = s.saveData()
+	_ = s.save()
 }
 
 // ---- groups ----
@@ -181,6 +224,9 @@ func (s *Store) Touch(id string) {
 func (s *Store) SaveGroup(g model.Group) (model.Group, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.locked {
+		return g, ErrLocked
+	}
 	if g.ID == "" {
 		g.ID = NewID()
 		s.data.Groups = append(s.data.Groups, g)
@@ -196,13 +242,16 @@ func (s *Store) SaveGroup(g model.Group) (model.Group, error) {
 			s.data.Groups = append(s.data.Groups, g)
 		}
 	}
-	return g, s.saveData()
+	return g, s.save()
 }
 
 // DeleteGroup removes a group; its hosts and child groups move up one level.
 func (s *Store) DeleteGroup(id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.locked {
+		return ErrLocked
+	}
 	parent := ""
 	for _, g := range s.data.Groups {
 		if g.ID == id {
@@ -225,7 +274,7 @@ func (s *Store) DeleteGroup(id string) error {
 			s.data.Hosts[i].GroupID = parent
 		}
 	}
-	return s.saveData()
+	return s.save()
 }
 
 // ---- snippets ----
@@ -233,6 +282,9 @@ func (s *Store) DeleteGroup(id string) error {
 func (s *Store) SaveSnippet(sn model.Snippet) (model.Snippet, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.locked {
+		return sn, ErrLocked
+	}
 	if sn.ID == "" {
 		sn.ID = NewID()
 		s.data.Snippets = append(s.data.Snippets, sn)
@@ -248,12 +300,15 @@ func (s *Store) SaveSnippet(sn model.Snippet) (model.Snippet, error) {
 			s.data.Snippets = append(s.data.Snippets, sn)
 		}
 	}
-	return sn, s.saveData()
+	return sn, s.save()
 }
 
 func (s *Store) DeleteSnippet(id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.locked {
+		return ErrLocked
+	}
 	out := s.data.Snippets[:0]
 	for _, sn := range s.data.Snippets {
 		if sn.ID != id {
@@ -261,5 +316,5 @@ func (s *Store) DeleteSnippet(id string) error {
 		}
 	}
 	s.data.Snippets = out
-	return s.saveData()
+	return s.save()
 }

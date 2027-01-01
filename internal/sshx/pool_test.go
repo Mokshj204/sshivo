@@ -116,7 +116,7 @@ func (s *testServer) serveSession(ch ssh.Channel, reqs <-chan *ssh.Request) {
 
 func newTestEnv(t *testing.T) (*Env, *atomic.Int32) {
 	var pwPrompts atomic.Int32
-	e := &Env{Store: store.Open(), Vault: vault.New()}
+	e := &Env{Store: store.Open(false), Vault: vault.New()}
 	e.Prompt = func(ctx context.Context, p Prompt) (Answer, error) {
 		switch p.Kind {
 		case "password":

@@ -166,6 +166,7 @@ export namespace main {
 	    version: string;
 	    dataDir: string;
 	    platform: string;
+	    notice: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new State(source);
@@ -179,6 +180,7 @@ export namespace main {
 	        this.version = source["version"];
 	        this.dataDir = source["dataDir"];
 	        this.platform = source["platform"];
+	        this.notice = source["notice"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -198,6 +200,32 @@ export namespace main {
 		    }
 		    return a;
 		}
+	}
+	export class UpdateStatus {
+	    phase: string;
+	    version: string;
+	    notes: string;
+	    url: string;
+	    message: string;
+	    progress: number;
+	    lastCheck: number;
+	    canInstall: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new UpdateStatus(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.phase = source["phase"];
+	        this.version = source["version"];
+	        this.notes = source["notes"];
+	        this.url = source["url"];
+	        this.message = source["message"];
+	        this.progress = source["progress"];
+	        this.lastCheck = source["lastCheck"];
+	        this.canInstall = source["canInstall"];
+	    }
 	}
 
 }
@@ -431,6 +459,7 @@ export namespace model {
 	    autoLockMinutes: number;
 	    showHiddenFiles: boolean;
 	    sidebarCollapsed: boolean;
+	    autoUpdate: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Settings(source);
@@ -464,6 +493,7 @@ export namespace model {
 	        this.autoLockMinutes = source["autoLockMinutes"];
 	        this.showHiddenFiles = source["showHiddenFiles"];
 	        this.sidebarCollapsed = source["sidebarCollapsed"];
+	        this.autoUpdate = source["autoUpdate"];
 	    }
 	}
 

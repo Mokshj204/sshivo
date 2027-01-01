@@ -589,6 +589,13 @@
     </div>
   </div>
 
+  {#if !app.vault.exists && app.hosts.length}
+    <div class="problems" role="note">
+      <span>Your hosts are saved without encryption. Create a vault to protect them with a master password.</span>
+      <button class="btn sm primary" onclick={() => (app.vaultModal = true)}>Create vault</button>
+    </div>
+  {/if}
+
   {#if problemHosts.length}
     <div class="problems" role="status">
       <span>

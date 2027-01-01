@@ -56,6 +56,8 @@ The Linux and macOS builds pass the unit tests and a launch test on GitHub's mac
 - Port forwarding: local, remote, dynamic (SOCKS5)
 - Local terminals (ConPTY / pty) and serial ports
 - Encrypted vault (Argon2id + XChaCha20-Poly1305) for keys and saved passwords; key generate/import/deploy
+- The vault also encrypts your hosts, groups, snippets and known hosts, which stay hidden until you enter the master password
+- Updates itself from GitHub releases after you close it (can be turned off)
 - Snippets, groups, tags, favourites, ~/.ssh/config import
 - Cloud import: DigitalOcean, AWS EC2, Azure VMs
 - Themes and fonts: drop JSON files in the themes folder (Spotifast-style, see `internal/themes/samples/`) and fonts in the fonts folder; reload from Themes & fonts
@@ -73,6 +75,13 @@ Anyone holding that file and your vault file can open the vault, so treat the US
 
 Not included yet: Mosh, vault sync/backend, mobile apps (see ROADMAP.md). Project layout and working notes for
 developers and agents are in CLAUDE.md.
+
+## What leaves your computer
+
+Sshivo has no account, no tracking and no servers of its own. Besides the servers and cloud providers you connect to, it
+only asks `api.github.com` for new releases: at most twice a day by itself, and whenever you press "Check for updates".
+Downloads are checked against the release's SHA-256 checksums before they are installed. You can turn automatic updates
+off in Settings.
 
 ## Build
     go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1

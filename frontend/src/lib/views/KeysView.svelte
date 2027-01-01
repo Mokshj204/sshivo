@@ -350,7 +350,9 @@
     if (
       !(await confirmDialog(
         'Delete the vault?',
-        'This permanently deletes every stored key and saved password. Hosts stay, but you will need to enter passwords again. This cannot be undone.',
+        app.vault.unlocked
+          ? 'This permanently deletes every stored key, saved password and cloud credential. Your hosts stay, but they are no longer encrypted. This cannot be undone.'
+          : 'The vault is locked, so this permanently deletes everything in it: hosts, groups, snippets, keys, passwords and cloud credentials. Unlock it first if you want to keep your hosts. This cannot be undone.',
         'Delete vault',
         true,
       ))
@@ -366,7 +368,7 @@
 
 <div class="page">
   <h1>Keys &amp; vault</h1>
-  <p class="sub">Private keys and saved passwords are encrypted in the vault with your master password.</p>
+  <p class="sub">Hosts, private keys and saved passwords are encrypted in the vault with your master password.</p>
 
   <!-- ===================== Keys ===================== -->
   <h2 class="sec">Keys</h2>
@@ -375,7 +377,9 @@
     <div class="card lockcard">
       <div>
         <h3>No vault yet</h3>
-        <p class="muted" style="margin:0">Create a vault to store SSH keys and host passwords securely.</p>
+        <p class="muted" style="margin:0">
+          Create a vault to encrypt your hosts, and to store SSH keys and host passwords.
+        </p>
       </div>
       <button class="btn primary" onclick={() => (app.vaultModal = true)}>Create vault</button>
     </div>
@@ -483,6 +487,7 @@
           </label>
           <div class="hint">
             Keeps the vault key in the operating system keychain so the vault unlocks automatically when Sshivo starts.
+            Less safe: any program running on your account could read it there.
           </div>
         </div>
       </div>
@@ -527,7 +532,9 @@
       <div class="vrow last">
         <div class="grow">
           <div>Delete vault</div>
-          <div class="hint">Removes the vault with all keys and saved passwords.</div>
+          <div class="hint">
+            Removes the vault with all keys and saved passwords. Hosts are kept only if it is unlocked.
+          </div>
         </div>
         <button class="btn danger" onclick={resetVault}>Delete vault…</button>
       </div>

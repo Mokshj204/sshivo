@@ -95,6 +95,7 @@ export interface Settings {
   autoLockMinutes: number
   showHiddenFiles: boolean
   sidebarCollapsed: boolean
+  autoUpdate: boolean
 }
 
 export interface VaultStatus {
@@ -255,6 +256,18 @@ export interface State {
   version: string
   dataDir: string
   platform: string
+  notice: string
+}
+
+export interface UpdateStatus {
+  phase: 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'ready' | 'error'
+  version: string
+  notes: string
+  url: string
+  message: string
+  progress: number
+  lastCheck: number // unix seconds, 0 = never
+  canInstall: boolean
 }
 
 // ---- tabs and panes (frontend only) ----
