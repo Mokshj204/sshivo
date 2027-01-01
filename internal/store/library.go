@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -265,4 +266,59 @@ func (s *Store) EditKnownHosts(edit func(string) string) error {
 		s.known = old
 	}
 	return err
+}
+
+// Import adds hosts, groups, snippets and trusted keys that are not there yet. It returns how many of
+// each were new.
+func (s *Store) Import(d model.Data, known string) (hosts, groups, snippets int, err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.locked {
+		return 0, 0, 0, ErrLocked
+	}
+	old, oldKnown := s.data, s.known
+	merged := model.Data{Hosts: slices.Clone(old.Hosts), Groups: slices.Clone(old.Groups), Snippets: slices.Clone(old.Snippets)}
+	for i := range d.Hosts {
+		normalizeHost(&d.Hosts[i])
+	}
+	mergeData(&merged, d)
+	s.data, s.known = merged, mergeKnown(oldKnown, known)
+	err = s.save()
+	if err == nil && s.crypt == nil && s.known != oldKnown {
+		err = writeAtomic(knownPath(), []byte(s.known))
+	}
+	if err != nil {
+		s.data, s.known = old, oldKnown
+		return 0, 0, 0, err
+	}
+	return len(merged.Hosts) - len(old.Hosts), len(merged.Groups) - len(old.Groups), len(merged.Snippets) - len(old.Snippets), nil
+}
+
+// mergeKnown adds trusted keys, but never a second key of the same kind for a server that has one:
+// an import must not make Sshivo accept a different key than the one it trusts now.
+func mergeKnown(have, add string) string {
+	seen := map[string]bool{}
+	id := func(line string) (string, bool) {
+		f := strings.Fields(line)
+		if len(f) < 3 || strings.HasPrefix(f[0], "#") {
+			return "", false
+		}
+		if strings.HasPrefix(f[0], "@") {
+			return line, true
+		}
+		return f[0] + " " + f[1], true
+	}
+	for line := range strings.SplitSeq(have, "\n") {
+		if k, ok := id(line); ok {
+			seen[k] = true
+		}
+	}
+	var fresh []string
+	for line := range strings.SplitSeq(add, "\n") {
+		if k, ok := id(line); ok && !seen[k] {
+			seen[k] = true
+			fresh = append(fresh, line)
+		}
+	}
+	return mergeLines(have, strings.Join(fresh, "\n"))
 }

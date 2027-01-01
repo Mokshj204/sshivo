@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { api, errText } from '../api'
-  import { app, saveSettings, toast } from '../store.svelte'
+  import BackupModal from '../BackupModal.svelte'
+  import { app, libraryLocked, requestVault, saveSettings, toast } from '../store.svelte'
   import type { Settings, Shell } from '../types'
 
   const s = $derived(app.settings)
@@ -51,6 +52,13 @@
     } catch (e) {
       toast(errText(e), 'error')
     }
+  }
+
+  // ---------- backup ----------
+  let backup = $state<'' | 'export' | 'import'>('')
+  async function exportAll() {
+    if (libraryLocked() && !(await requestVault())) return
+    backup = 'export'
   }
 
   // ---------- updates ----------
@@ -321,11 +329,15 @@
       <input
         type="checkbox"
         checked={s.rememberVault}
-        onchange={(e) => save({ rememberVault: e.currentTarget.checked })}
-      /> Remember the vault on this computer
+        onchange={async (e) => {
+          const box = e.currentTarget
+          await save({ rememberVault: box.checked })
+          box.checked = app.settings.rememberVault // it may have been refused
+        }}
+      /> Open the vault automatically on this computer
     </label>
     <div class="hint" style="margin:-4px 0 8px 26px">
-      Unlocks the vault automatically using your OS login. Manage the vault itself under Keys &amp; vault.
+      Less safe: any program on your account could open it too. Manage the vault itself under Keys &amp; vault.
     </div>
 
     <div class="field" style="max-width:300px;margin-top:10px">
@@ -354,6 +366,18 @@
         onchange={(e) => save({ showHiddenFiles: e.currentTarget.checked })}
       /> Show hidden files (names starting with a dot) in the file manager
     </label>
+  </section>
+
+  <!-- ===================== Backup ===================== -->
+  <section class="card">
+    <h3>Backup</h3>
+    <p class="muted" style="margin-top:0">
+      Move everything to another computer, or keep a copy, in one file protected by a password.
+    </p>
+    <div class="uprow">
+      <button class="btn" onclick={exportAll}>Export…</button>
+      <button class="btn" onclick={() => (backup = 'import')}>Import…</button>
+    </div>
   </section>
 
   <!-- ===================== About ===================== -->
@@ -413,6 +437,8 @@
     </table>
   </section>
 </div>
+
+{#if backup}<BackupModal mode={backup} onclose={() => (backup = '')} />{/if}
 
 <style>
   .updates {

@@ -93,6 +93,34 @@ export namespace main {
 	        this.command = source["command"];
 	    }
 	}
+	export class ExportInfo {
+	    created: number;
+	    hosts: number;
+	    groups: number;
+	    snippets: number;
+	    keys: number;
+	    passwords: number;
+	    themes: number;
+	    hasSettings: boolean;
+	    needsVault: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new ExportInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.created = source["created"];
+	        this.hosts = source["hosts"];
+	        this.groups = source["groups"];
+	        this.snippets = source["snippets"];
+	        this.keys = source["keys"];
+	        this.passwords = source["passwords"];
+	        this.themes = source["themes"];
+	        this.hasSettings = source["hasSettings"];
+	        this.needsVault = source["needsVault"];
+	    }
+	}
 	export class RecoveryFile {
 	    path: string;
 	    drive: string;

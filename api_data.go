@@ -56,6 +56,15 @@ func (a *App) SaveSettings(s model.Settings) error {
 	if s.Scrollback > 200000 {
 		s.Scrollback = 200000
 	}
+	// The switch also has to add or remove the key in the system's credential store.
+	if on := s.RememberVault; on != a.store.Settings().RememberVault {
+		if on && !a.vault.Unlocked() {
+			return errors.New("unlock the vault first, then turn this on")
+		}
+		if err := a.vault.Remember(on); err != nil {
+			return err
+		}
+	}
 	return a.store.SetSettings(s)
 }
 

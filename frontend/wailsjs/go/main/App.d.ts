@@ -51,6 +51,8 @@ export function DropConflicts(arg1:string,arg2:Array<string>,arg3:string):Promis
 
 export function DuplicateHost(arg1:string):Promise<model.Host>;
 
+export function ExportData(arg1:string):Promise<string>;
+
 export function FindRecoveryFiles():Promise<Array<main.RecoveryFile>>;
 
 export function ForgetKnownHost(arg1:string,arg2:number):Promise<void>;
@@ -67,9 +69,13 @@ export function HasHostPassword(arg1:string):Promise<boolean>;
 
 export function ImportCloud(arg1:Array<cloud.Instance>,arg2:string,arg3:string):Promise<number>;
 
+export function ImportData(arg1:string,arg2:string,arg3:boolean):Promise<main.ExportInfo>;
+
 export function ImportFont():Promise<string>;
 
 export function ImportKey(arg1:string,arg2:string,arg3:string,arg4:string):Promise<vault.KeyInfo>;
+
+export function ImportNeedsPassword(arg1:string):Promise<boolean>;
 
 export function ImportSSHConfig(arg1:string):Promise<number>;
 
@@ -131,6 +137,8 @@ export function PickFiles():Promise<Array<string>>;
 
 export function PickFolder():Promise<string>;
 
+export function PickImportFile():Promise<string>;
+
 export function PickKeyFile():Promise<string>;
 
 export function PickRecoveryFile():Promise<string>;
@@ -138,6 +146,8 @@ export function PickRecoveryFile():Promise<string>;
 export function PickSSHConfig():Promise<string>;
 
 export function PrepareDrop(arg1:string,arg2:Array<string>):Promise<main.DropPlan>;
+
+export function ReadExport(arg1:string,arg2:string):Promise<main.ExportInfo>;
 
 export function ReadRecoveryFile(arg1:string):Promise<string>;
 

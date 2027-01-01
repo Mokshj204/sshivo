@@ -111,6 +111,7 @@ sshivo/
 ├── api_recovery.go    USB recovery key: create/save/find/read/recover/remove, removable drives
 ├── api_drop.go        Drag-and-drop upload: PrepareDrop / StartDrop / ScpCommand
 ├── api_fido.go        Security-key (FIDO2) status, generate key, cancel
+├── api_backup.go      Export to and import from one password-protected file
 ├── api_update.go      Update status, manual check, restart to update, install on quit
 ├── api_themes.go      Theme/font list/get/save/delete/import, open folders
 ├── wails.json         Wails project config
@@ -124,6 +125,7 @@ sshivo/
 │   ├── paths/         Data-dir resolution (SSHIVO_HOME, portable, user config dir)
 │   ├── model/         Plain data types shared everywhere: Host, Group, Snippet, Forward, Settings, DefaultSettings
 │   ├── store/         settings.json, and the library (hosts, groups, snippets, known hosts): plain or library.enc
+│   ├── backup/        Export file format
 │   ├── update/        GitHub releases: find, download, verify, install per system
 │   ├── vault/         Encrypted vault v2 (keys, host passwords, cloud creds, recovery key)
 │   ├── secmem/        Locked/encrypted memory buffer for the vault data key + process hardening
@@ -280,6 +282,13 @@ the result back, then deletes them. A library that cannot be decrypted locks the
 need to reconnect. While locked, `store` refuses every change (`ErrLocked`), and a server whose key cannot be checked is
 refused, never shown as new. Deleting an unlocked vault writes the hosts back to plain files; deleting a locked one
 deletes them. Session log file names still contain host labels.
+
+### Export and import (`internal/backup`, `api_backup.go`, `BackupModal.svelte`)
+One file (`.sshivo`) encrypted with its own password (Argon2id with fixed cost, XChaCha20-Poly1305) holds the library,
+settings, themes and, decrypted from the vault, keys, passwords and cloud credentials. Import also accepts a plain
+`data.json`. It only adds: items with a known id are skipped, and it never adds a second key of the same type for a server
+that is already trusted. Secrets need an open vault. "Remember" and the default shell are not taken over. Anything new
+that is stored should be added to `backup.Payload`.
 
 ### Updates (`internal/update`, `api_update.go`)
 Automatic checks are at least 12 h apart (two a day) and counted before asking; manual ones are unlimited. Pre-releases

@@ -4,6 +4,7 @@ import type * as Generated from '../../wailsjs/go/main/App'
 import type {
   CloudInstance,
   DropPlan,
+  ExportInfo,
   FileEntry,
   FontFile,
   ForwardState,
@@ -138,6 +139,11 @@ export interface Backend {
   UnlockVault(master: string): Promise<void>
   UpdateStatus(): Promise<UpdateStatus>
   CheckForUpdates(): Promise<UpdateStatus>
+  ExportData(password: string): Promise<string>
+  PickImportFile(): Promise<string>
+  ImportNeedsPassword(path: string): Promise<boolean>
+  ReadExport(path: string, password: string): Promise<ExportInfo>
+  ImportData(path: string, password: string, settings: boolean): Promise<ExportInfo>
   RestartToUpdate(): Promise<void>
   VaultStatus(): Promise<VaultStatus>
   WriteTerm(id: string, data: string): Promise<void>

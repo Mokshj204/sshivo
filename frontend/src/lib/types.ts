@@ -259,6 +259,18 @@ export interface State {
   notice: string
 }
 
+export interface ExportInfo {
+  created: number // unix seconds, 0 = unknown
+  hosts: number
+  groups: number
+  snippets: number
+  keys: number
+  passwords: number
+  themes: number
+  hasSettings: boolean
+  needsVault: boolean
+}
+
 export interface UpdateStatus {
   phase: 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'ready' | 'error'
   version: string

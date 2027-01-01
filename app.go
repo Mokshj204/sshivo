@@ -27,7 +27,7 @@ import (
 
 // appVersion must match info.productVersion in wails.json and the release tag. It is a variable only so
 // that the update test can build an old version.
-var appVersion = "0.1.0"
+var appVersion = "0.1.1"
 
 // term is one open terminal pane (ssh, local shell or serial port).
 type term struct {
@@ -91,6 +91,8 @@ func (a *App) startup(ctx context.Context) {
 				a.notify(err.Error())
 			}
 		}
+	} else {
+		_ = a.vault.Remember(false) // older versions could leave the key behind
 	}
 	a.startUpdates()
 	go a.autoLockLoop()

@@ -8,7 +8,7 @@
   "frontend:dev:serverUrl": "auto",
   "info": {
     "productName": "Sshivo",
-    "productVersion": "0.1.0",
+    "productVersion": "0.1.1",
     "copyright": "Licensed under Apache-2.0",
     "comments": "Lightweight SSH client"
   }

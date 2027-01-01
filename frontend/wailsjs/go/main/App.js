@@ -86,6 +86,10 @@ export function DuplicateHost(arg1) {
   return window['go']['main']['App']['DuplicateHost'](arg1);
 }
 
+export function ExportData(arg1) {
+  return window['go']['main']['App']['ExportData'](arg1);
+}
+
 export function FindRecoveryFiles() {
   return window['go']['main']['App']['FindRecoveryFiles']();
 }
@@ -118,12 +122,20 @@ export function ImportCloud(arg1, arg2, arg3) {
   return window['go']['main']['App']['ImportCloud'](arg1, arg2, arg3);
 }
 
+export function ImportData(arg1, arg2, arg3) {
+  return window['go']['main']['App']['ImportData'](arg1, arg2, arg3);
+}
+
 export function ImportFont() {
   return window['go']['main']['App']['ImportFont']();
 }
 
 export function ImportKey(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['ImportKey'](arg1, arg2, arg3, arg4);
+}
+
+export function ImportNeedsPassword(arg1) {
+  return window['go']['main']['App']['ImportNeedsPassword'](arg1);
 }
 
 export function ImportSSHConfig(arg1) {
@@ -246,6 +258,10 @@ export function PickFolder() {
   return window['go']['main']['App']['PickFolder']();
 }
 
+export function PickImportFile() {
+  return window['go']['main']['App']['PickImportFile']();
+}
+
 export function PickKeyFile() {
   return window['go']['main']['App']['PickKeyFile']();
 }
@@ -260,6 +276,10 @@ export function PickSSHConfig() {
 
 export function PrepareDrop(arg1, arg2) {
   return window['go']['main']['App']['PrepareDrop'](arg1, arg2);
+}
+
+export function ReadExport(arg1, arg2) {
+  return window['go']['main']['App']['ReadExport'](arg1, arg2);
 }
 
 export function ReadRecoveryFile(arg1) {

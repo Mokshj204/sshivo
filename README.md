@@ -57,6 +57,7 @@ The Linux and macOS builds pass the unit tests and a launch test on GitHub's mac
 - Local terminals (ConPTY / pty) and serial ports
 - Encrypted vault (Argon2id + XChaCha20-Poly1305) for keys and saved passwords; key generate/import/deploy
 - The vault also encrypts your hosts, groups, snippets and known hosts, which stay hidden until you enter the master password
+- Export and import everything in one password-protected file
 - Updates itself from GitHub releases after you close it (can be turned off)
 - Snippets, groups, tags, favourites, ~/.ssh/config import
 - Cloud import: DigitalOcean, AWS EC2, Azure VMs
