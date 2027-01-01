@@ -7,6 +7,11 @@ Each release has one section here; the release workflow uses it as the GitHub re
 First public release. **This is a test build:** keep a copy of anything important, and expect the vault format to
 change without migration.
 
+**Downloaded 0.1.0 before 10:00 UTC on 1 January 2027? Please download it again.** The first files were replaced under the
+same version number. They had a security problem on Windows: a hostile server could make a file download land outside the
+folder you chose. The new files also fix text being pasted twice with Ctrl+Shift+V and terminal output appearing out of
+order under load. To check a file you have, compare it with `SHA256SUMS.txt`.
+
 ### Downloads
 
 | System | File |
