@@ -8,7 +8,7 @@ update this file in the same change.
 
 **SSHivo** is a lightweight desktop SSH client (a Termius-style app) written in Go with a Svelte UI, built on
 **Wails v2** (Go backend + WebView2 window, no Electron, ~16 MB exe). The name was `Kestrel` until the owner chose
-**SSHivo** (a pun on SSH + Shiva). Write it **SSHivo** wherever people read it (the owner decided this for 0.1.1; before
+**SSHivo** (a pun on SSH + Shiva). Write it **SSHivo** wherever people read it (the owner decided this; before
 that it was "Sshivo"). Technical names stay lowercase `sshivo` and must not change: module, exe, data dir, keyring entry,
 repo and release file names. Licensed Apache-2.0 (`LICENSE`). The repo is `github.com/Mokshj204/sshivo`.
 

@@ -27,7 +27,7 @@ import (
 
 // appVersion must match info.productVersion in wails.json and the release tag. It is a variable only so
 // that the update test can build an old version.
-var appVersion = "0.1.1"
+var appVersion = "0.1.0"
 
 // term is one open terminal pane (ssh, local shell or serial port).
 type term struct {
