@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"crypto/rand"
 	"io"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -344,5 +346,109 @@ func TestPartNameDependsOnTheFile(t *testing.T) {
 	}
 	if a == partName("/x/big.iso", p+"2", fi) {
 		t.Error("another local file has the same part name")
+	}
+}
+
+// silentLine forwards to addr until it is cut. After that it swallows everything without closing
+// anything, like Wi-Fi that disappears.
+func silentLine(t *testing.T, addr string) (proxy string, cut func()) {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { ln.Close() })
+	var dead atomic.Bool
+	pump := func(dst, src net.Conn) {
+		b := make([]byte, 32<<10)
+		for {
+			n, err := src.Read(b)
+			if dead.Load() {
+				if err != nil {
+					return
+				}
+				continue
+			}
+			if err != nil {
+				dst.Close()
+				return
+			}
+			_, _ = dst.Write(b[:n])
+		}
+	}
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			up, err := net.Dial("tcp", addr)
+			if err != nil {
+				c.Close()
+				return
+			}
+			go pump(up, c)
+			go pump(c, up)
+		}
+	}()
+	return ln.Addr().String(), func() { dead.Store(true) }
+}
+
+func TestUploadEndsWhenTheNetworkGoesSilent(t *testing.T) {
+	srv, s, g := gated(t)
+	s.Close("f")
+	s.env.patience = time.Second
+	real := srv.addr
+	proxy, cut := silentLine(t, real)
+	srv.addr = proxy
+	if _, err := s.Open(testCtx(t), "f", srv.host("sftp", "password")); err != nil {
+		t.Fatal(err)
+	}
+	p, want := bigFile(t, 40*unit)
+	g.reset(20*unit, cut)
+	id := upload(t, s, p, "/")
+	for start := time.Now(); s.Active() > 0; time.Sleep(20 * time.Millisecond) {
+		if time.Since(start) > 20*time.Second { // about 5 s are expected
+			t.Fatal("the upload hangs on a silent connection")
+		}
+	}
+	if x := finished(t, s, id); x.State != "error" {
+		t.Fatalf("%+v", x)
+	}
+	g.reset(0, nil)
+
+	// The network is back.
+	srv.addr = real
+	if _, err := s.Open(testCtx(t), "g", srv.host("sftp2", "password")); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Retry(testCtx(t), id, "g"); err != nil {
+		t.Fatal(err)
+	}
+	if x := finished(t, s, id); x.State != "done" {
+		t.Fatalf("%+v", x)
+	}
+	if !bytes.Equal(remoteFile(t, s, "g", "/big.iso"), want) {
+		t.Error("the file on the server is not the same")
+	}
+}
+
+// Pressing Resume the moment the line drops must not reuse the dead connection.
+func TestRetryRightAfterTheDrop(t *testing.T) {
+	for range 20 {
+		srv, s, g := gated(t)
+		p, _ := bigFile(t, 12*unit)
+		g.reset(9*unit, srv.dropAll)
+		id := upload(t, s, p, "/")
+		for s.Active() > 0 {
+			time.Sleep(time.Millisecond)
+		}
+		g.reset(0, nil)
+		if err := s.Retry(testCtx(t), id, "f"); err != nil {
+			t.Fatal(err)
+		}
+		if x := finished(t, s, id); x.State != "done" {
+			t.Fatalf("%+v", x)
+		}
 	}
 }

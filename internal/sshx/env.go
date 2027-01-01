@@ -4,6 +4,7 @@ package sshx
 import (
 	"context"
 	"sync"
+	"time"
 
 	"sshivo/internal/store"
 	"sshivo/internal/vault"
@@ -45,4 +46,6 @@ type Env struct {
 
 	poolMu sync.Mutex
 	pool   map[string]*pooled
+
+	patience time.Duration // extra time for a slow server to answer a keepalive; 0 means 30 s
 }

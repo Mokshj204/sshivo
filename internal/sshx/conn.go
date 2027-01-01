@@ -175,18 +175,23 @@ func (e *Env) Dial(ctx context.Context, sid string, h model.Host) (*Conn, error)
 		interval = e.Store.Settings().KeepAlive
 	}
 	if interval > 0 {
-		go c.keepAlive(time.Duration(interval) * time.Second)
+		patience := e.patience
+		if patience == 0 {
+			patience = 30 * time.Second
+		}
+		go c.keepAlive(time.Duration(interval)*time.Second, patience)
 	}
 	return c, nil
 }
 
 // keepAlive closes the connection when the server stops answering. During a large upload over a slow
 // line an answer can take long because it queues behind the data, so there is one question at a time
-// and plenty of patience for it.
-func (c *Conn) keepAlive(every time.Duration) {
+// and plenty of patience for it. This is also what ends transfers when the network dies silently,
+// because then the operating system may never report the connection as closed.
+func (c *Conn) keepAlive(every, patience time.Duration) {
 	t := time.NewTicker(every)
 	defer t.Stop()
-	limit := 2*every + 30*time.Second
+	limit := 2*every + patience
 	answered := make(chan struct{}, 1)
 	var asked time.Time // zero: nothing to wait for
 	for {

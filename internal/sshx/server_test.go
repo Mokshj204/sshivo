@@ -334,7 +334,9 @@ func (s *fullServer) loginCount() (n int) { s.snapshot(func() { n = s.logins });
 func (s *fullServer) host(id, auth string) model.Host {
 	h, port, _ := net.SplitHostPort(s.addr)
 	p, _ := strconv.Atoi(port)
-	return model.Host{ID: id, Label: id, Kind: "ssh", Address: h, Port: p, Username: "u", Auth: auth}
+	// Check the connection every second: macOS sometimes does not tell the client that the server
+	// closed it, and then only the keepalive notices.
+	return model.Host{ID: id, Label: id, Kind: "ssh", Address: h, Port: p, Username: "u", Auth: auth, KeepAlive: 1}
 }
 
 // promptLog answers prompts with f (host keys are accepted when f is nil) and remembers them.

@@ -342,7 +342,7 @@ func (s *SFTPService) Retry(ctx context.Context, id, sftpID string) error {
 	if x.snapshot().Direction != "upload" {
 		return errors.New("only uploads can be resumed")
 	}
-	if !s.Has(sftpID) {
+	if !s.alive(sftpID) {
 		if _, err := s.Open(ctx, sftpID, x.host); err != nil {
 			return err
 		}
@@ -354,6 +354,26 @@ func (s *SFTPService) Retry(ctx context.Context, id, sftpID string) error {
 	s.emit(x)
 	go s.run(ctx, x)
 	return nil
+}
+
+// alive reports whether an SFTP connection really answers. Right after a connection is lost, it can
+// still be listed for a moment.
+func (s *SFTPService) alive(id string) bool {
+	s.mu.Lock()
+	ss := s.sess[id]
+	s.mu.Unlock()
+	if ss == nil {
+		return false
+	}
+	if _, err := ss.client.Getwd(); err == nil {
+		return true
+	}
+	// Give the SSH connection below a moment to notice as well, or the pool would hand it out again.
+	select {
+	case <-ss.conn.Done():
+	case <-time.After(2 * time.Second):
+	}
+	return false
 }
 
 func (s *SFTPService) requeue(x *xfer, sftpID string) (context.Context, bool) {

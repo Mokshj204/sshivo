@@ -176,6 +176,8 @@ for pwsh/powershell/cmd/Git Bash/WSL), `serial`. Optional session logging to `lo
 - `auth.go`: order is explicit key (vault `KeyID` or file `KeyPath`) → ssh-agent (Windows OpenSSH pipe or `SSH_AUTH_SOCK`)
   → default `~/.ssh` keys (only unencrypted ones) → password → keyboard-interactive.
 - `conn.go`: dial with jump-host chain (`JumpHostID`, loop guard, max 8), keepalive (`keepalive@openssh.com`).
+  The keepalive is the only thing that notices a network that dies silently (up to about 2 minutes with the default 30 s);
+  macOS can even miss a normal close, so test servers use a 1 s interval.
 - `pool.go`: **connection pool** (see below). Terminals, SFTP and forwards all get their connection from it.
 - `session.go`: shell session with PTY, auto-reconnect with backoff, startup command, agent forwarding.
   States: `connecting | connected | reconnecting | closed | error`.
