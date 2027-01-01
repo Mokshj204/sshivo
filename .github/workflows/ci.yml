@@ -136,7 +136,7 @@ jobs:
           go vet -tags "${{ matrix.tags }}" ./...
       - name: Generated bindings are committed
         run: |
-          git diff --exit-code -- frontend/wailsjs || {
+          git -c core.fileMode=false diff --exit-code -- frontend/wailsjs || {
             echo "Run 'wails generate module' and commit frontend/wailsjs."; exit 1; }
 
   vulnerabilities:

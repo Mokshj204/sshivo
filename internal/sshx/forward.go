@@ -251,11 +251,7 @@ func socks5(c net.Conn, dial func(addr string) (net.Conn, error)) {
 		c.Close()
 		return
 	}
-	if buf[1] != 1 {
-		reply(7)
-		c.Close()
-		return
-	}
+	cmd := buf[1]
 	var host string
 	switch buf[3] {
 	case 1:
@@ -291,6 +287,12 @@ func socks5(c net.Conn, dial func(addr string) (net.Conn, error)) {
 		return
 	}
 	port := int(buf[0])<<8 | int(buf[1])
+	// Refuse only after reading the whole request: closing with unread data can lose the reply.
+	if cmd != 1 {
+		reply(7)
+		c.Close()
+		return
+	}
 
 	r, err := dial(net.JoinHostPort(host, strconv.Itoa(port)))
 	if err != nil {
