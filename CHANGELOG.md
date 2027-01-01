@@ -13,7 +13,8 @@ test build:** keep a backup, which the new Export button makes easy.
   updates are automatic.
 - If you have a vault, your hosts move into it the next time you unlock it. **0.1.0 cannot read them after that**, so
   copy the data folder first if you might go back (Windows: `%AppData%\sshivo`).
-- USB recovery keys made with 0.1.0 do not work any more. Create a new one under Keys & vault
+- Recovery key files made with 0.1.0 can no longer be loaded. Typing the code from the file still works, or create a new
+  one under Keys & vault
 - If you forget the master password, your hosts are lost together with your keys. Create a USB recovery key under
   Keys & vault, or keep an export.
 
