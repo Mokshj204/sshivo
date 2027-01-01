@@ -4,6 +4,7 @@ import (
 	"embed"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -30,13 +31,14 @@ func (fontServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	p, ok := themes.FontPath(name)
+	f, ok := themes.OpenFont(name)
 	if !ok {
 		http.NotFound(w, r)
 		return
 	}
+	defer f.Close()
 	w.Header().Set("Cache-Control", "no-cache")
-	http.ServeFile(w, r, p)
+	http.ServeContent(w, r, name, time.Time{}, f)
 }
 
 func main() {

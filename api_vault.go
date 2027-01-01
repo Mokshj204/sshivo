@@ -6,6 +6,7 @@ import (
 	"runtime"
 	"strings"
 
+	"sshivo/internal/paths"
 	"sshivo/internal/sshx"
 	"sshivo/internal/vault"
 
@@ -91,12 +92,9 @@ func (a *App) GenerateKey(kind string, bits int, name, passphrase string) (vault
 func (a *App) ImportKey(name, pemText, path, passphrase string) (vault.KeyInfo, error) {
 	a.touch()
 	if pemText == "" && path != "" {
-		b, err := os.ReadFile(path)
+		b, err := paths.ReadSmall(path, paths.MaxKeyFile)
 		if err != nil {
 			return vault.KeyInfo{}, err
-		}
-		if len(b) > 1<<20 {
-			return vault.KeyInfo{}, errors.New("that file is too large to be a key")
 		}
 		pemText = string(b)
 	}

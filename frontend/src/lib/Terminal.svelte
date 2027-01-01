@@ -39,7 +39,7 @@
   let message = $state('')
   let searchOpen = $state(false)
   let query = $state('')
-  let ctx = $state<{ x: number; y: number } | null>(null)
+  let ctx = $state<{ x: number; y: number; selected: boolean } | null>(null)
   let pendingFit = 0
 
   function setState(s: string, m = '') {
@@ -271,7 +271,7 @@
       else void paste()
       return
     }
-    ctx = { x: e.clientX, y: e.clientY }
+    ctx = { x: e.clientX, y: e.clientY, selected: term.hasSelection() }
   }
 </script>
 
@@ -334,7 +334,7 @@
 
   {#if ctx}
     <div class="menu" style:left="{ctx.x}px" style:top="{ctx.y}px">
-      <button onclick={copy} disabled={!term?.hasSelection()}>Copy</button>
+      <button onclick={copy} disabled={!ctx.selected}>Copy</button>
       <button onclick={paste}>Paste</button>
       <button onclick={() => term.selectAll()}>Select all</button>
       <hr />

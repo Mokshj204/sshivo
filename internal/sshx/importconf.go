@@ -1,6 +1,7 @@
 package sshx
 
 import (
+	"bytes"
 	"errors"
 	"os"
 	"path/filepath"
@@ -11,6 +12,7 @@ import (
 	"github.com/kevinburke/ssh_config"
 
 	"sshivo/internal/model"
+	"sshivo/internal/paths"
 	"sshivo/internal/store"
 )
 
@@ -24,12 +26,11 @@ func ImportSSHConfig(file string) ([]model.Host, error) {
 		}
 		file = filepath.Join(home, ".ssh", "config")
 	}
-	f, err := os.Open(file)
+	b, err := paths.ReadSmall(file, 4<<20)
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
-	cfg, err := ssh_config.Decode(f)
+	cfg, err := ssh_config.Decode(bytes.NewReader(b))
 	if err != nil {
 		return nil, errors.New("could not read the ssh config: " + err.Error())
 	}

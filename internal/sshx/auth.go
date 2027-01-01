@@ -13,6 +13,7 @@ import (
 	"golang.org/x/crypto/ssh/agent"
 
 	"sshivo/internal/model"
+	"sshivo/internal/paths"
 	"sshivo/internal/secmem"
 )
 
@@ -99,7 +100,7 @@ func (e *Env) explicitSigners(ctx context.Context, sid string, h model.Host) ([]
 		pemBytes, passphrase, name = k.PrivatePEM, k.Passphrase, k.Name
 	case h.KeyPath != "":
 		p := expandHome(h.KeyPath)
-		b, err := os.ReadFile(p)
+		b, err := paths.ReadSmall(p, paths.MaxKeyFile)
 		if err != nil {
 			return nil, fmt.Errorf("cannot read key file: %w", err)
 		}
@@ -163,7 +164,7 @@ func defaultSigners() []ssh.Signer {
 	}
 	var out []ssh.Signer
 	for _, n := range []string{"id_ed25519", "id_ecdsa", "id_rsa"} {
-		b, err := os.ReadFile(filepath.Join(home, ".ssh", n))
+		b, err := paths.ReadSmall(filepath.Join(home, ".ssh", n), paths.MaxKeyFile)
 		if err != nil {
 			continue
 		}

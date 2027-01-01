@@ -4,12 +4,20 @@ linters:
   enable:
     - bodyclose
     - errorlint # compare and wrap errors properly
+    - gosec
     - forcetypeassert # no x.(T) that can panic
     - intrange
     - modernize
+    - nolintlint # every //nolint names its linter and gives a reason
     - unconvert
     - wastedassign
   settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    gosec:
+      excludes:
+        - G104 # unchecked errors: errcheck already does this, with fewer false alarms
     staticcheck:
       checks:
         - all
@@ -28,7 +36,11 @@ linters:
       - std-error-handling # Close, os.Remove and friends
     rules:
       - path: _test\.go
-        linters: [errcheck, forcetypeassert]
+        linters: [errcheck, forcetypeassert, gosec]
+      # These two talk to C libraries and the operating system's memory calls, which needs unsafe.
+      - path: internal/(fido|secmem)/
+        text: G103
+        linters: [gosec]
 formatters:
   enable:
     - gofmt

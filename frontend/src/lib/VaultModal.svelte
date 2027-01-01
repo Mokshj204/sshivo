@@ -137,7 +137,7 @@
           {#if note}<div class="muted selectable" style="margin-bottom:8px">{note}</div>{/if}
           {#if found.length > 1}
             <div class="field">
-              <label>Recovery files found</label>
+              <div class="label">Recovery files found</div>
               {#each found as f}
                 <button class="btn sm" style="margin-bottom:4px" onclick={() => useFile(f.path)}>
                   {f.drive}{f.matches ? '' : ' (different vault)'}
@@ -150,8 +150,9 @@
             <button class="btn sm" onclick={chooseFile}>Choose file…</button>
           </div>
           <div class="field">
-            <label>Recovery code</label>
+            <label for="vault-code">Recovery code</label>
             <input
+              id="vault-code"
               class="input mono"
               bind:value={code}
               autocomplete="off"
@@ -160,12 +161,12 @@
             />
           </div>
           <div class="field">
-            <label>New master password</label>
-            <input class="input" type="password" bind:value={pw} autocomplete="off" />
+            <label for="vault-new">New master password</label>
+            <input id="vault-new" class="input" type="password" bind:value={pw} autocomplete="off" />
           </div>
           <div class="field">
-            <label>Confirm new master password</label>
-            <input class="input" type="password" bind:value={pw2} autocomplete="off" />
+            <label for="vault-new2">Confirm new master password</label>
+            <input id="vault-new2" class="input" type="password" bind:value={pw2} autocomplete="off" />
           </div>
           {#if error}<div class="err selectable">{error}</div>{/if}
         </div>
@@ -194,13 +195,13 @@
               : 'Enter your master password to use saved keys and passwords.'}
           </p>
           <div class="field">
-            <label>Master password</label>
-            <input class="input" type="password" bind:value={pw} autocomplete="off" />
+            <label for="vault-pw">Master password</label>
+            <input id="vault-pw" class="input" type="password" bind:value={pw} autocomplete="off" />
           </div>
           {#if creating}
             <div class="field">
-              <label>Confirm master password</label>
-              <input class="input" type="password" bind:value={pw2} autocomplete="off" />
+              <label for="vault-pw2">Confirm master password</label>
+              <input id="vault-pw2" class="input" type="password" bind:value={pw2} autocomplete="off" />
               <span class="hint">
                 Forgetting it locks you out unless you make a USB recovery key afterwards (Keys &amp; vault → Recovery
                 key).

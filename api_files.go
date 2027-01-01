@@ -113,7 +113,7 @@ func (a *App) LocalList(dir string) ([]sshx.FileEntry, error) {
 }
 
 func (a *App) LocalParent(dir string) string     { return filepath.Dir(dir) }
-func (a *App) LocalMkdir(p string) error         { return os.Mkdir(p, 0o755) }
+func (a *App) LocalMkdir(p string) error         { return os.Mkdir(p, 0o755) } //nolint:gosec // a normal folder in the user's own files
 func (a *App) LocalRename(from, to string) error { return os.Rename(from, to) }
 func (a *App) LocalDelete(ps []string) error {
 	for _, p := range ps {

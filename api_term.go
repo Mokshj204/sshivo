@@ -43,10 +43,10 @@ func (a *App) OpenQuick(target string, cols, rows int) (string, error) {
 
 func (a *App) startSSH(h model.Host, cols, rows int) (string, error) {
 	if h.Kind == "local" {
-		return a.openLocalShell(h.LocalShell, cols, rows, h.Label)
+		return a.openLocalShell(h.LocalShell, cols, rows)
 	}
 	if h.Kind == "serial" {
-		return a.openSerialPort(h, cols, rows)
+		return a.openSerialPort(h)
 	}
 	id := store.NewID()
 	t := &term{id: id, kind: "ssh", hostID: h.ID, host: h, log: a.openLog(h.Label)}
@@ -64,7 +64,7 @@ func (a *App) startSSH(h model.Host, cols, rows int) (string, error) {
 	return id, nil
 }
 
-func (a *App) openLocalShell(shellID string, cols, rows int, label string) (string, error) {
+func (a *App) openLocalShell(shellID string, cols, rows int) (string, error) {
 	shells := termx.ListShells()
 	if len(shells) == 0 {
 		return "", errors.New("no shell found on this computer")
@@ -101,10 +101,10 @@ func (a *App) openLocalShell(shellID string, cols, rows int, label string) (stri
 // OpenLocal opens a local shell tab.
 func (a *App) OpenLocal(shellID string, cols, rows int) (string, error) {
 	a.touch()
-	return a.openLocalShell(shellID, cols, rows, "")
+	return a.openLocalShell(shellID, cols, rows)
 }
 
-func (a *App) openSerialPort(h model.Host, cols, rows int) (string, error) {
+func (a *App) openSerialPort(h model.Host) (string, error) {
 	if h.Serial == nil {
 		return "", errors.New("this serial host has no port configured")
 	}
@@ -135,7 +135,7 @@ func (a *App) openSerialPort(h model.Host, cols, rows int) (string, error) {
 // OpenSerialPort opens an unsaved serial connection.
 func (a *App) OpenSerialPort(cfg model.SerialConfig, cols, rows int) (string, error) {
 	a.touch()
-	return a.openSerialPort(model.Host{ID: store.NewID(), Label: cfg.Port, Kind: "serial", Serial: &cfg}, cols, rows)
+	return a.openSerialPort(model.Host{ID: store.NewID(), Label: cfg.Port, Kind: "serial", Serial: &cfg})
 }
 
 // WriteTerm sends keystrokes (or pasted text) to a terminal.

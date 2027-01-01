@@ -44,6 +44,10 @@ Builds you make yourself are development builds. They keep their data in a separ
 - **Do not forget promises.** Await them, or write `void f()` if you really do not wait. Errors nobody catches are shown to
   the user as a message.
 - **In Go**, check errors, compare them with `errors.Is`/`errors.As`, and do not use type assertions that can panic.
+- **Never trust names from a server.** Write downloads through `os.Root`, as `sftp.go` does, so a hostile server cannot
+  reach files outside the chosen folder. Read files the user picks with `paths.ReadSmall`.
+- **No warnings.** The checks fail on any. If one is wrong, silence that line only and say why:
+  `//nolint:gosec // the reason`.
 - **Secrets:** never log them or write them to disk unencrypted. Keep them as `[]byte` and wipe them after use.
 - **Per-machine storage:** use `paths.Root()` and `paths.AppID()`, so dev and release data stay apart.
 - **Colours** come from the theme's CSS variables. Do not hard-code them in components.
@@ -64,7 +68,7 @@ Build once first (`frontend/dist` must exist), then run:
     cd frontend
     npm run format       # Prettier
     npm run lint         # ESLint
-    npm run check        # types; must report 0 errors
+    npm run check        # types; must report 0 errors and 0 warnings
     npm test
 
 GitHub runs these on every pull request, on Windows, Linux and macOS, together with

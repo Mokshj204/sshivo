@@ -52,7 +52,7 @@ $env:Path += ";$(go env GOPATH)\bin"
 | Go checks | `go build ./... ; go vet ./... ; go test ./...` |
 | Cross-platform compile check | `$env:GOOS="linux"; go vet ./internal/...` and the same with `darwin` (compile only — never run) |
 | Frontend build | `cd frontend; npm run build` |
-| Frontend type check | `cd frontend; npm run check` (currently 0 errors, ~10 warnings) |
+| Frontend type check | `cd frontend; npm run check` (0 errors and 0 warnings; CI fails on any) |
 | Frontend format / lint / tests | `cd frontend; npm run format` (Prettier) / `npm run lint` (ESLint) / `npm test` (Vitest) |
 | Go lint and format | `golangci-lint run ./...` (config `.golangci.yml`, includes gofmt) |
 | Licence list check | `node .github/check-notices.mjs` |
@@ -180,7 +180,8 @@ for pwsh/powershell/cmd/Git Bash/WSL), `serial`. Optional session logging to `lo
 - `session.go`: shell session with PTY, auto-reconnect with backoff, startup command, agent forwarding.
   States: `connecting | connected | reconnecting | closed | error`.
 - `forward.go` (local/remote/dynamic SOCKS5, pooled connection), `sftp.go` (pooled connection, 3 concurrent
-  transfers), `hostkeys.go` (trust-on-first-use, `known_hosts` in the data dir), `keytool.go`
+  transfers; downloads go through `os.Root` because file names come from the server and may be hostile, see
+  `sftp_evil_test.go`), `hostkeys.go` (trust-on-first-use, `known_hosts` in the data dir), `keytool.go`
   (generate/import keys, deploy to `authorized_keys`, test connection), `importconf.go` (`~/.ssh/config` import),
   `sk.go` (FIDO2 `sk-ssh-ed25519` / `sk-ecdsa` signer and key-file import).
 
@@ -308,5 +309,4 @@ physical removable drive. Frontend tests cover `api.ts`, `theme.ts` and the tab,
 
 ## Known issues / cleanups
 
-- Svelte warnings: non-reactive `term`/`box`/`input` variables (bind:this refs), a11y label associations.
 - The main JS bundle is ~750 kB; code splitting is not done.

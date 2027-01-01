@@ -72,18 +72,20 @@ func (e *Env) hostKeyCallback(ctx context.Context, sessionID string, h model.Hos
 			removeKnownHost(path, hostname)
 		}
 		line := knownhosts.Line([]string{knownhosts.Normalize(hostname)}, key)
-		f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY|os.O_CREATE, 0o600)
+		f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY|os.O_CREATE, 0o600) //nolint:gosec // our own known_hosts
 		if err != nil {
 			return err
 		}
-		defer f.Close()
 		_, err = f.WriteString(line + "\n")
+		if cerr := f.Close(); err == nil {
+			err = cerr // otherwise the key would silently not be remembered
+		}
 		return err
 	}
 }
 
 func removeKnownHost(path, hostname string) {
-	b, err := os.ReadFile(path)
+	b, err := os.ReadFile(path) //nolint:gosec // our own known_hosts
 	if err != nil {
 		return
 	}

@@ -79,7 +79,7 @@ func (w *winPTY) Kill() error {
 	if w.exited {
 		return nil
 	}
-	h, err := windows.OpenProcess(windows.PROCESS_TERMINATE, false, uint32(w.c.Pid()))
+	h, err := windows.OpenProcess(windows.PROCESS_TERMINATE, false, uint32(w.c.Pid())) //nolint:gosec // Windows process IDs are 32-bit
 	if err != nil {
 		return err
 	}
@@ -146,7 +146,7 @@ func detectShells() []Shell {
 			continue
 		}
 		b := filepath.Join(root, "Git", "bin", "bash.exe")
-		if _, err := os.Stat(b); err == nil {
+		if _, err := os.Stat(b); err == nil { //nolint:gosec // only checks that Git Bash exists
 			add("gitbash", "Git Bash", b, "--login", "-i")
 			break
 		}

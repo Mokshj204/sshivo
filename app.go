@@ -205,8 +205,12 @@ func (a *App) openLog(label string) *os.File {
 	if name == "" {
 		name = "session"
 	}
-	_ = os.MkdirAll(a.logDir(), 0o700)
-	f, err := os.OpenFile(filepath.Join(a.logDir(), name+"-"+time.Now().Format("20060102-150405")+".log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	dir, err := os.OpenRoot(a.logDir())
+	if err != nil {
+		return nil
+	}
+	defer dir.Close()
+	f, err := dir.OpenFile(name+"-"+time.Now().Format("20060102-150405")+".log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return nil
 	}

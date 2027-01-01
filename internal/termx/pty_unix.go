@@ -4,6 +4,7 @@ package termx
 
 import (
 	"bufio"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -27,18 +28,33 @@ func (u *unixPTY) Kill() error {
 }
 func (u *unixPTY) Close() error { return u.f.Close() }
 func (u *unixPTY) Resize(cols, rows int) error {
-	return pty.Setsize(u.f, &pty.Winsize{Cols: uint16(cols), Rows: uint16(rows)})
+	return pty.Setsize(u.f, winsize(cols, rows))
 }
 func (u *unixPTY) Wait() error { return u.cmd.Wait() }
 
+func winsize(cols, rows int) *pty.Winsize {
+	return &pty.Winsize{Cols: cells(cols), Rows: cells(rows)}
+}
+
+// cells fits a size into what the kernel takes, instead of letting it wrap around.
+func cells(n int) uint16 {
+	if n < 1 {
+		return 1
+	}
+	if n > math.MaxUint16 {
+		return math.MaxUint16
+	}
+	return uint16(n)
+}
+
 func startPTY(sh Shell, cwd string, env []string, cols, rows int) (ptyProc, error) {
-	cmd := exec.Command(sh.Path, sh.Args...)
+	cmd := exec.Command(sh.Path, sh.Args...) //nolint:gosec // starting the shell the user picked is the point
 	cmd.Env = append(os.Environ(), env...)
 	if cwd == "" {
 		cwd, _ = os.UserHomeDir()
 	}
 	cmd.Dir = cwd
-	f, err := pty.StartWithSize(cmd, &pty.Winsize{Cols: uint16(cols), Rows: uint16(rows)})
+	f, err := pty.StartWithSize(cmd, winsize(cols, rows))
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +69,7 @@ func ListShells() []Shell {
 		if p == "" || seen[p] {
 			return
 		}
-		if _, err := os.Stat(p); err != nil {
+		if _, err := os.Stat(p); err != nil { //nolint:gosec // only checks that the shell exists
 			return
 		}
 		seen[p] = true

@@ -20,7 +20,7 @@
 
   let q = $state('')
   let idx = $state(0)
-  let input: HTMLInputElement
+  let input = $state<HTMLInputElement>()
 
   const go = (s: Section) => () => {
     app.section = s

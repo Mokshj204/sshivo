@@ -209,12 +209,27 @@ func safeName(name string) (string, error) {
 	return name, nil
 }
 
+// inFolder runs fn with access to one folder only: even a link inside it cannot lead out.
+func inFolder(dir string, fn func(*os.Root) error) error {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	return fn(root)
+}
+
+func readTheme(name string) (b []byte, err error) {
+	err = inFolder(paths.Themes(), func(r *os.Root) error { b, err = r.ReadFile(name + ".json"); return err })
+	return b, err
+}
+
 // InstallSamples copies the bundled themes into the themes folder once.
 func (m *Manager) InstallSamples() {
 	dir := paths.Themes()
 	marker := filepath.Join(dir, ".installed-themes")
 	seen := map[string]bool{}
-	if b, err := os.ReadFile(marker); err == nil {
+	if b, err := paths.ReadSmall(marker, 1<<20); err == nil {
 		for l := range strings.SplitSeq(string(b), "\n") {
 			seen[strings.TrimSpace(l)] = true
 		}
@@ -231,7 +246,7 @@ func (m *Manager) InstallSamples() {
 		}
 		dst := filepath.Join(dir, e.Name())
 		if _, err := os.Stat(dst); err != nil { // never overwrite a user's file
-			_ = os.WriteFile(dst, b, 0o644)
+			_ = os.WriteFile(dst, b, 0o600)
 		}
 		seen[e.Name()] = true
 		changed = true
@@ -244,7 +259,7 @@ func (m *Manager) InstallSamples() {
 			}
 		}
 		sort.Strings(names)
-		_ = os.WriteFile(marker, []byte(strings.Join(names, "\n")), 0o644)
+		_ = os.WriteFile(marker, []byte(strings.Join(names, "\n")), 0o600)
 	}
 }
 
@@ -295,7 +310,7 @@ func (m *Manager) Get(name string) (Theme, error) {
 	if err != nil {
 		return Theme{}, err
 	}
-	b, err := os.ReadFile(filepath.Join(paths.Themes(), n+".json"))
+	b, err := readTheme(n)
 	if err != nil {
 		return Theme{}, err
 	}
@@ -313,7 +328,7 @@ func (m *Manager) Raw(name string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	b, err := os.ReadFile(filepath.Join(paths.Themes(), n+".json"))
+	b, err := readTheme(n)
 	return string(b), err
 }
 
@@ -330,7 +345,7 @@ func (m *Manager) Save(name, raw string) error {
 			return errors.New("the themes folder is full (128 files)")
 		}
 	}
-	return os.WriteFile(filepath.Join(paths.Themes(), n+".json"), []byte(raw), 0o644)
+	return inFolder(paths.Themes(), func(r *os.Root) error { return r.WriteFile(n+".json", []byte(raw), 0o600) })
 }
 
 func (m *Manager) Delete(name string) error {
@@ -350,7 +365,7 @@ func (m *Manager) Import(src string) (string, error) {
 	if !st.Mode().IsRegular() {
 		return "", errors.New("not a regular file")
 	}
-	b, err := os.ReadFile(src)
+	b, err := paths.ReadSmall(src, maxThemeBytes)
 	if err != nil {
 		return "", err
 	}
@@ -417,17 +432,23 @@ func (m *Manager) Fonts() []FontFile {
 	return out
 }
 
-// FontPath resolves a requested font file name safely inside the fonts folder.
-func FontPath(name string) (string, bool) {
+// OpenFont opens a font from the fonts folder by file name. The caller closes it.
+func OpenFont(name string) (f *os.File, ok bool) {
 	if name != filepath.Base(name) || strings.HasPrefix(name, ".") {
-		return "", false
+		return nil, false
 	}
-	p := filepath.Join(paths.Fonts(), name)
-	st, err := os.Lstat(p)
-	if err != nil || !st.Mode().IsRegular() {
-		return "", false
-	}
-	return p, true
+	err := inFolder(paths.Fonts(), func(r *os.Root) error {
+		st, err := r.Lstat(name)
+		if err != nil {
+			return err
+		}
+		if !st.Mode().IsRegular() {
+			return errors.New("not a regular file")
+		}
+		f, err = r.Open(name)
+		return err
+	})
+	return f, err == nil
 }
 
 // ---- watching ----

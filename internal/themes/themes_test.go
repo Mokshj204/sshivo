@@ -1,6 +1,7 @@
 package themes
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -147,11 +148,12 @@ func TestNamesCannotLeaveTheirFolder(t *testing.T) {
 		if err := m.Delete(n); err == nil {
 			t.Errorf("deleted theme %q", n)
 		}
-		if p, ok := FontPath(n); ok {
-			t.Errorf("font %q resolved to %s", n, p)
+		if f, ok := OpenFont(n); ok {
+			f.Close()
+			t.Errorf("font %q opened %s", n, f.Name())
 		}
 	}
-	if _, ok := FontPath("../data.json"); ok {
+	if _, ok := OpenFont("../data.json"); ok {
 		t.Error("the font server can reach data.json")
 	}
 	if _, err := os.Stat(outside); err != nil {
@@ -182,7 +184,12 @@ func TestFontNames(t *testing.T) {
 	if len(got) != 4 {
 		t.Errorf("%d fonts, want 4 (the text file is not one)", len(got))
 	}
-	if p, ok := FontPath("Plain.otf"); !ok || filepath.Dir(p) != paths.Fonts() {
-		t.Errorf("FontPath: %q %v", p, ok)
+	f, ok := OpenFont("Plain.otf")
+	if !ok {
+		t.Fatal("a font in the folder did not open")
+	}
+	defer f.Close()
+	if b, err := io.ReadAll(f); string(b) != "x" {
+		t.Errorf("read %q, %v", b, err)
 	}
 }

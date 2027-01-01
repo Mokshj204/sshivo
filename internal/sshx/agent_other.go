@@ -13,5 +13,5 @@ func dialAgent() (net.Conn, error) {
 	if sock == "" {
 		return nil, errors.New("SSH_AUTH_SOCK is not set")
 	}
-	return net.Dial("unix", sock)
+	return net.Dial("unix", sock) //nolint:gosec // the standard way to find the user's ssh-agent
 }

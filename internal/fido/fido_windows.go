@@ -20,6 +20,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"sshivo/internal/paths"
 )
 
 // The DLLs are Yubico's official libfido2 1.17.0 x64 release (LibreSSL 4.1.0,
@@ -123,7 +125,7 @@ func load() error {
 func ensureFile(dir string, d dllSpec) error {
 	path := filepath.Join(dir, d.name)
 	if st, err := os.Stat(path); err == nil && st.Size() == d.size {
-		if b, err := os.ReadFile(path); err == nil && sumOf(b) == d.sum {
+		if b, err := paths.ReadSmall(path, d.size); err == nil && sumOf(b) == d.sum {
 			return nil
 		}
 	}
@@ -150,7 +152,7 @@ func ensureFile(dir string, d dllSpec) error {
 		os.Remove(tmp)
 		// Another instance may have won the race and the DLL be loaded
 		// (and so locked); accept it if it is correct.
-		if b, e2 := os.ReadFile(path); e2 == nil && sumOf(b) == d.sum {
+		if b, e2 := paths.ReadSmall(path, d.size); e2 == nil && sumOf(b) == d.sum {
 			return nil
 		}
 		return err
@@ -169,6 +171,9 @@ func call(name string, args ...uintptr) uintptr {
 	r, _, _ := syscall.SyscallN(procs[name], args...)
 	return r
 }
+
+// cint reads a C int result: only the low 32 bits of the register count.
+func cint(r uintptr) int32 { return int32(r) } //nolint:gosec // see above
 
 func ptr[T any](p *T) uintptr { return uintptr(unsafe.Pointer(p)) }
 
@@ -226,7 +231,7 @@ func readCString(p uintptr) string {
 }
 
 func fail(code uintptr) error {
-	c := int(int32(code))
+	c := int(cint(code))
 	return &Error{Code: c, Msg: readCString(call("fido_strerr", uintptr(c)))}
 }
 
@@ -254,7 +259,7 @@ func listLocked() ([]Device, error) {
 		call("fido_dev_info_free", ptr(cell(list)), *n)
 		runtime.KeepAlive(n)
 	}()
-	if r := call("fido_dev_info_manifest", list, max, ptr(n)); int32(r) != 0 {
+	if r := call("fido_dev_info_manifest", list, max, ptr(n)); cint(r) != 0 {
 		return nil, fail(r)
 	}
 	var out []Device
@@ -302,7 +307,7 @@ func openDev(path string) (uintptr, error) {
 		return 0, errors.New("security keys: out of memory")
 	}
 	p := cstr(path)
-	if r := call("fido_dev_open", dev, bptr(p)); int32(r) != 0 {
+	if r := call("fido_dev_open", dev, bptr(p)); cint(r) != 0 {
 		call("fido_dev_free", ptr(cell(dev)))
 		return 0, fail(r)
 	}
@@ -432,7 +437,7 @@ func makeOn(path string, typ uintptr, alg, application, user string, resident bo
 		{"user", call("fido_cred_set_user", cred, bptr(uid), 32, bptr(name), bptr(name), 0)},
 		{"resident", call("fido_cred_set_rk", cred, optOf(resident))},
 	} {
-		if int32(step.r) != 0 {
+		if cint(step.r) != 0 {
 			return nil, fmt.Errorf("security keys: set %s: %w", step.what, fail(step.r))
 		}
 	}
@@ -449,7 +454,7 @@ func makeOn(path string, typ uintptr, alg, application, user string, resident bo
 	runtime.KeepAlive(rp)
 	runtime.KeepAlive(name)
 	runtime.KeepAlive(pinb)
-	if int32(r) != 0 {
+	if cint(r) != 0 {
 		return nil, fail(r)
 	}
 
@@ -564,7 +569,7 @@ func assertOn(path, application string, handle, hash []byte, pin string) (*Asser
 		{"relying party", call("fido_assert_set_rp", as, bptr(rp))},
 		{"credential", call("fido_assert_allow_cred", as, bptr(id), uintptr(len(id)))},
 	} {
-		if int32(step.r) != 0 {
+		if cint(step.r) != 0 {
 			return nil, fmt.Errorf("security keys: set %s: %w", step.what, fail(step.r))
 		}
 	}
@@ -579,7 +584,7 @@ func assertOn(path, application string, handle, hash []byte, pin string) (*Asser
 	runtime.KeepAlive(id)
 	runtime.KeepAlive(rp)
 	runtime.KeepAlive(pinb)
-	if int32(r) != 0 {
+	if cint(r) != 0 {
 		return nil, fail(r)
 	}
 	if call("fido_assert_count", as) < 1 {
@@ -592,6 +597,6 @@ func assertOn(path, application string, handle, hash []byte, pin string) (*Asser
 	return &Assertion{
 		Signature: sig,
 		Flags:     byte(call("fido_assert_flags", as, 0) & 0xff),
-		Counter:   uint32(call("fido_assert_sigcount", as, 0)),
+		Counter:   uint32(call("fido_assert_sigcount", as, 0)), //nolint:gosec // a uint32_t in C
 	}, nil
 }

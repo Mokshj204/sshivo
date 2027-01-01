@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -69,26 +68,19 @@ func (a *App) ImportFont() (string, error) {
 	if err != nil || p == "" {
 		return "", err
 	}
-	st, err := os.Stat(p)
-	if err != nil {
-		return "", err
-	}
-	if st.Size() > 32<<20 {
-		return "", errors.New("that font file is larger than 32 MB")
-	}
-	b, err := os.ReadFile(p)
+	b, err := paths.ReadSmall(p, 32<<20)
 	if err != nil {
 		return "", err
 	}
 	name := filepath.Base(p)
-	if err := os.WriteFile(filepath.Join(paths.Fonts(), name), b, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(paths.Fonts(), name), b, 0o600); err != nil {
 		return "", err
 	}
 	return name, nil
 }
 
 func openFolder(dir string) error {
-	_ = os.MkdirAll(dir, 0o755)
+	_ = os.MkdirAll(dir, 0o700)
 	return openPath(dir)
 }
 
@@ -97,12 +89,14 @@ func (a *App) OpenFontsFolder() error  { return openFolder(paths.Fonts()) }
 func (a *App) OpenLogsFolder() error   { return openFolder(a.logDir()) }
 func (a *App) OpenDataFolder() error   { return openFolder(paths.Root()) }
 
+// openPath shows one of Sshivo's own folders in the system's file manager.
 func openPath(p string) error {
+	program := "xdg-open"
 	switch goos() {
 	case "windows":
-		return exec.Command("explorer", p).Start()
+		program = "explorer"
 	case "darwin":
-		return exec.Command("open", p).Start()
+		program = "open"
 	}
-	return exec.Command("xdg-open", p).Start()
+	return exec.Command(program, p).Start() //nolint:gosec // fixed programs, and only our own folders
 }

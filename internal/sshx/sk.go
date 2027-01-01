@@ -37,7 +37,7 @@ type FidoEvent struct {
 }
 
 func appendString(b, s []byte) []byte {
-	b = binary.BigEndian.AppendUint32(b, uint32(len(s)))
+	b = binary.BigEndian.AppendUint32(b, uint32(len(s))) //nolint:gosec // parts of a key, never near 4 GB
 	return append(b, s...)
 }
 

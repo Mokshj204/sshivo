@@ -7,12 +7,14 @@ import (
 	"strings"
 
 	"sshivo/internal/drives"
+	"sshivo/internal/paths"
 	"sshivo/internal/vault"
 
 	wr "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 const recoveryFileName = "sshivo-recovery.key"
+const maxRecoveryFile = 4096 // bytes
 
 // RecoveryFile is a recovery file found on a drive.
 type RecoveryFile struct {
@@ -59,7 +61,7 @@ func (a *App) FindRecoveryFiles() []RecoveryFile {
 	id := a.vault.ID()
 	for _, d := range drives.Removable() {
 		p := filepath.Join(d.Path, recoveryFileName)
-		b, err := os.ReadFile(p)
+		b, err := paths.ReadSmall(p, maxRecoveryFile)
 		if err != nil {
 			continue
 		}
@@ -74,14 +76,7 @@ func (a *App) FindRecoveryFiles() []RecoveryFile {
 
 // ReadRecoveryFile returns the code stored in a recovery file.
 func (a *App) ReadRecoveryFile(path string) (string, error) {
-	st, err := os.Stat(path)
-	if err != nil {
-		return "", err
-	}
-	if st.Size() > 4096 {
-		return "", errors.New("that is not a Sshivo recovery file")
-	}
-	b, err := os.ReadFile(path)
+	b, err := paths.ReadSmall(path, maxRecoveryFile)
 	if err != nil {
 		return "", err
 	}

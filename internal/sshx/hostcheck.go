@@ -58,7 +58,7 @@ func checkKeyFile(path string) *HostIssue {
 	if st.IsDir() {
 		return &HostIssue{"error", fmt.Sprintf("the key path is a folder, not a file: %s", path)}
 	}
-	f, err := os.Open(p)
+	f, err := os.Open(p) //nolint:gosec // the key file the user set for this host; only its start is read
 	if err != nil {
 		return &HostIssue{"error", fmt.Sprintf("cannot read key file: %s", path)}
 	}

@@ -64,8 +64,14 @@
         {:else}
           {#each fields as f, i}
             <div class="field" style="margin-top:8px">
-              <label>{f.label || 'Response'}</label>
-              <input class="input" type={f.secret ? 'password' : 'text'} bind:value={values[i]} autocomplete="off" />
+              <label for="prompt-{i}">{f.label || 'Response'}</label>
+              <input
+                id="prompt-{i}"
+                class="input"
+                type={f.secret ? 'password' : 'text'}
+                bind:value={values[i]}
+                autocomplete="off"
+              />
             </div>
           {/each}
           {#if p.canSave && p.kind === 'password'}
