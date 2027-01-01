@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sshivo
+Comment=Lightweight SSH client
+Exec=sshivo
+Icon=sshivo
+Terminal=false
+Categories=Network;RemoteAccess;

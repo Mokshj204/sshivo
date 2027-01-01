@@ -54,6 +54,13 @@ $env:Path += ";$(go env GOPATH)\bin"
 | Frontend build | `cd frontend; npm run build` |
 | Frontend type check | `cd frontend; npx svelte-check` (currently 0 errors, ~10 warnings) |
 
+### Releasing
+`.github/workflows/release.yml` builds Windows (amd64 exe), Linux (amd64 tar.gz, WebKitGTK 4.1) and macOS (universal
+zip, ad-hoc signed only), runs the Go tests and launches each package (`.github/smoke-test.sh`). Pushing a
+`release/**` branch is a dry run; pushing a `v*` tag also publishes a GitHub pre-release. For a new version: change
+`appVersion` in `app.go` **and** `info.productVersion` in `wails.json` (the workflow checks they match the tag), add a
+`## x.y.z` section to `CHANGELOG.md` (it becomes the release notes), then tag `vx.y.z`.
+
 Environment variables:
 - `SSHIVO_HOME` — use this directory for all data. **Always set it to a temp dir when launching the app for tests**
   so you never touch the owner's real vault and hosts.
@@ -91,6 +98,8 @@ sshivo/
 ├── wails.json         Wails project config
 ├── branding/          Logo masters (SVG): symbol, light/dark app icon, symbol on light/dark; renders/ = PNG previews
 ├── LICENSE            Apache-2.0
+├── CHANGELOG.md       One section per version; source of the GitHub release notes
+├── .github/           Release workflow and the CI launch test
 ├── ROADMAP.md  README.md  THIRD_PARTY_NOTICES.md  CLAUDE.md
 ├── internal/
 │   ├── paths/         Data-dir resolution (SSHIVO_HOME, portable, user config dir)

@@ -25,6 +25,7 @@ import (
 	"sshivo/internal/vault"
 )
 
+// appVersion must match info.productVersion in wails.json and the release tag.
 const appVersion = "0.1.0"
 
 // term is one open terminal pane (ssh, local shell or serial port).

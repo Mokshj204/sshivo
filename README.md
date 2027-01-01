@@ -1,8 +1,34 @@
 # Sshivo
 
-A lightweight SSH client for Windows/macOS/Linux. Go backend + Svelte/TypeScript UI on Wails v2 (WebView2, no Electron, ~14 MB binary).
+A lightweight SSH client for Windows/macOS/Linux. Go backend + Svelte/TypeScript UI on Wails v2 (system web view, no Electron, ~16 MB exe).
 
-Name is a placeholder.
+**Status: test build.** It has not had an independent security review, and the vault format may change without migration.
+
+## Install
+
+Download the file for your system from the [releases page](https://github.com/Mokshj204/sshivo/releases).
+Every release has a `SHA256SUMS.txt` to check the download against.
+
+**Windows 10/11 (64-bit Intel/AMD)**: run `sshivo-<version>-windows-amd64.exe`. There is no installer. The exe is not
+code-signed, so SmartScreen may warn: choose "More info", then "Run anyway". It needs the WebView2 runtime, which
+Windows 11 already has.
+
+**Linux (64-bit Intel/AMD)**: install GTK 3 and WebKitGTK 4.1, then unpack and run. It is built on Ubuntu 22.04, so it
+needs a distribution of about that age or newer.
+
+    sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0    # Debian/Ubuntu
+    sudo dnf install gtk3 webkit2gtk4.1                # Fedora
+    tar xzf sshivo-<version>-linux-amd64.tar.gz
+    ./sshivo-<version>-linux-amd64/sshivo
+
+For a menu entry, put `sshivo` on your PATH, `sshivo.desktop` in `~/.local/share/applications` and `sshivo.png` in
+`~/.local/share/icons`.
+
+**macOS 13 or later (Apple silicon and Intel)**: unzip `sshivo-<version>-macos-universal.zip` and move `Sshivo.app` to
+Applications. The app is not notarised by Apple, so macOS blocks the first start: try to open it once, then go to
+System Settings > Privacy & Security and choose "Open Anyway".
+
+The Linux and macOS builds pass the unit tests and a launch test on GitHub's machines, but nobody has used them by hand yet.
 
 ## Features
 - SSH (password, key, agent, keyboard-interactive), jump hosts, agent forwarding, keepalive, auto-reconnect, startup commands, TOFU host-key checks
@@ -34,7 +60,11 @@ developers and agents are in CLAUDE.md.
     wails build          # -> build/bin/sshivo.exe
     wails dev            # live development
 
-Data lives in `%AppData%\sshivo` (set `SSHIVO_HOME` to override, or put a `sshivo-data` folder next to the exe for portable mode).
+Needs Go 1.27 and Node.js. On Linux, also install `libgtk-3-dev` and `libwebkit2gtk-4.1-dev` and add `-tags webkit2_41`.
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+
+Data lives in `%AppData%\sshivo` on Windows, `~/.config/sshivo` on Linux and `~/Library/Application Support/sshivo` on
+macOS (set `SSHIVO_HOME` to override, or put a `sshivo-data` folder next to the exe for portable mode).
 
 ## License
 
