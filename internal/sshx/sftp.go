@@ -339,7 +339,11 @@ func (s *SFTPService) Download(id string, remotes []string, localDir string) ([]
 	}
 	var ids []string
 	for _, r := range remotes {
-		ids = append(ids, s.queue(id, "download", r, filepath.Join(localDir, path.Base(r))))
+		name := path.Base(r)
+		if name == "." || !filepath.IsLocal(name) { // the name comes from the server
+			return ids, fmt.Errorf("%q is not a safe file name on this computer", name)
+		}
+		ids = append(ids, s.queue(id, "download", r, filepath.Join(localDir, name)))
 	}
 	return ids, nil
 }
@@ -479,7 +483,7 @@ func (s *SFTPService) runUpload(ctx context.Context, x *xfer) error {
 		if !d.Type().IsRegular() {
 			return nil
 		}
-		in, err := os.Open(p)
+		in, err := os.Open(p) //nolint:gosec // a file the user chose to upload
 		if err != nil {
 			return err
 		}
@@ -513,6 +517,18 @@ func (s *SFTPService) runDownload(ctx context.Context, x *xfer) error {
 	}
 	x.update(func(t *Transfer) { t.Total = total })
 
+	// File names come from the server, which may be hostile: on Windows even "..\\..\\x" is a single
+	// name to it. Everything is written through root, which refuses to leave the chosen folder.
+	parent := filepath.Dir(x.t.Target)
+	if err := os.MkdirAll(parent, 0o755); err != nil { //nolint:gosec // the user's own folder, normal permissions
+		return err
+	}
+	root, err := os.OpenRoot(parent)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+
 	w = cl.Walk(x.t.Source)
 	for w.Step() {
 		if err := w.Err(); err != nil {
@@ -522,9 +538,9 @@ func (s *SFTPService) runDownload(ctx context.Context, x *xfer) error {
 			return ctx.Err()
 		}
 		rel := strings.TrimPrefix(strings.TrimPrefix(w.Path(), x.t.Source), "/")
-		local := filepath.Join(x.t.Target, filepath.FromSlash(rel))
+		local := filepath.Join(filepath.Base(x.t.Target), filepath.FromSlash(rel))
 		if w.Stat().IsDir() {
-			if err := os.MkdirAll(local, 0o755); err != nil {
+			if err := root.MkdirAll(local, 0o755); err != nil {
 				return err
 			}
 			continue
@@ -532,23 +548,25 @@ func (s *SFTPService) runDownload(ctx context.Context, x *xfer) error {
 		if !w.Stat().Mode().IsRegular() {
 			continue
 		}
-		if err := os.MkdirAll(filepath.Dir(local), 0o755); err != nil {
+		if err := root.MkdirAll(filepath.Dir(local), 0o755); err != nil {
 			return err
 		}
 		in, err := cl.Open(w.Path())
 		if err != nil {
 			return err
 		}
-		out, err := os.Create(local)
+		out, err := root.Create(local)
 		if err != nil {
 			in.Close()
 			return err
 		}
 		err = s.copyProgress(ctx, x, out, in)
 		in.Close()
-		out.Close()
+		if cerr := out.Close(); err == nil {
+			err = cerr // a full disk may only show up here
+		}
 		if err != nil {
-			_ = os.Remove(local)
+			_ = root.Remove(local)
 			return err
 		}
 	}
