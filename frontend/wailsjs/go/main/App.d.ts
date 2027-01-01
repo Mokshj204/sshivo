@@ -45,6 +45,8 @@ export function DeleteTheme(arg1:string):Promise<void>;
 
 export function DeployKey(arg1:string,arg2:string):Promise<void>;
 
+export function DropConflicts(arg1:string,arg2:Array<string>,arg3:string):Promise<Array<string>>;
+
 export function DuplicateHost(arg1:string):Promise<model.Host>;
 
 export function FindRecoveryFiles():Promise<Array<main.RecoveryFile>>;
@@ -153,6 +155,8 @@ export function ResetVault():Promise<void>;
 
 export function ResizeTerm(arg1:string,arg2:number,arg3:number):Promise<void>;
 
+export function RetryTransfer(arg1:string,arg2:string):Promise<void>;
+
 export function SaveGroup(arg1:model.Group):Promise<model.Group>;
 
 export function SaveHost(arg1:model.Host):Promise<model.Host>;
@@ -201,6 +205,8 @@ export function StartForward(arg1:string,arg2:string):Promise<void>;
 
 export function StopForward(arg1:string,arg2:string):Promise<void>;
 
+export function StopTransfer(arg1:string):Promise<void>;
+
 export function TermState(arg1:string):Promise<string>;
 
 export function TestHost(arg1:string):Promise<string>;
@@ -212,6 +218,8 @@ export function ThemeTemplate():Promise<string>;
 export function Transfers():Promise<Array<sshx.Transfer>>;
 
 export function UnlockVault(arg1:string):Promise<void>;
+
+export function UploadConflicts(arg1:string,arg2:Array<string>,arg3:string):Promise<Array<string>>;
 
 export function VaultStatus():Promise<main.VaultStatus>;
 

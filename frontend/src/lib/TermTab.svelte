@@ -1,6 +1,6 @@
 <script lang="ts">
   import PaneTree from './PaneTree.svelte'
-  import { app, closePane, leaves, sendToTerminal, splitPane } from './store.svelte'
+  import { app, leaves, requestClosePane, sendToTerminal, splitPane } from './store.svelte'
   import type { TermTab } from './types'
 
   let { tab, visible }: { tab: TermTab; visible: boolean } = $props()
@@ -64,7 +64,7 @@
       ⬒ Split ▾
     </button>
     {#if count > 1}
-      <button class="btn sm ghost" onclick={() => closePane(tab, tab.focused)} title="Close pane">✕ Pane</button>
+      <button class="btn sm ghost" onclick={() => requestClosePane(tab, tab.focused)} title="Close pane">✕ Pane</button>
     {/if}
   </div>
   <div class="body">

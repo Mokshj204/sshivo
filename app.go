@@ -97,12 +97,16 @@ func (a *App) beforeClose(ctx context.Context) bool {
 	if n > 1 {
 		what = fmt.Sprintf("%d SSH connections are", n)
 	}
+	message := what + " still open. Quit and close all connections?"
+	if a.sftp.Active() > 0 {
+		message = "Files are still being transferred. Quit and stop the transfers?\n\nUploading a large file again later continues where it stopped."
+	}
 	// Windows shows its own Yes/No buttons for a question and returns "Yes"/"No",
 	// ignoring custom labels, so answer in those terms.
 	res, err := runtime.MessageDialog(ctx, runtime.MessageDialogOptions{
 		Type:          runtime.QuestionDialog,
 		Title:         "Quit Sshivo?",
-		Message:       what + " still open. Quit and close all connections?",
+		Message:       message,
 		DefaultButton: "No",
 		CancelButton:  "No",
 	})

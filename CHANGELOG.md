@@ -2,6 +2,15 @@
 
 Each release has one section here; the release workflow uses it as the GitHub release notes.
 
+## Unreleased
+
+- Uploads are several times faster to distant servers
+- Large uploads (8 MB and up) can be resumed after a lost connection, with the Resume button or by uploading the same file again
+- The old file on the server stays intact until the new one has arrived completely and its size was checked
+- Sshivo asks before it replaces files on the server, and before closing a pane, tab or the app during a transfer
+- Typing `exit` in a terminal no longer stops an upload that was dropped on it
+- Files uploaded from Windows get the server's normal permissions instead of being writable by everyone
+
 ## 0.1.0
 
 First public release. **This is a test build:** keep a copy of anything important, and expect the vault format to

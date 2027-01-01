@@ -34,6 +34,7 @@ The Linux and macOS builds pass the unit tests and a launch test on GitHub's mac
 - SSH (password, key, agent, keyboard-interactive), jump hosts, agent forwarding, keepalive, auto-reconnect, startup commands, TOFU host-key checks
 - Tabs: **horizontal or vertical** (Settings > Tabs, or command palette); split panes; broadcast input
 - SFTP dual-pane file manager with transfer queue and remote text editor
+- Drag files onto a terminal to upload them; large uploads can be resumed after a lost connection
 - Port forwarding: local, remote, dynamic (SOCKS5)
 - Local terminals (ConPTY / pty) and serial ports
 - Encrypted vault (Argon2id + XChaCha20-Poly1305) for keys and saved passwords; key generate/import/deploy

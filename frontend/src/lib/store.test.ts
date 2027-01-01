@@ -4,6 +4,10 @@ import {
   app,
   closePane,
   closeTab,
+  requestClosePane,
+  requestCloseTabs,
+  sftpIds,
+  startDrop,
   handleDrop,
   leaves,
   moveTab,
@@ -16,13 +20,15 @@ import {
   termIds,
   vaultDialogClosed,
 } from './store.svelte'
-import type { Host, Settings, TermTab } from './types'
+import type { Host, Settings, TermTab, Transfer } from './types'
 
 beforeEach(() => {
   app.tabs = []
   app.active = 'home'
   app.toasts = []
   app.drop = null
+  app.dialog = null
+  app.transfers = []
   app.vaultModal = false
   app.vault = { exists: true, unlocked: false, hasRecovery: false } as typeof app.vault
   termIds.clear()
@@ -131,6 +137,7 @@ test('dropped files upload at once only when the folder is known', async () => {
   openQuick('srv')
   termIds.set(ids(tab())[0], 'T')
   backend.StartDrop = vi.fn(async () => ['x1'])
+  backend.DropConflicts = vi.fn(async () => null)
   const plan = (source: string) => ({ termId: 'T', dest: '/srv', source, names: ['a'], command: 'scp' })
 
   backend.PrepareDrop = vi.fn(async () => plan('home'))
@@ -142,4 +149,74 @@ test('dropped files upload at once only when the folder is known', async () => {
   await handleDrop(1, 1, ['C:/a'])
   expect(backend.StartDrop).toHaveBeenCalledWith('T', ['C:/a'], '/srv')
   expect(app.drop?.phase).toBe('running')
+})
+
+const transfer = (over: Partial<Transfer>) =>
+  ({ id: 'x1', sftpId: 'drop-T', direction: 'upload', name: 'big.iso', state: 'running', ...over }) as Transfer
+const answer = async (ok: boolean) => {
+  await vi.waitFor(() => expect(app.dialog).not.toBeNull())
+  const d = app.dialog
+  app.dialog = null
+  if (d?.kind === 'confirm') d.resolve(ok)
+}
+
+test('files are only replaced on the server after asking', async () => {
+  openQuick('srv')
+  termIds.set(ids(tab())[0], 'T')
+  document.elementFromPoint = () => null
+  backend.PrepareDrop = vi.fn(async () => ({ termId: 'T', dest: '/srv', source: 'session', names: [], command: '' }))
+  backend.DropConflicts = vi.fn(async () => ['big.iso'])
+  backend.StartDrop = vi.fn(async () => ['x1'])
+
+  let done = handleDrop(1, 1, ['C:/big.iso'])
+  await answer(false)
+  await done
+  expect(backend.StartDrop).not.toHaveBeenCalled()
+  expect(app.drop?.phase).toBe('confirm') // the folder can still be changed
+
+  done = startDrop()
+  await answer(true)
+  await done
+  expect(backend.StartDrop).toHaveBeenCalledOnce()
+  expect(app.drop?.phase).toBe('running')
+})
+
+test('closing a pane or tab asks first while it is uploading', async () => {
+  backend.StopTransfer = vi.fn(async () => {})
+  openQuick('srv')
+  termIds.set(ids(tab())[0], 'T')
+  app.transfers = [transfer({})]
+
+  let done = requestClosePane(tab(), ids(tab())[0])
+  await answer(false)
+  await done
+  expect(app.tabs).toHaveLength(1)
+  expect(backend.StopTransfer).not.toHaveBeenCalled()
+
+  done = requestCloseTabs([tab().id])
+  await answer(true)
+  await done
+  expect(app.tabs).toHaveLength(0)
+  expect(backend.StopTransfer).toHaveBeenCalledWith('x1') // stopped, not cancelled: it can be resumed
+})
+
+test('a file tab asks as well, and closing several tabs asks once', async () => {
+  backend.StopTransfer = vi.fn(async () => {})
+  app.tabs = ['a', 'b'].map((id) => ({ id, kind: 'sftp' as const, title: id, color: '', hostId: 'h' }))
+  sftpIds.set('a', 'S1').set('b', 'S2')
+  app.transfers = [transfer({ id: '1', sftpId: 'S1' }), transfer({ id: '2', sftpId: 'S2', state: 'queued' })]
+  const done = requestCloseTabs(['a', 'b'])
+  await answer(true)
+  await done
+  expect(app.tabs).toHaveLength(0)
+  expect(backend.StopTransfer).toHaveBeenCalledTimes(2)
+})
+
+test('finished transfers and other panes do not hold a tab open', async () => {
+  openQuick('srv')
+  termIds.set(ids(tab())[0], 'T')
+  app.transfers = [transfer({ state: 'done' }), transfer({ id: 'x2', sftpId: 'drop-OTHER' })]
+  await requestCloseTabs([tab().id])
+  expect(app.tabs).toHaveLength(0)
+  expect(app.dialog).toBeNull()
 })

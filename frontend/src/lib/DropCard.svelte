@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { api } from './api'
+  import { api, errText } from './api'
   import { app, refreshDropCommand, startDrop, toast } from './store.svelte'
 
   const d = $derived(app.drop)
@@ -31,6 +31,16 @@
   function close() {
     app.drop = null
     showCmd = false
+  }
+  /** Continues what failed. Go connects again when the connection is gone. */
+  async function resume() {
+    if (!d) return
+    d.error = ''
+    try {
+      for (const t of failed) await api.RetryTransfer(t.id, t.sftpId)
+    } catch (e) {
+      d.error = errText(e)
+    }
   }
   function cancelAll() {
     for (const t of items) if (t.state === 'queued' || t.state === 'running') void api.CancelTransfer(t.id)
@@ -99,9 +109,10 @@
     <div class="foot">
       {#if d.phase === 'confirm'}
         <button class="btn" onclick={close}>Cancel</button>
-        <button class="btn primary" onclick={startDrop}>Upload</button>
+        <button class="btn primary" disabled={d.busy} onclick={startDrop}>Upload</button>
       {:else if finished}
         <button class="btn" onclick={close}>Close</button>
+        {#if failed.length}<button class="btn primary" onclick={resume}>Resume</button>{/if}
       {:else}
         <button class="btn" onclick={cancelAll}>Cancel upload</button>
       {/if}

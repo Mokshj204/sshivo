@@ -48,15 +48,21 @@ type Transfer struct {
 }
 
 type sftpSession struct {
-	conn   *Lease
-	client *sftp.Client
+	conn    *Lease
+	client  *sftp.Client
+	host    model.Host
+	closing bool // close once its transfers are done
 }
 
 type xfer struct {
 	mu     sync.Mutex // guards the mutable fields of t (State, Error, Total)
 	t      Transfer
 	done   atomic.Int64
-	cancel context.CancelFunc
+	cancel context.CancelFunc // guarded by SFTPService.mu
+
+	host    model.Host           // to connect again when resuming
+	sent    map[string]fileStamp // files of an upload that arrived; only its own goroutine uses it
+	discard atomic.Bool          // the user cancelled: do not keep the unfinished file
 }
 
 func (x *xfer) update(fn func(t *Transfer)) {
@@ -86,10 +92,13 @@ type SFTPService struct {
 	sess map[string]*sftpSession
 	xfs  map[string]*xfer
 	sem  chan struct{}
+
+	parts             map[string]bool // temporary files being written
+	partMin, chunkMax int64           // see upload.go; smaller in tests
 }
 
 func NewSFTPService(env *Env) *SFTPService {
-	return &SFTPService{env: env, sess: map[string]*sftpSession{}, xfs: map[string]*xfer{}, sem: make(chan struct{}, 3)}
+	return &SFTPService{env: env, sess: map[string]*sftpSession{}, xfs: map[string]*xfer{}, sem: make(chan struct{}, 3), parts: map[string]bool{}, partMin: defaultPartMin, chunkMax: defaultChunkMax}
 }
 
 // Open connects to a host and returns the remote home directory.
@@ -108,7 +117,7 @@ func (s *SFTPService) Open(ctx context.Context, id string, h model.Host) (string
 		old.client.Close()
 		old.conn.Close()
 	}
-	s.sess[id] = &sftpSession{conn: conn, client: cl}
+	s.sess[id] = &sftpSession{conn: conn, client: cl, host: h}
 	s.mu.Unlock()
 	go func() {
 		<-conn.Done()
@@ -151,7 +160,7 @@ func (s *SFTPService) Close(id string) {
 	ss := s.sess[id]
 	delete(s.sess, id)
 	for _, x := range s.xfs {
-		if x.t.SftpID == id {
+		if x.snapshot().SftpID == id {
 			x.cancel()
 		}
 	}
@@ -354,49 +363,99 @@ func (s *SFTPService) queue(sid, dir, src, dst string) string {
 	if dir == "download" {
 		name = path.Base(src)
 	}
-	x := &xfer{cancel: cancel, t: Transfer{ID: store.NewID(), SftpID: sid, Direction: dir, Name: name, Source: src, Target: dst, State: "queued"}}
+	x := &xfer{cancel: cancel, sent: map[string]fileStamp{}, t: Transfer{ID: store.NewID(), SftpID: sid, Direction: dir, Name: name, Source: src, Target: dst, State: "queued"}}
 	s.mu.Lock()
+	if ss := s.sess[sid]; ss != nil {
+		x.host = ss.host
+	}
 	s.xfs[x.t.ID] = x
 	s.mu.Unlock()
 	s.emit(x)
-	go func() {
-		select {
-		case s.sem <- struct{}{}:
-		case <-ctx.Done():
-			x.update(func(t *Transfer) { t.State = "cancelled" })
-			s.emit(x)
-			return
-		}
-		defer func() { <-s.sem }()
-		x.update(func(t *Transfer) { t.State = "running" })
-		s.emit(x)
-		var err error
-		if dir == "upload" {
-			err = s.runUpload(ctx, x)
-		} else {
-			err = s.runDownload(ctx, x)
-		}
-		switch {
-		case ctx.Err() != nil:
-			x.update(func(t *Transfer) { t.State = "cancelled" })
-		case err != nil:
-			x.update(func(t *Transfer) { t.State, t.Error = "error", err.Error() })
-		default:
-			x.update(func(t *Transfer) { t.State = "done" })
-			x.done.Store(x.total())
-		}
-		s.emit(x)
-	}()
+	go s.run(ctx, x)
 	return x.t.ID
 }
 
-// CancelTransfer stops a queued or running transfer.
-func (s *SFTPService) CancelTransfer(id string) {
+// run waits for a free slot, does the transfer and reports how it ended.
+func (s *SFTPService) run(ctx context.Context, x *xfer) {
+	t := x.snapshot()
+	defer s.closeIfIdle(t.SftpID)
+	select {
+	case s.sem <- struct{}{}:
+	case <-ctx.Done():
+		x.update(func(t *Transfer) { t.State = "cancelled" })
+		s.emit(x)
+		return
+	}
+	defer func() { <-s.sem }()
+	x.update(func(t *Transfer) { t.State = "running" })
+	s.emit(x)
+	var err error
+	if t.Direction == "upload" {
+		err = s.runUpload(ctx, x)
+	} else {
+		err = s.runDownload(ctx, x)
+	}
+	switch {
+	case ctx.Err() != nil:
+		x.update(func(t *Transfer) { t.State = "cancelled" })
+	case err != nil:
+		x.update(func(t *Transfer) { t.State, t.Error = "error", err.Error() })
+	default:
+		x.done.Store(x.total())
+		x.update(func(t *Transfer) { t.State = "done" })
+	}
+	s.emit(x)
+}
+
+// CancelTransfer stops a transfer for good: an unfinished upload is removed from the server.
+func (s *SFTPService) CancelTransfer(id string) { s.stop(id, true) }
+
+// StopTransfer stops a transfer but keeps what was uploaded, so that it can be resumed.
+func (s *SFTPService) StopTransfer(id string) { s.stop(id, false) }
+
+func (s *SFTPService) stop(id string, discard bool) {
 	s.mu.Lock()
-	x := s.xfs[id]
-	s.mu.Unlock()
-	if x != nil {
+	defer s.mu.Unlock()
+	if x := s.xfs[id]; x != nil {
+		x.discard.Store(discard)
 		x.cancel()
+	}
+}
+
+// Active counts the transfers that are waiting or running.
+func (s *SFTPService) Active() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.activeLocked("")
+}
+
+// activeLocked counts unfinished transfers of one connection ("" for all). s.mu must be held.
+func (s *SFTPService) activeLocked(sid string) (n int) {
+	for _, x := range s.xfs {
+		if t := x.snapshot(); (sid == "" || t.SftpID == sid) && (t.State == "queued" || t.State == "running") {
+			n++
+		}
+	}
+	return n
+}
+
+// CloseWhenIdle disconnects as soon as the transfers on it are done.
+func (s *SFTPService) CloseWhenIdle(id string) {
+	s.mu.Lock()
+	if ss := s.sess[id]; ss != nil {
+		ss.closing = true
+	}
+	s.mu.Unlock()
+	s.closeIfIdle(id)
+}
+
+func (s *SFTPService) closeIfIdle(id string) {
+	s.mu.Lock()
+	ss := s.sess[id]
+	idle := ss != nil && ss.closing && s.activeLocked(id) == 0
+	s.mu.Unlock()
+	if idle {
+		s.Close(id)
 	}
 }
 
@@ -450,57 +509,6 @@ func (s *SFTPService) copyProgress(ctx context.Context, x *xfer, dst io.Writer, 
 			return err
 		}
 	}
-}
-
-func (s *SFTPService) runUpload(ctx context.Context, x *xfer) error {
-	cl, err := s.get(x.t.SftpID)
-	if err != nil {
-		return err
-	}
-	var total int64
-	_ = filepath.WalkDir(x.t.Source, func(_ string, d fs.DirEntry, err error) error {
-		if err == nil && !d.IsDir() {
-			if fi, err := d.Info(); err == nil {
-				total += fi.Size()
-			}
-		}
-		return nil
-	})
-	x.update(func(t *Transfer) { t.Total = total })
-
-	return filepath.WalkDir(x.t.Source, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		rel, _ := filepath.Rel(x.t.Source, p)
-		remote := path.Join(x.t.Target, filepath.ToSlash(rel))
-		if d.IsDir() {
-			return cl.MkdirAll(remote)
-		}
-		if !d.Type().IsRegular() {
-			return nil
-		}
-		in, err := os.Open(p) //nolint:gosec // a file the user chose to upload
-		if err != nil {
-			return err
-		}
-		defer in.Close()
-		out, err := cl.OpenFile(remote, os.O_WRONLY|os.O_CREATE|os.O_TRUNC)
-		if err != nil {
-			return err
-		}
-		if err := s.copyProgress(ctx, x, out, in); err != nil {
-			out.Close()
-			return err
-		}
-		if fi, err := in.Stat(); err == nil {
-			_ = cl.Chmod(remote, fi.Mode().Perm())
-		}
-		return out.Close()
-	})
 }
 
 func (s *SFTPService) runDownload(ctx context.Context, x *xfer) error {

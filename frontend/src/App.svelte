@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { app, init, openLocal, requestCloseTab, toast } from './lib/store.svelte'
+  import { app, init, openLocal, requestCloseTabs, toast } from './lib/store.svelte'
   import { errText } from './lib/api'
   import TabBar from './lib/TabBar.svelte'
   import Home from './lib/Home.svelte'
@@ -44,7 +44,7 @@
       openLocal(app.settings.defaultShell)
     } else if (k === 'w' && !e.shiftKey) {
       e.preventDefault()
-      if (app.active !== 'home') requestCloseTab(app.active)
+      if (app.active !== 'home') void requestCloseTabs([app.active])
     } else if (k === 'tab') {
       e.preventDefault()
       cycle(e.shiftKey ? -1 : 1)

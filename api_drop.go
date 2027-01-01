@@ -19,6 +19,9 @@ type DropPlan struct {
 	Command string   `json:"command"` // the equivalent scp command
 }
 
+// dropPrefix plus a terminal id names the SFTP connection for files dropped on that terminal.
+const dropPrefix = "drop-"
+
 func (a *App) sshTerm(termID string) (*term, *sshx.Session, error) {
 	t, err := a.getTerm(termID)
 	if err != nil {
@@ -35,7 +38,7 @@ func (a *App) sshTerm(termID string) (*term, *sshx.Session, error) {
 // terminal. It rides the terminal's existing SSH connection, so there is no
 // new login. It returns the remote home directory.
 func (a *App) ensureDropSftp(ctx context.Context, t *term) (home string, id string, err error) {
-	id = "drop-" + t.id
+	id = dropPrefix + t.id
 	if a.sftp.Has(id) {
 		if h, err := a.sftp.RealPath(id, "."); err == nil {
 			return h, id, nil
@@ -87,6 +90,21 @@ func (a *App) ScpCommand(termID string, paths []string, dest string) string {
 		return ""
 	}
 	return a.env.ScpCommand(t.host, paths, dest)
+}
+
+// DropConflicts returns the names that already exist in the destination folder.
+func (a *App) DropConflicts(termID string, paths []string, dest string) ([]string, error) {
+	t, _, err := a.sshTerm(termID)
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithTimeout(a.ctx, 60*time.Second)
+	defer cancel()
+	_, id, err := a.ensureDropSftp(ctx, t)
+	if err != nil {
+		return nil, err
+	}
+	return a.sftp.Existing(id, paths, dest)
 }
 
 // StartDrop uploads the dropped items into dest over the terminal's SSH

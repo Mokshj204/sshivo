@@ -1,7 +1,16 @@
 <script lang="ts">
   import { onDestroy, onMount, tick, untrack } from 'svelte'
   import { api, errText, on } from './api'
-  import { app, confirmDialog, hostById, inputDialog, saveSettings, toast } from './store.svelte'
+  import {
+    app,
+    confirmDialog,
+    confirmReplace,
+    hostById,
+    inputDialog,
+    saveSettings,
+    sftpIds,
+    toast,
+  } from './store.svelte'
   import type { FileEntry, SftpTab as SftpTabT, Transfer } from './types'
 
   let { tab }: { tab: SftpTabT } = $props()
@@ -40,6 +49,7 @@
   let ents = $state.raw<Record<Side, FileEntry[]>>({ local: [], remote: [] })
 
   let sid = $state('')
+  let sids = $state<string[]>([]) // every connection this tab has had, so failed uploads stay listed after reconnecting
   let home = $state('')
   let conn = $state<'connecting' | 'ready' | 'lost' | 'error'>('connecting')
   let connError = $state('')
@@ -88,7 +98,7 @@
   }
   const views = $derived<Record<Side, FileEntry[]>>({ local: computeView('local'), remote: computeView('remote') })
 
-  const myTransfers = $derived(app.transfers.filter((t) => sid !== '' && t.sftpId === sid))
+  const myTransfers = $derived(app.transfers.filter((t) => sids.includes(t.sftpId)))
   const activeCount = $derived(myTransfers.filter((t) => t.state === 'queued' || t.state === 'running').length)
   const finishedCount = $derived(myTransfers.length - activeCount)
 
@@ -224,6 +234,8 @@
         return
       }
       sid = r.id
+      sids.push(sid)
+      sftpIds.set(tab.id, sid)
       home = r.home || '/'
       unsubClosed = on('sftp:closed:' + sid, () => {
         if (!destroyed) conn = 'lost'
@@ -255,6 +267,7 @@
   onDestroy(() => {
     destroyed = true
     unsubClosed?.()
+    sftpIds.delete(tab.id)
     if (sid) api.SftpClose(sid).catch(() => {})
   })
 
@@ -563,12 +576,24 @@
 
   // ---------- transfers ----------
 
+  /** Continues an upload that failed, reconnecting first when that is why it failed. */
+  async function resume(t: Transfer) {
+    try {
+      if (conn !== 'ready') await connect()
+      if (conn === 'ready') await api.RetryTransfer(t.id, sid)
+    } catch (e) {
+      toast(errText(e), 'error')
+    }
+  }
+
   async function transferTo(from: Side, paths: string[], dir: string) {
     if (!paths.length || !guard('remote')) return
     if (!dir) return void toast('Choose a destination folder first.', 'error')
     try {
-      if (from === 'local') await api.SftpUpload(sid, paths, dir)
-      else await api.SftpDownload(sid, paths, dir)
+      if (from === 'local') {
+        if (!(await confirmReplace(await api.UploadConflicts(sid, paths, dir)))) return
+        await api.SftpUpload(sid, paths, dir)
+      } else await api.SftpDownload(sid, paths, dir)
       transfersOpen = true
       toast(
         `${from === 'local' ? 'Uploading' : 'Downloading'} ${paths.length} item${paths.length === 1 ? '' : 's'}`,
@@ -1014,6 +1039,8 @@
             </span>
             {#if t.state === 'queued' || t.state === 'running'}
               <button class="btn sm" onclick={() => api.CancelTransfer(t.id)}>Cancel</button>
+            {:else if t.direction === 'upload' && (t.state === 'error' || t.state === 'cancelled')}
+              <button class="btn sm" onclick={() => resume(t)}>Resume</button>
             {:else}
               <span class="cancelslot"></span>
             {/if}

@@ -51,7 +51,34 @@ func (a *App) SftpDownload(id string, remotes []string, dir string) ([]string, e
 	a.touch()
 	return a.sftp.Download(id, remotes, dir)
 }
-func (a *App) CancelTransfer(id string)   { a.sftp.CancelTransfer(id) }
+
+// UploadConflicts returns the names that already exist in the remote folder.
+func (a *App) UploadConflicts(id string, locals []string, dir string) ([]string, error) {
+	return a.sftp.Existing(id, locals, dir)
+}
+
+// CancelTransfer stops a transfer and removes an unfinished upload from the server.
+func (a *App) CancelTransfer(id string) { a.sftp.CancelTransfer(id) }
+
+// StopTransfer stops an upload but keeps the unfinished file, so that it can be resumed.
+func (a *App) StopTransfer(id string) { a.sftp.StopTransfer(id) }
+
+// RetryTransfer resumes a failed or stopped upload on the given SFTP connection, connecting again if needed.
+func (a *App) RetryTransfer(id, sftpID string) error {
+	a.touch()
+	ctx, cancel := contextWithMinute(a)
+	defer cancel()
+	if err := a.sftp.Retry(ctx, id, sftpID); err != nil {
+		return err
+	}
+	// The pane this upload was dropped on may be closed by now, so nothing else would disconnect it.
+	if termID, ok := strings.CutPrefix(sftpID, dropPrefix); ok {
+		if _, err := a.getTerm(termID); err != nil {
+			a.sftp.CloseWhenIdle(sftpID)
+		}
+	}
+	return nil
+}
 func (a *App) ClearFinishedTransfers()    { a.sftp.ClearFinished() }
 func (a *App) Transfers() []sshx.Transfer { return a.sftp.Transfers() }
 

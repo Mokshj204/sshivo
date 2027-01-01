@@ -32,6 +32,10 @@ export interface Backend {
   AnswerPrompt(id: string, ans: PromptAnswer): Promise<void>
   CancelSecurityKey(): Promise<void>
   CancelTransfer(id: string): Promise<void>
+  StopTransfer(id: string): Promise<void>
+  RetryTransfer(id: string, sftpID: string): Promise<void>
+  UploadConflicts(id: string, locals: string[], dir: string): Promise<string[] | null>
+  DropConflicts(termID: string, paths: string[], dest: string): Promise<string[] | null>
   ChangeVaultPassword(oldPw: string, newPw: string): Promise<void>
   CheckHosts(): Promise<Record<string, HostIssue[]> | null>
   ClearFinishedTransfers(): Promise<void>

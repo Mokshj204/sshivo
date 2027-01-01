@@ -239,6 +239,15 @@ Dropping files or folders from Explorer onto an SSH pane uploads them to the fol
   the upload starts at once; otherwise a confirm card with an editable destination appears (`refreshDropCommand` calls
   `ScpCommand` as the destination changes). `StartDrop` queues the transfer on an SFTP session named `drop-<termID>`
   (on the pooled connection, closed in `CloseTerm`), so progress shows in the same `transfer:update` events.
+- **Uploads** (`internal/sshx/upload.go`, also used by the file tab): files from 8 MB go to
+  `<name>.sshivo-<hash>.part` and are renamed when complete and the size matches, so a broken upload never damages the
+  old file. The hash covers the local path, size and time: uploading the same file again continues, an edited one starts
+  over. Resuming sends the last 8 MB again because writes can arrive in any order. Chunks grow from 256 KB to 8 MB while
+  the link keeps up, so the terminal on the same connection stays usable. `CancelTransfer` removes the part file,
+  `StopTransfer` keeps it, `RetryTransfer` resumes and reconnects if needed. `CloseTerm` uses `CloseWhenIdle`, so
+  typing `exit` does not stop an upload; closing a pane or tab by hand asks first (`requestCloseTabs`,
+  `requestClosePane`). Downloads cannot be resumed.
+- **Replacing files**: `DropConflicts` / `UploadConflicts` list what already exists, and the UI asks before overwriting.
 - **scp command**: `Env.ScpCommand` only *builds* the equivalent `scp` line for the user to see/copy (adds `-r` for
   folders, `-P`, `-i`, `-J`; double-quoted on Windows). Sshivo never runs it; the upload itself is SFTP.
 - `DropCard` closes 6 s after a fully successful upload; the Cancel button stops the transfers.

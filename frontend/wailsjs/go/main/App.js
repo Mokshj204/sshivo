@@ -74,6 +74,10 @@ export function DeployKey(arg1, arg2) {
   return window['go']['main']['App']['DeployKey'](arg1, arg2);
 }
 
+export function DropConflicts(arg1, arg2, arg3) {
+  return window['go']['main']['App']['DropConflicts'](arg1, arg2, arg3);
+}
+
 export function DuplicateHost(arg1) {
   return window['go']['main']['App']['DuplicateHost'](arg1);
 }
@@ -290,6 +294,10 @@ export function ResizeTerm(arg1, arg2, arg3) {
   return window['go']['main']['App']['ResizeTerm'](arg1, arg2, arg3);
 }
 
+export function RetryTransfer(arg1, arg2) {
+  return window['go']['main']['App']['RetryTransfer'](arg1, arg2);
+}
+
 export function SaveGroup(arg1) {
   return window['go']['main']['App']['SaveGroup'](arg1);
 }
@@ -386,6 +394,10 @@ export function StopForward(arg1, arg2) {
   return window['go']['main']['App']['StopForward'](arg1, arg2);
 }
 
+export function StopTransfer(arg1) {
+  return window['go']['main']['App']['StopTransfer'](arg1);
+}
+
 export function TermState(arg1) {
   return window['go']['main']['App']['TermState'](arg1);
 }
@@ -408,6 +420,10 @@ export function Transfers() {
 
 export function UnlockVault(arg1) {
   return window['go']['main']['App']['UnlockVault'](arg1);
+}
+
+export function UploadConflicts(arg1, arg2, arg3) {
+  return window['go']['main']['App']['UploadConflicts'](arg1, arg2, arg3);
 }
 
 export function VaultStatus() {

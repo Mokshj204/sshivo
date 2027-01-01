@@ -180,36 +180,37 @@ func (e *Env) Dial(ctx context.Context, sid string, h model.Host) (*Conn, error)
 	return c, nil
 }
 
+// keepAlive closes the connection when the server stops answering. During a large upload over a slow
+// line an answer can take long because it queues behind the data, so there is one question at a time
+// and plenty of patience for it.
 func (c *Conn) keepAlive(every time.Duration) {
 	t := time.NewTicker(every)
 	defer t.Stop()
-	misses := 0
+	limit := 2*every + 30*time.Second
+	answered := make(chan struct{}, 1)
+	var asked time.Time // zero: nothing to wait for
 	for {
 		select {
 		case <-c.done:
 			return
+		case <-answered:
+			asked = time.Time{}
 		case <-t.C:
-		}
-		res := make(chan error, 1)
-		go func() {
-			_, _, err := c.Client.SendRequest("keepalive@openssh.com", true, nil)
-			res <- err
-		}()
-		select {
-		case err := <-res:
-			if err != nil {
-				misses++
-			} else {
-				misses = 0
+			if !asked.IsZero() {
+				if time.Since(asked) > limit {
+					c.Close()
+					return
+				}
+				continue
 			}
-		case <-time.After(10 * time.Second):
-			misses++
-		case <-c.done:
-			return
-		}
-		if misses >= 3 {
-			c.Close()
-			return
+			asked = time.Now()
+			go func() {
+				// Any reply, even a refusal, shows that the server is there. An error means the
+				// connection is gone, which Dial notices too.
+				if _, _, err := c.Client.SendRequest("keepalive@openssh.com", true, nil); err == nil {
+					answered <- struct{}{}
+				}
+			}()
 		}
 	}
 }

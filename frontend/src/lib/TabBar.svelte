@@ -1,6 +1,6 @@
 <script lang="ts">
   import Logo from './Logo.svelte'
-  import { app, moveTab, openHost, openLocal, requestCloseTab, leaves, saveSettings } from './store.svelte'
+  import { app, moveTab, openHost, openLocal, requestCloseTabs, leaves, saveSettings } from './store.svelte'
 
   const vertical = $derived(app.settings.tabLayout === 'vertical')
   let dragFrom = -1
@@ -47,7 +47,7 @@
   function mid(e: MouseEvent, id: string) {
     if (e.button === 1) {
       e.preventDefault()
-      requestCloseTab(id)
+      void requestCloseTabs([id])
     }
   }
 
@@ -140,7 +140,7 @@
       class="x"
       onclick={(e) => {
         e.stopPropagation()
-        requestCloseTab(t.id)
+        void requestCloseTabs([t.id])
       }}
       title="Close tab"
       aria-label="Close tab"
@@ -258,10 +258,10 @@
 {#if menu}
   {@const id = menu.id}
   <div class="menu" style:left="{menu.x}px" style:top="{menu.y}px">
-    <button onclick={() => requestCloseTab(id)}>Close</button>
+    <button onclick={() => requestCloseTabs([id])}>Close</button>
     <button
       onclick={() => {
-        for (const t of [...app.tabs]) if (t.id !== id) requestCloseTab(t.id)
+        void requestCloseTabs(app.tabs.filter((t) => t.id !== id).map((t) => t.id))
       }}
     >
       Close others
@@ -269,7 +269,7 @@
     <button
       onclick={() => {
         const i = app.tabs.findIndex((t) => t.id === id)
-        for (const t of app.tabs.slice(i + 1)) requestCloseTab(t.id)
+        void requestCloseTabs(app.tabs.slice(i + 1).map((t) => t.id))
       }}
     >
       Close to the right

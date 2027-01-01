@@ -35,6 +35,7 @@ export interface DropState {
   phase: 'confirm' | 'running'
   ids: string[]
   error: string
+  busy: boolean // checking and asking before the upload starts
 }
 
 export interface Toast {
@@ -239,10 +240,50 @@ export function closeTab(id: string) {
   if (app.active === id) app.active = app.tabs[Math.min(i, app.tabs.length - 1)]?.id ?? 'home'
 }
 
-export function requestCloseTab(id: string) {
-  const t = app.tabs.find((x) => x.id === id)
-  if (!t) return
-  closeTab(id)
+/** Closes tabs for the user. Asks first when files are still being transferred in them. */
+export async function requestCloseTabs(ids: string[]) {
+  const busy = app.tabs.filter((t) => ids.includes(t.id)).flatMap(tabTransfers)
+  if (!(await stopTransfers(busy))) return
+  for (const id of ids) closeTab(id)
+}
+
+/** Closes one pane for the user, with the same question. */
+export async function requestClosePane(tab: TermTab, leafId: string) {
+  if (await stopTransfers(paneTransfers(leafId))) closePane(tab, leafId)
+}
+
+const running = (t: Transfer) => t.state === 'queued' || t.state === 'running'
+const paneTransfers = (leafId: string) =>
+  app.transfers.filter((t) => running(t) && termIds.has(leafId) && t.sftpId === 'drop-' + termIds.get(leafId))
+const tabTransfers = (t: Tab) =>
+  t.kind === 'term'
+    ? leaves(t.root).flatMap((l) => paneTransfers(l.id))
+    : app.transfers.filter((x) => running(x) && x.sftpId === sftpIds.get(t.id))
+
+/** Resolves to false when the user wants to keep the transfers. */
+async function stopTransfers(list: Transfer[]): Promise<boolean> {
+  if (!list.length) return true
+  const what = list.length === 1 ? `"${list[0].name}" is` : `${list.length} items are`
+  const ok = await confirmDialog(
+    'Stop the transfer?',
+    `${what} still being transferred. Closing this stops it. Uploading a large file again later continues where it stopped.`,
+    'Stop and close',
+    true,
+  )
+  if (ok) for (const t of list) void api.StopTransfer(t.id)
+  return ok
+}
+
+/** Asks before files on the server are replaced. Resolves to true when it is fine to go on. */
+export async function confirmReplace(names: string[] | null): Promise<boolean> {
+  if (!names?.length) return true
+  const list = names.slice(0, 5).join(', ') + (names.length > 5 ? ` and ${names.length - 5} more` : '')
+  return confirmDialog(
+    names.length === 1 ? 'Replace it on the server?' : `Replace ${names.length} items on the server?`,
+    `Already there: ${list}. Files with the same name are overwritten; in folders, other files stay.`,
+    'Replace',
+    true,
+  )
 }
 
 export function leaves(n: PaneNode): Leaf[] {
@@ -285,6 +326,8 @@ export function closePane(tab: TermTab, leafId: string) {
 
 // Terminal ids by leaf, so snippets and broadcast can find them.
 export const termIds = new Map<string, string>()
+// SFTP connection ids by tab, to find the transfers of a file tab.
+export const sftpIds = new Map<string, string>()
 
 export function activeTerm(): { tab: TermTab; termId: string } | null {
   const t = app.tabs.find((x) => x.id === app.active)
@@ -340,10 +383,21 @@ export async function handleDrop(x: number, y: number, paths: string[]) {
   if (!t || t.kind !== 'term') return toast('Drop files onto an SSH terminal to upload them.', 'info')
   const termId = termIds.get(leafAt(x, y) ?? '')
   if (!termId) return toast('That terminal is not connected yet.', 'info')
-  if (app.drop?.phase === 'running') return toast('Wait for the current upload to finish.', 'info')
+  const ids = app.drop?.phase === 'running' ? app.drop.ids : []
+  if (app.transfers.some((x) => running(x) && ids.includes(x.id)))
+    return toast('Wait for the current upload to finish.', 'info')
   try {
     const plan: DropPlan = await api.PrepareDrop(termId, paths)
-    app.drop = { plan, paths, dest: plan.dest, command: plan.command, phase: 'confirm', ids: [], error: '' }
+    app.drop = {
+      plan,
+      paths,
+      dest: plan.dest,
+      command: plan.command,
+      phase: 'confirm',
+      ids: [],
+      error: '',
+      busy: false,
+    }
     // We know the exact folder of this pane's shell: no questions asked.
     if (plan.source === 'session') await startDrop()
   } catch (e) {
@@ -353,13 +407,17 @@ export async function handleDrop(x: number, y: number, paths: string[]) {
 
 export async function startDrop() {
   const d = app.drop
-  if (!d) return
+  if (!d || d.busy) return
   d.error = ''
+  d.busy = true
   try {
+    if (!(await confirmReplace(await api.DropConflicts(d.plan.termId, d.paths, d.dest)))) return
     d.ids = (await api.StartDrop(d.plan.termId, d.paths, d.dest)) ?? []
     d.phase = 'running'
   } catch (e) {
     d.error = errText(e)
+  } finally {
+    d.busy = false
   }
 }
 

@@ -162,7 +162,7 @@ func (a *App) CloseTerm(id string) {
 	a.mu.Unlock()
 	if t != nil {
 		t.close()
-		a.sftp.Close("drop-" + id)
+		a.sftp.CloseWhenIdle(dropPrefix + id) // typing exit must not kill an upload
 	}
 }
 
