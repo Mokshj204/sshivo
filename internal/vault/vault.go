@@ -630,7 +630,7 @@ func ParseRecoveryFile(text string) (vaultID, code string, err error) {
 	if !strings.HasPrefix(strings.TrimSpace(text), recoveryFileHeader) {
 		return "", "", errors.New("that is not a Sshivo recovery file")
 	}
-	for _, line := range strings.Split(text, "\n") {
+	for line := range strings.SplitSeq(text, "\n") {
 		line = strings.TrimSpace(line)
 		switch {
 		case strings.HasPrefix(line, "vault:"):

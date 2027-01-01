@@ -122,8 +122,7 @@ func (e *Env) explicitSigners(ctx context.Context, sid string, h model.Host) ([]
 	if err == nil {
 		return []ssh.Signer{signer}, nil
 	}
-	var missing *ssh.PassphraseMissingError
-	if !errors.As(err, &missing) {
+	if _, ok := errors.AsType[*ssh.PassphraseMissingError](err); !ok {
 		return nil, fmt.Errorf("invalid key %q: %w", name, err)
 	}
 
@@ -133,7 +132,7 @@ func (e *Env) explicitSigners(ctx context.Context, sid string, h model.Host) ([]
 			return []ssh.Signer{s}, nil
 		}
 	}
-	for attempt := 0; attempt < 3; attempt++ {
+	for attempt := range 3 {
 		msg := "Enter the passphrase to unlock this key."
 		if attempt > 0 {
 			msg = "Wrong passphrase, try again."
@@ -236,9 +235,9 @@ func (e *Env) interactiveMethod(ctx context.Context, sid string, h model.Host) s
 }
 
 func expandHome(p string) string {
-	if strings.HasPrefix(p, "~") {
+	if after, ok := strings.CutPrefix(p, "~"); ok {
 		if home, err := os.UserHomeDir(); err == nil {
-			return filepath.Join(home, strings.TrimPrefix(strings.TrimPrefix(p, "~"), string(filepath.Separator)))
+			return filepath.Join(home, strings.TrimPrefix(after, string(filepath.Separator)))
 		}
 	}
 	return p

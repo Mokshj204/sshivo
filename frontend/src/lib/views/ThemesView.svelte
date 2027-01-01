@@ -135,7 +135,7 @@
       ],
     },
   ]
-  const TERM_COLORS: [string, string][] = [
+  const TERM_COLORS: [TermColor, string][] = [
     ['background', 'Background'],
     ['foreground', 'Text'],
     ['cursor', 'Cursor'],
@@ -146,9 +146,10 @@
   type Doc = {
     base?: string
     colors?: Record<string, string>
-    terminal?: Record<string, any>
-    fonts?: Record<string, any>
+    terminal?: Partial<Theme['terminal']>
+    fonts?: Partial<Theme['fonts']>
   }
+  type TermColor = Exclude<keyof Theme['terminal'], 'ansi'>
 
   /** Same fill-in rules as themes.resolve() in Go. */
   function resolveLocal(d: Doc): Theme {
@@ -186,7 +187,7 @@
   // Resolve every theme once for its preview. Re-run whenever the list changes (file edits emit themes:changed).
   $effect(() => {
     const names = entries.filter((e) => !e.error).map((e) => e.name)
-    untrack(() => loadAll(names))
+    void untrack(() => loadAll(names))
   })
   let loadSeq = 0
   async function loadAll(names: string[]) {
@@ -292,7 +293,7 @@
   const parsed = $derived.by(() => {
     if (!ed) return { ok: false as const, err: '' }
     try {
-      const o = JSON.parse(ed.text)
+      const o: unknown = JSON.parse(ed.text)
       if (!o || typeof o !== 'object' || Array.isArray(o))
         return { ok: false as const, err: 'The theme must be a JSON object.' }
       return { ok: true as const, doc: o as Doc }
@@ -330,17 +331,17 @@
 
   function mutate(fn: (d: Doc) => void) {
     if (!ed || !parsed.ok) return
-    const d: Doc = JSON.parse(ed.text)
+    const d = JSON.parse(ed.text) as Doc
     fn(d)
     ed.text = JSON.stringify(d, null, 2) + '\n'
   }
 
   const colorVal = (k: string) => res?.colors[k] ?? ''
   const colorSet = (k: string) => parsed.ok && !!parsed.doc.colors?.[k]
-  const termVal = (k: string) => (res?.terminal as any)?.[k] ?? ''
-  const termSet = (k: string) => parsed.ok && !!parsed.doc.terminal?.[k]
+  const termVal = (k: TermColor) => res?.terminal[k] ?? ''
+  const termSet = (k: TermColor) => parsed.ok && !!parsed.doc.terminal?.[k]
   const ansiSet = $derived(
-    parsed.ok && Array.isArray(parsed.doc.terminal?.ansi) && parsed.doc.terminal!.ansi.length === 16,
+    parsed.ok && Array.isArray(parsed.doc.terminal?.ansi) && parsed.doc.terminal.ansi.length === 16,
   )
 
   function setColor(k: string, v: string) {
@@ -351,10 +352,10 @@
       if (d.colors) delete d.colors[k]
     })
   }
-  function setTerm(k: string, v: string) {
+  function setTerm(k: TermColor, v: string) {
     mutate((d) => ((d.terminal ??= {})[k] = v.toLowerCase()))
   }
-  function resetTerm(k: string) {
+  function resetTerm(k: TermColor) {
     mutate((d) => {
       if (d.terminal) delete d.terminal[k]
     })
@@ -430,7 +431,7 @@
       ed = null
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
       e.preventDefault()
-      saveTheme(false)
+      void saveTheme(false)
     }
   }
   function focusName(n: HTMLElement) {
@@ -507,7 +508,7 @@
 
   function fontCommit(key: 'uiFont' | 'termFont', e: Event) {
     const v = (e.currentTarget as HTMLInputElement).value.trim()
-    if (v !== (app.settings[key] ?? '')) saveSettings({ [key]: v })
+    if (v !== (app.settings[key] ?? '')) void saveSettings({ [key]: v })
   }
   function sizeCommit(key: 'uiFontSize' | 'termFontSize', min: number, max: number, e: Event) {
     const el = e.currentTarget as HTMLInputElement
@@ -519,7 +520,7 @@
       else n = Math.min(max, Math.max(min, n))
     }
     el.value = n ? String(n) : ''
-    if (n !== (app.settings[key] || 0)) saveSettings({ [key]: n })
+    if (n !== (app.settings[key] || 0)) void saveSettings({ [key]: n })
   }
 
   async function addFont() {

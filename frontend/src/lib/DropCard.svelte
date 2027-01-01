@@ -33,7 +33,7 @@
     showCmd = false
   }
   function cancelAll() {
-    for (const t of items) if (t.state === 'queued' || t.state === 'running') api.CancelTransfer(t.id)
+    for (const t of items) if (t.state === 'queued' || t.state === 'running') void api.CancelTransfer(t.id)
   }
   async function copyCmd() {
     if (d) {

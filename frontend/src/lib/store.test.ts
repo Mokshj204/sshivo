@@ -90,13 +90,14 @@ test('splitting keeps the original pane, and closing gives the space back', () =
 })
 
 test('typing goes to the focused pane, or to all when broadcasting', () => {
-  backend.WriteTerm = vi.fn()
+  const write = vi.fn((id: unknown) => Promise.resolve(id))
+  backend.WriteTerm = write
   expect(sendToTerminal('x')).toBe(false)
   openQuick('srv')
   splitPane(tab(), ids(tab())[0], 'row')
   const [a, b] = ids(tab())
   termIds.set(a, 'A').set(b, 'B')
-  const sent = () => backend.WriteTerm.mock.calls.map((c) => c[0]).join('')
+  const sent = () => write.mock.calls.map((c) => c[0]).join('')
 
   expect(sendToTerminal('x')).toBe(true)
   expect(sent()).toBe('B')

@@ -3,13 +3,13 @@ import { backend } from '../test/setup'
 import { api, b64ToBytes, errText } from './api'
 
 test('calls the Go method of the same name', async () => {
-  backend.OpenTerm = vi.fn(async () => 'id1')
-  expect(await api.OpenTerm('h', 80)).toBe('id1')
-  expect(backend.OpenTerm).toHaveBeenCalledWith('h', 80)
+  backend.OpenSSH = vi.fn(() => Promise.resolve('id1'))
+  expect(await api.OpenSSH('h', 80, 24)).toBe('id1')
+  expect(backend.OpenSSH).toHaveBeenCalledWith('h', 80, 24)
 })
 
 test('a missing Go method is an error with its name', async () => {
-  await expect(api.Nope()).rejects.toThrow('Nope')
+  await expect(api.LockVault()).rejects.toThrow('LockVault')
 })
 
 test('errText handles everything Go and JS throw', () => {

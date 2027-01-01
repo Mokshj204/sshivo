@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -171,12 +172,8 @@ func resolve(t *Theme) Theme {
 		base, ansi = lightColors, lightANSI
 	}
 	out := Theme{Name: t.Name, Base: t.Base, Colors: map[string]string{}, Fonts: t.Fonts, Terminal: t.Terminal}
-	for k, v := range base {
-		out.Colors[k] = v
-	}
-	for k, v := range t.Colors {
-		out.Colors[k] = v
-	}
+	maps.Copy(out.Colors, base)
+	maps.Copy(out.Colors, t.Colors)
 	if out.Terminal.Background == "" {
 		out.Terminal.Background = out.Colors["panel"]
 	}
@@ -218,7 +215,7 @@ func (m *Manager) InstallSamples() {
 	marker := filepath.Join(dir, ".installed-themes")
 	seen := map[string]bool{}
 	if b, err := os.ReadFile(marker); err == nil {
-		for _, l := range strings.Split(string(b), "\n") {
+		for l := range strings.SplitSeq(string(b), "\n") {
 			seen[strings.TrimSpace(l)] = true
 		}
 	}

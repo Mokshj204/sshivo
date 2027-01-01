@@ -80,7 +80,7 @@ func TestCloseOneLeavesOtherAlone(t *testing.T) {
 	}
 	defer b.Close()
 
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		_ = a.Close()
 	}
 	select {
@@ -114,7 +114,6 @@ func TestCloseOneLeavesOtherAlone(t *testing.T) {
 // Every shell we offer must actually start and print something.
 func TestEveryListedShellStarts(t *testing.T) {
 	for _, sh := range ListShells() {
-		sh := sh
 		t.Run(sh.ID, func(t *testing.T) {
 			out := &safeBuf{}
 			exited := make(chan struct{}, 2)

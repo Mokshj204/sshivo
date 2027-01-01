@@ -19,7 +19,7 @@
     if (!p) return
     const id = p.id
     app.prompts = app.prompts.filter((x) => x.id !== id)
-    api.AnswerPrompt(id, { ok, values: ok ? $state.snapshot(values) : [], save: ok && save && app.vault.unlocked })
+    void api.AnswerPrompt(id, { ok, values: ok ? $state.snapshot(values) : [], save: ok && save && app.vault.unlocked })
   }
 
   function key(e: KeyboardEvent) {

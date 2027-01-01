@@ -158,7 +158,7 @@
       const t = e.target as HTMLElement
       if (t.tagName === 'BUTTON' || t.tagName === 'SELECT') return
       e.preventDefault()
-      add()
+      void add()
     }
   }
 

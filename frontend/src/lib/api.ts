@@ -1,30 +1,35 @@
-// Thin wrapper over the generated Wails bindings.
-// `api.SomeGoMethod(args)` calls App.SomeGoMethod on the Go side.
+// Typed access to the Go backend.
+// `api.SomeGoMethod(args)` calls App.SomeGoMethod on the Go side; backend.ts lists them all.
 import { EventsOn } from '../../wailsjs/runtime/runtime'
+import type { Backend } from './backend'
 
-type Fn = (...args: any[]) => Promise<any>
+type AnyMethod = (...args: unknown[]) => Promise<unknown>
 
-export const api: Record<string, Fn> = new Proxy(
-  {},
-  {
-    get:
-      (_t, name: string) =>
-      (...args: any[]) => {
-        const fn = (window as any).go?.main?.App?.[name]
-        if (!fn) return Promise.reject(new Error('backend method missing: ' + name))
-        return fn(...args)
-      },
-  },
-) as Record<string, Fn>
+declare global {
+  interface Window {
+    /** Put there by Wails before the page loads. */
+    go?: { main?: { App?: Record<string, AnyMethod | undefined> } }
+  }
+}
+
+export const api = new Proxy({} as Backend, {
+  get:
+    (_t, name) =>
+    (...args: unknown[]) => {
+      const fn = window.go?.main?.App?.[String(name)]
+      if (!fn) return Promise.reject(new Error('backend method missing: ' + String(name)))
+      return fn(...args)
+    },
+})
 
 /** Subscribe to a backend event. Returns an unsubscribe function. */
-export function on<T = any>(event: string, cb: (data: T) => void): () => void {
-  return EventsOn(event, cb as any)
+export function on<T = unknown>(event: string, cb: (data: T) => void): () => void {
+  return EventsOn(event, (...data: unknown[]) => cb(data[0] as T))
 }
 
 export function errText(e: unknown): string {
   if (typeof e === 'string') return e
-  if (e && typeof e === 'object' && 'message' in e) return String((e as any).message)
+  if (e && typeof e === 'object' && 'message' in e) return String(e.message)
   return String(e)
 }
 

@@ -122,7 +122,7 @@
     class="modal-back"
     style="z-index:260"
     onkeydown={(e) => {
-      if (e.key === 'Enter') recovering ? recover() : submit()
+      if (e.key === 'Enter') void (recovering ? recover() : submit())
       if (e.key === 'Escape') close()
     }}
   >

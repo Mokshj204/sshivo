@@ -80,7 +80,7 @@
       .ListShells()
       .then((s) => (shells = s ?? []))
       .catch(() => (shells = []))
-    loadPorts()
+    void loadPorts()
     setTimeout(() => root?.querySelector<HTMLElement>('input')?.focus(), 40)
   }
 
@@ -275,7 +275,7 @@
       const t = e.target as HTMLElement
       if ((t.tagName === 'INPUT' && (t as HTMLInputElement).type !== 'checkbox') || e.ctrlKey || e.metaKey) {
         e.preventDefault()
-        save(isNew && h?.kind !== 'serial')
+        void save(isNew && h?.kind !== 'serial')
       }
     }
   }
@@ -405,7 +405,7 @@
                       {app.vault.unlocked ? (app.keys.length ? 'No vault key' : 'No keys in vault') : 'Vault locked'}
                     </option>
                     {#each app.keys as k}<option value={k.id}>{k.name} ({k.type})</option>{/each}
-                    {#if h.keyId && !app.keys.some((k) => k.id === h!.keyId)}<option value={h.keyId}>
+                    {#if h.keyId && !app.keys.some((k) => k.id === h?.keyId)}<option value={h.keyId}>
                         (unavailable key)
                       </option>{/if}
                   </select>
@@ -461,7 +461,7 @@
               <select id="he-shell" class="input" bind:value={h.localShell} style="max-width:360px">
                 <option value="">Default shell</option>
                 {#each shells as s}<option value={s.id}>{s.name}</option>{/each}
-                {#if h.localShell && !shells.some((s) => s.id === h!.localShell)}<option value={h.localShell}>
+                {#if h.localShell && !shells.some((s) => s.id === h?.localShell)}<option value={h.localShell}>
                     {h.localShell}
                   </option>{/if}
               </select>
@@ -577,7 +577,7 @@
                   class="sw"
                   class:sel={h.color === c}
                   style:background={c}
-                  onclick={() => (h!.color = c)}
+                  onclick={() => h && (h.color = c)}
                   aria-label="Colour {c}"
                   aria-pressed={h.color === c}
                 ></button>
@@ -585,10 +585,10 @@
               <input
                 type="color"
                 value={h.color || '#7aa2f7'}
-                oninput={(e) => (h!.color = e.currentTarget.value)}
+                oninput={(e) => h && (h.color = e.currentTarget.value)}
                 aria-label="Custom colour"
               />
-              <button class="btn sm" disabled={!h.color} onclick={() => (h!.color = '')}>Clear</button>
+              <button class="btn sm" disabled={!h.color} onclick={() => h && (h.color = '')}>Clear</button>
             </div>
           </div>
 

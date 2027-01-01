@@ -45,7 +45,7 @@ test('explicit choices win over the system', () => {
 })
 
 test('a broken theme file falls back to the built-in one', async () => {
-  backend.GetTheme = vi.fn(async (name: string) => {
+  backend.GetTheme = vi.fn(async (name: unknown) => {
     if (name === 'Ember') throw 'bad file'
     return { name }
   })

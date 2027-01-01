@@ -111,8 +111,7 @@ func (s *Session) run(ctx context.Context) {
 			s.setState("closed", "")
 			return
 		}
-		var note *sessionNote
-		if errors.As(err, &note) {
+		if note, ok := errors.AsType[*sessionNote](err); ok {
 			s.setState("closed", note.msg)
 			return
 		}
@@ -229,8 +228,7 @@ func (s *Session) once(ctx context.Context) (connected bool, err error) {
 			}
 			return true, nil
 		}
-		var missing *ssh.ExitMissingError
-		if errors.As(werr, &missing) {
+		if _, ok := errors.AsType[*ssh.ExitMissingError](werr); ok {
 			return true, errors.New("connection dropped")
 		}
 		return true, werr

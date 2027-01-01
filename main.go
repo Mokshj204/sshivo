@@ -65,7 +65,7 @@ func main() {
 		OnBeforeClose:    app.beforeClose,
 		DragAndDrop:      &options.DragAndDrop{EnableFileDrop: true, DisableWebViewDrop: true},
 		OnShutdown:       app.shutdown,
-		Bind:             []interface{}{app},
+		Bind:             []any{app},
 		Windows: &windows.Options{
 			WebviewUserDataPath:  webviewData,
 			WebviewIsTransparent: false,

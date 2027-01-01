@@ -29,7 +29,7 @@
   // collapsed sections persist between visits
   function loadCollapsed(): Record<string, boolean> {
     try {
-      return JSON.parse(localStorage.getItem('sshivo.collapsed') || '{}')
+      return JSON.parse(localStorage.getItem('sshivo.collapsed') || '{}') as Record<string, boolean>
     } catch {
       return {}
     }
@@ -206,7 +206,7 @@
   function rowKey(e: KeyboardEvent, h: Host) {
     if (e.target !== e.currentTarget) return
     if (e.key === 'Enter') openHost(h)
-    else if (e.key === 'Delete') remove(h)
+    else if (e.key === 'Delete') void remove(h)
   }
 
   // ---------- toolbar ----------
@@ -494,7 +494,10 @@
   {/if}
 {/snippet}
 
-<svelte:window onclick={() => (moreOpen = false)} onkeydown={(e) => e.key === 'Escape' && (moreOpen = false)} />
+<svelte:window
+  onclick={() => (moreOpen = false)}
+  onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (moreOpen = false)}
+/>
 
 <div class="page">
   <header class="phead">
@@ -529,7 +532,7 @@
               role="menuitem"
               onclick={() => {
                 moreOpen = false
-                newGroup()
+                void newGroup()
               }}
             >
               New group
@@ -538,7 +541,7 @@
               role="menuitem"
               onclick={() => {
                 moreOpen = false
-                importConfig()
+                void importConfig()
               }}
             >
               Import ssh config…

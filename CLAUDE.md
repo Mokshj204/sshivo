@@ -134,7 +134,9 @@ sshivo/
 └── frontend/src/
     ├── main.ts  App.svelte        Mounts the app; global shortcuts and layers (all tabs stay mounted)
     └── lib/
-        ├── api.ts                 `api` proxy to `window.go.main.App[name]` (untyped), `on(event, cb)`, errText, b64ToBytes
+        ├── api.ts                 `api` proxy to `window.go.main.App[name]`, `on(event, cb)`, errText, b64ToBytes
+        ├── backend.ts             Types of every Go method; the type check fails when it does not match wailsjs/
+        ├── terminalKeys.ts        Copy, paste and search shortcuts inside a terminal
         ├── types.ts               TS mirrors of Go models + frontend-only pane/tab types
         ├── store.svelte.ts        The single `app` $state object + actions (refresh, openHost, tabs, dialogs, toasts, event wiring)
         ├── theme.ts               Applies a theme as CSS variables, fonts (@font-face from /_fonts/), xterm theme
@@ -156,7 +158,8 @@ Generated or build output (do not edit): `frontend/wailsjs/`, `frontend/dist/`, 
 
 ### Backend ↔ frontend
 - Every exported method on `*App` (in `api_*.go`) becomes a JS function. The frontend calls them through
-  `api.<Method>(...)` (`frontend/src/lib/api.ts`). After adding or renaming one, run `wails generate module`.
+  `api.<Method>(...)` (`frontend/src/lib/api.ts`). After adding or changing one, run `wails generate module` and update
+  `frontend/src/lib/backend.ts`. ESLint is type-aware and strict: no `any`, no `!`, no unhandled promises.
 - Go → UI **events** (`runtime.EventsEmit`), subscribed with `on()` in `store.svelte.ts` / components:
   `term:data:<id>` (base64 bytes), `term:state:<id>` ({state,message}), `prompt` / `prompt:cancel`, `themes:changed`,
   `vault:locked`, `transfer:update`, `forward:state`, `sftp:closed:<id>`, `fido:wait`.

@@ -59,7 +59,7 @@
     const up = () => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
-      saveSettings({ verticalTabWidth: app.settings.verticalTabWidth })
+      void saveSettings({ verticalTabWidth: app.settings.verticalTabWidth })
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
@@ -71,7 +71,7 @@
     menu = null
     picker = null
   }}
-  onkeydown={(e) => e.key === 'Escape' && (picker = null)}
+  onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (picker = null)}
 />
 
 {#snippet icon(kind: string)}
@@ -256,18 +256,19 @@
 {/if}
 
 {#if menu}
+  {@const id = menu.id}
   <div class="menu" style:left="{menu.x}px" style:top="{menu.y}px">
-    <button onclick={() => requestCloseTab(menu!.id)}>Close</button>
+    <button onclick={() => requestCloseTab(id)}>Close</button>
     <button
       onclick={() => {
-        for (const t of [...app.tabs]) if (t.id !== menu!.id) requestCloseTab(t.id)
+        for (const t of [...app.tabs]) if (t.id !== id) requestCloseTab(t.id)
       }}
     >
       Close others
     </button>
     <button
       onclick={() => {
-        const i = app.tabs.findIndex((t) => t.id === menu!.id)
+        const i = app.tabs.findIndex((t) => t.id === id)
         for (const t of app.tabs.slice(i + 1)) requestCloseTab(t.id)
       }}
     >

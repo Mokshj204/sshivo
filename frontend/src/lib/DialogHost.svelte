@@ -11,12 +11,13 @@
     }
   })
 
-  function done(v: any) {
+  function done(ok: boolean) {
     const d = app.dialog
     if (!d) return
     app.dialog = null
     lastDialog = null
-    d.resolve(v)
+    if (d.kind === 'confirm') d.resolve(ok)
+    else d.resolve(ok ? text : null)
   }
 
   function focus(n: HTMLElement) {
@@ -31,8 +32,8 @@
     class="modal-back"
     style="z-index:260"
     onkeydown={(e) => {
-      if (e.key === 'Escape') done(d.kind === 'confirm' ? false : null)
-      if (e.key === 'Enter' && d.kind === 'input') done(text)
+      if (e.key === 'Escape') done(false)
+      if (e.key === 'Enter' && d.kind === 'input') done(true)
     }}
   >
     <div class="modal" style="width:min(440px,calc(100vw - 40px))" use:focus>
@@ -44,13 +45,13 @@
         {/if}
       </div>
       <footer>
-        <button class="btn" onclick={() => done(d.kind === 'confirm' ? false : null)}>Cancel</button>
+        <button class="btn" onclick={() => done(false)}>Cancel</button>
         {#if d.kind === 'confirm'}
           <button class="btn primary" class:danger={d.danger} class:fill={d.danger} onclick={() => done(true)}>
             {d.okLabel ?? 'OK'}
           </button>
         {:else}
-          <button class="btn primary" onclick={() => done(text)}>{d.okLabel ?? 'OK'}</button>
+          <button class="btn primary" onclick={() => done(true)}>{d.okLabel ?? 'OK'}</button>
         {/if}
       </footer>
     </div>

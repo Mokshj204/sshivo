@@ -15,7 +15,7 @@ func Removable() []Drive {
 		return nil
 	}
 	var out []Drive
-	for i := 0; i < 26; i++ {
+	for i := range 26 {
 		if mask&(1<<uint(i)) == 0 {
 			continue
 		}

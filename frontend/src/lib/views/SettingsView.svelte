@@ -32,7 +32,7 @@
       n = Math.min(max, Math.max(min, n))
       n = opts.float ? Math.round(n * 100) / 100 : Math.round(n)
       el.value = String(n)
-      if (n !== s[key]) save({ [key]: n } as Partial<Settings>)
+      if (n !== s[key]) void save({ [key]: n } as Partial<Settings>)
     }
   }
 
@@ -42,7 +42,7 @@
   function widthCommit(e: Event) {
     const n = Math.min(420, Math.max(140, Math.round(Number((e.currentTarget as HTMLInputElement).value) || 200)))
     dragW = null
-    if (n !== s.verticalTabWidth) save({ verticalTabWidth: n })
+    if (n !== s.verticalTabWidth) void save({ verticalTabWidth: n })
   }
 
   async function open(fn: () => Promise<void>) {

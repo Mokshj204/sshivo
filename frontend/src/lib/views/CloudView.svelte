@@ -52,7 +52,7 @@
   ]
 
   let provider = $state<Provider>('digitalocean')
-  const cur = $derived(PROVIDERS.find((p) => p.id === provider)!)
+  const cur = $derived(PROVIDERS.find((p) => p.id === provider) ?? PROVIDERS[0])
 
   let creds = $state<Record<Provider, Record<string, string>>>({
     digitalocean: {},
@@ -77,7 +77,7 @@
   $effect(() => {
     const p = provider
     const unlocked = vaultOk
-    untrack(() => prefill(p, unlocked))
+    void untrack(() => prefill(p, unlocked))
   })
 
   async function prefill(p: Provider, unlocked: boolean) {
@@ -189,7 +189,7 @@
   function onKey(e: KeyboardEvent) {
     if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') {
       e.preventDefault()
-      fetchServers()
+      void fetchServers()
     }
   }
 </script>

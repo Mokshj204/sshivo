@@ -215,7 +215,7 @@ func readCString(p uintptr) string {
 		return ""
 	}
 	var out []byte
-	for i := 0; i < 4096; i++ {
+	for i := range 4096 {
 		b := readC(p+uintptr(i), 1)
 		if len(b) == 0 || b[0] == 0 {
 			break
@@ -516,8 +516,7 @@ func Assert(ctx context.Context, dev, application string, handle, hash []byte, p
 			return a, nil
 		}
 		lastErr = err
-		var fe *Error
-		if errors.As(err, &fe) {
+		if fe, ok := errors.AsType[*Error](err); ok {
 			if fe.Cancelled() {
 				return nil, ErrCancelled
 			}

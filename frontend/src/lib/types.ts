@@ -236,8 +236,20 @@ export interface CloudInstance {
   tags: Record<string, string>
 }
 
+export interface PromptAnswer {
+  ok: boolean
+  values: string[]
+  save: boolean
+}
+
+export interface SecurityKeyStatus {
+  available: boolean
+  error?: string
+  devices: { path: string; product: string; manufacturer: string }[]
+}
+
 export interface State {
-  data: { hosts: Host[]; groups: Group[]; snippets: Snippet[] }
+  data: { hosts: Host[] | null; groups: Group[] | null; snippets: Snippet[] | null }
   settings: Settings
   vault: VaultStatus
   version: string

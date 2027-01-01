@@ -131,7 +131,7 @@
       // Enter inside the command box inserts a line break; Ctrl+Enter saves from anywhere.
       if (t.tagName === 'TEXTAREA' && !(e.ctrlKey || e.metaKey)) return
       e.preventDefault()
-      save()
+      void save()
     }
   }
 

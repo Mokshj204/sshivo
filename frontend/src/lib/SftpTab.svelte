@@ -200,7 +200,7 @@
   function pathKey(e: KeyboardEvent, side: Side) {
     if (e.key === 'Enter') {
       e.preventDefault()
-      load(side, panes[side].input)
+      void load(side, panes[side].input)
     } else if (e.key === 'Escape') {
       panes[side].input = panes[side].cwd
     }
@@ -237,8 +237,8 @@
   }
 
   onMount(() => {
-    connect()
-    ;(async () => {
+    void connect()
+    void (async () => {
       try {
         const [h, d] = await Promise.all([
           api.LocalHome(),
@@ -296,8 +296,8 @@
   }
 
   function openEntry(side: Side, ent: FileEntry) {
-    if (ent.isDir) load(side, ent.path)
-    else if (side === 'remote') editFile(ent)
+    if (ent.isDir) void load(side, ent.path)
+    else if (side === 'remote') void editFile(ent)
   }
 
   function sortBy(side: Side, key: SortKey) {
@@ -312,11 +312,11 @@
     panes[side].sortKey !== key ? 'none' : panes[side].sortDir === 1 ? 'ascending' : 'descending'
 
   function toggleHidden() {
-    saveSettings({ showHiddenFiles: !app.settings.showHiddenFiles })
+    void saveSettings({ showHiddenFiles: !app.settings.showHiddenFiles })
   }
 
   function revealCursor(side: Side) {
-    tick().then(() => {
+    void tick().then(() => {
       const i = views[side].findIndex((e) => e.path === panes[side].cursor)
       document.getElementById(`${tab.id}-${side}-${i}`)?.scrollIntoView({ block: 'nearest' })
     })
@@ -362,13 +362,13 @@
       case 'Delete':
         if (sels.length) {
           e.preventDefault()
-          del(side, sels)
+          void del(side, sels)
         }
         return
       case 'F2':
         if (sels.length === 1) {
           e.preventDefault()
-          rename(side, sels[0])
+          void rename(side, sels[0])
         }
         return
       case 'F5':
@@ -532,7 +532,7 @@
       ed.orig = ed.text
       toast(`Saved ${ed.name}`, 'ok')
       if (close) editor = null
-      reload('remote')
+      void reload('remote')
     } catch (e) {
       ed.error = errText(e)
     } finally {
@@ -550,10 +550,10 @@
   function editorKey(e: KeyboardEvent) {
     if (e.key === 'Escape') {
       e.stopPropagation()
-      closeEditor()
+      void closeEditor()
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
       e.preventDefault()
-      saveEditor()
+      void saveEditor()
     }
   }
 
@@ -642,7 +642,7 @@
   function scheduleReload(side: Side) {
     clearTimeout(timers[side])
     timers[side] = setTimeout(() => {
-      if (!destroyed) reload(side)
+      if (!destroyed) void reload(side)
     }, 250)
   }
   $effect(() => {
@@ -688,14 +688,15 @@
     e.stopPropagation()
     let paths: string[] = []
     try {
-      const d = JSON.parse(e.dataTransfer?.getData(DND) || '{}')
-      if (d.side === dragSide && Array.isArray(d.paths)) paths = d.paths.filter((x: unknown) => typeof x === 'string')
+      const d = JSON.parse(e.dataTransfer?.getData(DND) || '{}') as { side?: unknown; paths?: unknown }
+      if (d.side === dragSide && Array.isArray(d.paths))
+        paths = d.paths.filter((x: unknown): x is string => typeof x === 'string')
     } catch {
       /* ignore malformed payloads */
     }
     const from = dragSide
     dragEnd()
-    transferTo(from, paths, folder?.path ?? panes[side].cwd)
+    void transferTo(from, paths, folder?.path ?? panes[side].cwd)
   }
 
   // ---------- context menu ----------

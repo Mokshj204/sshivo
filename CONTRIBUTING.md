@@ -38,6 +38,12 @@ Builds you make yourself are development builds. They keep their data in a separ
 
 - **No cgo in our own code.** The Windows build must work without a C compiler.
 - **Keep other systems compiling.** Put system-specific code in files for that system, with a fallback for the rest.
+- **No `any` in TypeScript**, and no `!` to silence null checks. ESLint enforces this. Use `unknown` and check the value.
+- **Calls to Go are typed.** When you add or change an exported `App` method, update `frontend/src/lib/backend.ts` too;
+  the type check fails until it matches.
+- **Do not forget promises.** Await them, or write `void f()` if you really do not wait. Errors nobody catches are shown to
+  the user as a message.
+- **In Go**, check errors, compare them with `errors.Is`/`errors.As`, and do not use type assertions that can panic.
 - **Secrets:** never log them or write them to disk unencrypted. Keep them as `[]byte` and wipe them after use.
 - **Per-machine storage:** use `paths.Root()` and `paths.AppID()`, so dev and release data stay apart.
 - **Colours** come from the theme's CSS variables. Do not hard-code them in components.

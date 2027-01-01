@@ -144,16 +144,14 @@ func TestPoolSharesOneConnection(t *testing.T) {
 	var wg sync.WaitGroup
 	leases := make([]*Lease, 5)
 	for i := range leases {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			l, err := e.Acquire(context.Background(), "s"+strconv.Itoa(i), h)
 			if err != nil {
 				t.Error(err)
 				return
 			}
 			leases[i] = l
-		}()
+		})
 	}
 	wg.Wait()
 	if t.Failed() {
@@ -250,7 +248,7 @@ func TestPoolFailedDialIsNotCached(t *testing.T) {
 
 func waitFor(t *testing.T, f func() bool, what string) {
 	t.Helper()
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		if f() {
 			return
 		}
@@ -268,7 +266,7 @@ func TestOpenConnectionsCountsSharedOnce(t *testing.T) {
 		t.Fatalf("got %d, want 0", n)
 	}
 	var ls []*Lease
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		l, err := e.Acquire(context.Background(), "x"+strconv.Itoa(i), h)
 		if err != nil {
 			t.Fatal(err)

@@ -89,11 +89,11 @@ func removeKnownHost(path, hostname string) {
 	}
 	target := knownhosts.Normalize(hostname)
 	var keep []string
-	for _, ln := range strings.Split(string(b), "\n") {
+	for ln := range strings.SplitSeq(string(b), "\n") {
 		fields := strings.Fields(ln)
 		drop := false
 		if len(fields) > 0 && !strings.HasPrefix(fields[0], "#") && !strings.HasPrefix(fields[0], "|") {
-			for _, h := range strings.Split(fields[0], ",") {
+			for h := range strings.SplitSeq(fields[0], ",") {
 				if knownhosts.Normalize(h) == target {
 					drop = true
 				}
@@ -127,7 +127,7 @@ func ListKnownHosts() []KnownHost {
 	if err != nil {
 		return out
 	}
-	for _, ln := range strings.Split(string(b), "\n") {
+	for ln := range strings.SplitSeq(string(b), "\n") {
 		ln = strings.TrimSpace(ln)
 		if ln == "" || strings.HasPrefix(ln, "#") {
 			continue

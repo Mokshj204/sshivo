@@ -40,7 +40,7 @@ func validAddress(s string) (bool, string) {
 	if len(t) > 253 {
 		return false, "the address is too long"
 	}
-	for _, l := range strings.Split(t, ".") {
+	for l := range strings.SplitSeq(t, ".") {
 		if !hostLabel.MatchString(l) {
 			return false, fmt.Sprintf("the address %q is not a valid host name", s)
 		}

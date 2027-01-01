@@ -104,12 +104,12 @@
     devices: { path: string; product: string; manufacturer: string }[]
   } | null>(null)
 
-  async function openSk() {
+  function openSk() {
     sk = { name: '', alg: 'ed25519', resident: false }
     skErr = ''
     skStatus = null
     skOpen = true
-    refreshSk()
+    void refreshSk()
   }
   async function refreshSk() {
     try {

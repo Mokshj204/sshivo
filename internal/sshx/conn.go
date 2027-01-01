@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"os/user"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
@@ -36,8 +37,8 @@ func (c *Conn) Done() <-chan struct{} { return c.done }
 func (c *Conn) Close() {
 	c.once.Do(func() {
 		close(c.done)
-		for i := len(c.chain) - 1; i >= 0; i-- {
-			c.chain[i].Close()
+		for _, v := range slices.Backward(c.chain) {
+			v.Close()
 		}
 		c.mu.Lock()
 		fs := append([]func(){}, c.cleanups...)

@@ -88,8 +88,7 @@ func GenerateKey(kind string, bits int, name, passphrase string) (vault.Key, err
 func ParseKey(name, pemText, passphrase string) (vault.Key, error) {
 	pemText = strings.TrimSpace(pemText) + "\n"
 	signer, err := ssh.ParsePrivateKey([]byte(pemText))
-	var missing *ssh.PassphraseMissingError
-	if errors.As(err, &missing) {
+	if _, ok := errors.AsType[*ssh.PassphraseMissingError](err); ok {
 		if passphrase == "" {
 			return vault.Key{}, errors.New("this key is protected - enter its passphrase")
 		}
@@ -126,7 +125,7 @@ func (e *Env) DeployKey(ctx context.Context, h model.Host, publicKey string) err
 	cmd := "umask 077; mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys && " +
 		"(grep -qxF " + k + " ~/.ssh/authorized_keys || printf '%s\\n' " + k + " >> ~/.ssh/authorized_keys)"
 	if out, err := sess.CombinedOutput(cmd); err != nil {
-		return fmt.Errorf("could not install the key: %v %s", err, strings.TrimSpace(string(out)))
+		return fmt.Errorf("could not install the key: %w %s", err, strings.TrimSpace(string(out)))
 	}
 	return nil
 }

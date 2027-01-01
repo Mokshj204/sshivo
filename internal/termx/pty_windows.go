@@ -36,7 +36,7 @@ func wslDistros(wslPath string) []string {
 	}
 	var out []string
 	txt := strings.ReplaceAll(string(b), "\x00", "")
-	for _, line := range strings.Split(txt, "\n") {
+	for line := range strings.SplitSeq(txt, "\n") {
 		d := strings.TrimSpace(strings.TrimPrefix(line, string(rune(0xFEFF))))
 		// Docker Desktop's internal helper distros are not usable shells.
 		if d != "" && !strings.HasPrefix(d, "docker-desktop") {

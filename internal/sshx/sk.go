@@ -123,7 +123,7 @@ func (s *skSigner) SignWithAlgorithm(_ io.Reader, data []byte, _ string) (*ssh.S
 
 	var a *fido.Assertion
 	var err error
-	for attempt := 0; attempt < 4; attempt++ {
+	for range 4 {
 		a, err = fido.Assert(ctx, "", s.application, s.handle, hash[:], s.pin)
 		var fe *fido.Error
 		if err == nil || !errors.As(err, &fe) || !(fe.NeedsPIN() || fe.BadPIN()) {
@@ -174,8 +174,7 @@ func friendlyFidoErr(err error) error {
 	if errors.Is(err, context.DeadlineExceeded) {
 		return errors.New("timed out waiting for the security key")
 	}
-	var fe *fido.Error
-	if errors.As(err, &fe) {
+	if fe, ok := errors.AsType[*fido.Error](err); ok {
 		switch {
 		case fe.NoCredential():
 			return errors.New("the connected security key does not hold this key. Plug in the right one")
@@ -231,7 +230,7 @@ func (e *Env) EnrollSecurityKey(ctx context.Context, name, alg string, resident 
 	pin := ""
 	var cred *fido.Credential
 	var err error
-	for attempt := 0; attempt < 4; attempt++ {
+	for range 4 {
 		cred, err = fido.MakeCredential(ctx, "", alg, application, "openssh", resident, pin)
 		var fe *fido.Error
 		if err == nil || !errors.As(err, &fe) || !(fe.NeedsPIN() || fe.BadPIN()) {

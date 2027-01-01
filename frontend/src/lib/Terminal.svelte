@@ -8,7 +8,8 @@
   import { WebglAddon } from '@xterm/addon-webgl'
   import '@xterm/xterm/css/xterm.css'
   import { api, b64ToBytes, errText, on } from './api'
-  import { app, termIds } from './store.svelte'
+  import { app, leaves, termIds } from './store.svelte'
+  import { terminalKey } from './terminalKeys'
   import { termFamily, xtermTheme } from './theme'
   import type { Leaf } from './types'
 
@@ -59,7 +60,8 @@
       else if (sp.kind === 'quick') id = await api.OpenQuick(sp.target, cols, rows)
       else if (sp.kind === 'local') id = await api.OpenLocal(sp.shellId, cols, rows)
       else if (sp.hostId) id = await api.OpenSSH(sp.hostId, cols, rows)
-      else id = await api.OpenSerialPort(sp.cfg, cols, rows)
+      else if (sp.cfg) id = await api.OpenSerialPort(sp.cfg, cols, rows)
+      else throw new Error('no serial port chosen')
       termId = id
       termIds.set(leaf.id, id)
       offs.push(
@@ -82,7 +84,7 @@
     for (const o of offs) o()
     offs = []
     if (termId) {
-      api.CloseTerm(termId)
+      void api.CloseTerm(termId)
       termIds.delete(leaf.id)
       termId = ''
     }
@@ -90,7 +92,7 @@
 
   function reconnect() {
     cleanupConn()
-    connect()
+    void connect()
   }
 
   function applyOptions() {
@@ -142,13 +144,14 @@
     } catch {}
   }
 
-  async function copy() {
+  function copy() {
     const sel = term.getSelection()
-    if (sel) await api.ClipboardSet(sel)
+    if (sel) void api.ClipboardSet(sel)
   }
 
   onMount(() => {
-    const t = app.theme!
+    const t = app.theme
+    if (!t) throw new Error('the theme is not loaded yet')
     const s = app.settings
     term = new Terminal({
       allowProposedApi: true,
@@ -169,7 +172,7 @@
     term.loadAddon(search)
     term.loadAddon(
       new WebLinksAddon((_e, uri) => {
-        api.OpenURL(uri)
+        void api.OpenURL(uri)
       }),
     )
     const u11 = new Unicode11Addon()
@@ -180,50 +183,30 @@
 
     term.onData((d) => {
       if (!termId) return
-      const tab = app.tabs.find((x) => x.kind === 'term' && 'root' in x && x.focused === leaf.id) as any
-      if (tab?.broadcast) {
+      const tab = app.tabs.find((x) => x.kind === 'term' && x.focused === leaf.id)
+      if (tab?.kind === 'term' && tab.broadcast) {
         // mirror input to every pane of this tab
-        const all: string[] = []
-        const walk = (n: any): void => {
-          if (n.type === 'leaf') all.push(n.id)
-          else {
-            walk(n.a)
-            walk(n.b)
-          }
+        for (const l of leaves(tab.root)) {
+          const id = termIds.get(l.id)
+          if (id) void api.WriteTerm(id, d)
         }
-        walk(tab.root)
-        for (const l of all) {
-          const id = termIds.get(l)
-          if (id) api.WriteTerm(id, d)
-        }
-      } else api.WriteTerm(termId, d)
+      } else void api.WriteTerm(termId, d)
     })
     term.onResize(({ cols, rows }) => {
-      if (termId) api.ResizeTerm(termId, cols, rows)
+      if (termId) void api.ResizeTerm(termId, cols, rows)
     })
     term.onSelectionChange(() => {
       if (app.settings.copyOnSelect && term.hasSelection()) copy()
     })
     term.attachCustomKeyEventHandler((e) => {
-      if (e.type !== 'keydown') return true
-      const k = e.key.toLowerCase()
-      if (e.ctrlKey && e.shiftKey && k === 'c') {
-        copy()
-        return false
-      }
-      if (e.ctrlKey && e.shiftKey && k === 'v') {
-        paste()
-        return false
-      }
-      if (e.ctrlKey && e.shiftKey && k === 'f') {
+      const key = terminalKey(e)
+      if (key === 'copy') copy()
+      else if (key === 'paste') void paste()
+      else if (key === 'search') {
         searchOpen = true
-        setTimeout(() => (host.querySelector('.search-in') as HTMLInputElement)?.focus(), 0)
-        return false
+        setTimeout(() => host.querySelector<HTMLElement>('.search-in')?.focus(), 0)
       }
-      // let app-level shortcuts through
-      if (e.ctrlKey && (k === 'tab' || (!e.shiftKey && (k === 't' || k === 'w' || k === 'k' || k === ','))))
-        return false
-      return true
+      return key === null
     })
 
     ro = new ResizeObserver(refit)
@@ -234,7 +217,7 @@
       try {
         fit.fit()
       } catch {}
-      connect()
+      void connect()
     }, 30)
   })
 
@@ -285,7 +268,7 @@
     e.preventDefault()
     if (app.settings.rightClickPaste) {
       if (term.hasSelection()) copy()
-      else paste()
+      else void paste()
       return
     }
     ctx = { x: e.clientX, y: e.clientY }

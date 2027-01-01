@@ -14,6 +14,7 @@ import type {
   PaneNode,
   PaneSpec,
   Prompt,
+  SerialConfig,
   Settings,
   Snippet,
   Tab,
@@ -42,16 +43,14 @@ export interface Toast {
   kind: 'info' | 'error' | 'ok'
 }
 
-export interface DialogReq {
-  kind: 'confirm' | 'input'
+export type DialogReq = {
   title: string
   message?: string
   value?: string
   placeholder?: string
   okLabel?: string
   danger?: boolean
-  resolve: (v: any) => void
-}
+} & ({ kind: 'confirm'; resolve: (ok: boolean) => void } | { kind: 'input'; resolve: (text: string | null) => void })
 
 export const app = $state({
   ready: false,
@@ -124,7 +123,7 @@ export async function init() {
   app.transfers = (await api.Transfers()) ?? []
   app.forwards = (await api.ListForwards()) ?? []
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if (app.settings.theme === 'system') restyle()
+    if (app.settings.theme === 'system') void restyle()
   })
   on('themes:changed', () => refreshThemes())
   on<Prompt>('prompt', (p) => app.prompts.push(p))
@@ -224,7 +223,7 @@ export function openLocal(shellId = '', title = 'Local') {
   addTab({ id: uid(), kind: 'term', title, color: '', root: l, focused: l.id, broadcast: false })
 }
 
-export function openSerial(cfg: any) {
+export function openSerial(cfg: SerialConfig) {
   const l = leaf({ kind: 'serial', cfg }, cfg.port)
   addTab({ id: uid(), kind: 'term', title: cfg.port, color: '', root: l, focused: l.id, broadcast: false })
 }
@@ -240,7 +239,7 @@ export function closeTab(id: string) {
   if (app.active === id) app.active = app.tabs[Math.min(i, app.tabs.length - 1)]?.id ?? 'home'
 }
 
-export async function requestCloseTab(id: string) {
+export function requestCloseTab(id: string) {
   const t = app.tabs.find((x) => x.id === id)
   if (!t) return
   closeTab(id)
@@ -303,7 +302,7 @@ export function sendToTerminal(text: string, all = false) {
   for (const l of targets) {
     const id = termIds.get(l)
     if (id) {
-      api.WriteTerm(id, text)
+      void api.WriteTerm(id, text)
       sent = true
     }
   }
@@ -324,12 +323,6 @@ export function vaultDialogClosed() {
   const w = vaultWaiters
   vaultWaiters = []
   for (const r of w) r(app.vault.unlocked)
-}
-
-export async function ensureVault(): Promise<boolean> {
-  if (app.vault.unlocked) return true
-  app.vaultModal = true
-  return false
 }
 
 // ---------- dropping files onto an SSH terminal ----------
