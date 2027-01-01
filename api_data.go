@@ -18,12 +18,12 @@ import (
 
 // State is everything the UI needs on startup.
 type State struct {
-	Data        model.Data     `json:"data"`
-	Settings    model.Settings `json:"settings"`
-	Vault       VaultStatus    `json:"vault"`
-	Version     string         `json:"version"`
-	DataDir     string         `json:"dataDir"`
-	Platform    string         `json:"platform"`
+	Data     model.Data     `json:"data"`
+	Settings model.Settings `json:"settings"`
+	Vault    VaultStatus    `json:"vault"`
+	Version  string         `json:"version"`
+	DataDir  string         `json:"dataDir"`
+	Platform string         `json:"platform"`
 }
 
 func (a *App) GetState() State {
@@ -133,7 +133,7 @@ func (a *App) RepairImportedHosts() (int, error) {
 	return len(fix), err
 }
 
-func (a *App) KnownHosts() []sshx.KnownHost { return sshx.ListKnownHosts() }
+func (a *App) KnownHosts() []sshx.KnownHost          { return sshx.ListKnownHosts() }
 func (a *App) ForgetKnownHost(host string, port int) { sshx.ForgetHost(host, port) }
 
 // ---- ssh_config import ----
@@ -236,7 +236,7 @@ func (a *App) StartForward(hostID, fwdID string) error {
 	return errors.New("forward not found")
 }
 
-func (a *App) StopForward(hostID, fwdID string) { a.fwd.Stop(hostID, fwdID) }
+func (a *App) StopForward(hostID, fwdID string)  { a.fwd.Stop(hostID, fwdID) }
 func (a *App) ListForwards() []sshx.ForwardState { return a.fwd.List() }
 
 // ---- misc ----
@@ -247,7 +247,7 @@ func (a *App) OpenURL(u string) {
 	}
 }
 
-func (a *App) ClipboardGet() string { s, _ := runtime.ClipboardGetText(a.ctx); return s }
+func (a *App) ClipboardGet() string  { s, _ := runtime.ClipboardGetText(a.ctx); return s }
 func (a *App) ClipboardSet(s string) { _ = runtime.ClipboardSetText(a.ctx, s) }
 
 var _ = store.NewID

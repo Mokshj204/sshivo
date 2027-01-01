@@ -28,7 +28,13 @@
       fields: [
         { key: 'accessKey', label: 'Access key ID', placeholder: 'AKIA…' },
         { key: 'secretKey', label: 'Secret access key', secret: true },
-        { key: 'sessionToken', label: 'Session token', secret: true, optional: true, hint: 'Only for temporary credentials.' },
+        {
+          key: 'sessionToken',
+          label: 'Session token',
+          secret: true,
+          optional: true,
+          hint: 'Only for temporary credentials.',
+        },
         { key: 'region', label: 'Region', placeholder: 'us-east-1' },
       ],
     },
@@ -48,7 +54,11 @@
   let provider = $state<Provider>('digitalocean')
   const cur = $derived(PROVIDERS.find((p) => p.id === provider)!)
 
-  let creds = $state<Record<Provider, Record<string, string>>>({ digitalocean: {}, aws: { region: 'us-east-1' }, azure: {} })
+  let creds = $state<Record<Provider, Record<string, string>>>({
+    digitalocean: {},
+    aws: { region: 'us-east-1' },
+    azure: {},
+  })
   let saveCreds = $state(false)
   let loading = $state(false)
   let error = $state('')
@@ -119,7 +129,14 @@
     const q = query.trim().toLowerCase()
     if (!q) return fetched
     return fetched.filter((i) =>
-      [i.name, i.address, i.private, i.region, i.state, ...Object.entries(i.tags ?? {}).map(([k, v]) => (v ? `${k}:${v}` : k))].some((s) => (s ?? '').toLowerCase().includes(q)),
+      [
+        i.name,
+        i.address,
+        i.private,
+        i.region,
+        i.state,
+        ...Object.entries(i.tags ?? {}).map(([k, v]) => (v ? `${k}:${v}` : k)),
+      ].some((s) => (s ?? '').toLowerCase().includes(q)),
     )
   })
   const rkey = (i: CloudInstance) => i.provider + '|' + i.id
@@ -156,7 +173,12 @@
       const n = await api.ImportCloud($state.snapshot(importable) as CloudInstance[], username.trim(), groupId)
       await refresh()
       picked = {}
-      toast(n === 0 ? 'Nothing new to import. These servers are already in your hosts.' : `Imported ${n} host${n === 1 ? '' : 's'}`, n ? 'ok' : 'info')
+      toast(
+        n === 0
+          ? 'Nothing new to import. These servers are already in your hosts.'
+          : `Imported ${n} host${n === 1 ? '' : 's'}`,
+        n ? 'ok' : 'info',
+      )
     } catch (e) {
       error = errText(e)
     } finally {
@@ -174,11 +196,20 @@
 
 <div class="page">
   <h1>Cloud import</h1>
-  <p class="sub">Pull your servers from a cloud provider and add them to your hosts. Credentials are only used to list servers.</p>
+  <p class="sub">
+    Pull your servers from a cloud provider and add them to your hosts. Credentials are only used to list servers.
+  </p>
 
   <div class="tabs-inline" role="tablist" aria-label="Provider">
     {#each PROVIDERS as p}
-      <button role="tab" class:on={provider === p.id} aria-selected={provider === p.id} onclick={() => switchProvider(p.id)}>{p.name}</button>
+      <button
+        role="tab"
+        class:on={provider === p.id}
+        aria-selected={provider === p.id}
+        onclick={() => switchProvider(p.id)}
+      >
+        {p.name}
+      </button>
     {/each}
   </div>
 
@@ -186,7 +217,10 @@
     <p class="muted blurb">{cur.blurb}</p>
     {#each cur.fields as f (provider + f.key)}
       <div class="field">
-        <label for="cl-{f.key}">{f.label}{#if f.optional} <span class="muted">(optional)</span>{/if}</label>
+        <label for="cl-{f.key}">
+          {f.label}{#if f.optional}
+            <span class="muted">(optional)</span>{/if}
+        </label>
         <input
           id="cl-{f.key}"
           class="input mono"
@@ -207,9 +241,12 @@
     {#if !vaultOk}
       <div class="row hintrow">
         <span class="hint grow">
-          {app.vault.exists ? 'The vault is locked.' : 'There is no vault yet.'} Unlock it to save credentials; otherwise they are used once and forgotten.
+          {app.vault.exists ? 'The vault is locked.' : 'There is no vault yet.'} Unlock it to save credentials; otherwise
+          they are used once and forgotten.
         </span>
-        <button class="btn sm" onclick={() => (app.vaultModal = true)}>{app.vault.exists ? 'Unlock vault' : 'Create vault'}</button>
+        <button class="btn sm" onclick={() => (app.vaultModal = true)}>
+          {app.vault.exists ? 'Unlock vault' : 'Create vault'}
+        </button>
       </div>
     {/if}
 
@@ -229,7 +266,13 @@
       <div class="empty">No servers were found.</div>
     {:else}
       <div class="toolbar">
-        <input class="input search" type="search" placeholder="Filter servers" aria-label="Filter servers" bind:value={query} />
+        <input
+          class="input search"
+          type="search"
+          placeholder="Filter servers"
+          aria-label="Filter servers"
+          bind:value={query}
+        />
         <span class="grow"></span>
         <span class="muted">{nPicked} selected</span>
       </div>
@@ -253,13 +296,31 @@
           <tbody>
             {#each rows as i (rkey(i))}
               <tr class:sel={picked[rkey(i)]}>
-                <td class="chk"><input type="checkbox" aria-label="Select {i.name || i.id}" checked={!!picked[rkey(i)]} onchange={(e) => toggleOne(i, e.currentTarget.checked)} /></td>
+                <td class="chk">
+                  <input
+                    type="checkbox"
+                    aria-label="Select {i.name || i.id}"
+                    checked={!!picked[rkey(i)]}
+                    onchange={(e) => toggleOne(i, e.currentTarget.checked)}
+                  />
+                </td>
                 <td class="strong">{i.name || i.id}</td>
                 <td class="mono">{i.address || '-'}</td>
                 <td class="mono muted">{i.private || ''}</td>
                 <td>{i.region}</td>
-                <td><span class="dot" class:ok={/^(active|running|poweredon)$/i.test(i.state)} class:err={/^(error|failed)$/i.test(i.state)} aria-hidden="true"></span> {i.state}</td>
-                <td>{#each tagText(i).slice(0, 4) as t}<span class="tag">{t}</span> {/each}{#if tagText(i).length > 4}<span class="muted">+{tagText(i).length - 4}</span>{/if}</td>
+                <td>
+                  <span
+                    class="dot"
+                    class:ok={/^(active|running|poweredon)$/i.test(i.state)}
+                    class:err={/^(error|failed)$/i.test(i.state)}
+                    aria-hidden="true"
+                  ></span>
+                  {i.state}
+                </td>
+                <td>
+                  {#each tagText(i).slice(0, 4) as t}<span class="tag">{t}</span>
+                  {/each}{#if tagText(i).length > 4}<span class="muted">+{tagText(i).length - 4}</span>{/if}
+                </td>
               </tr>
             {:else}
               <tr><td colspan="7" class="empty">No servers match "{query}".</td></tr>
@@ -272,7 +333,14 @@
         <div class="row top">
           <div class="field">
             <label for="cl-user">Default username</label>
-            <input id="cl-user" class="input mono" bind:value={username} autocomplete="off" spellcheck="false" style="width:180px" />
+            <input
+              id="cl-user"
+              class="input mono"
+              bind:value={username}
+              autocomplete="off"
+              spellcheck="false"
+              style="width:180px"
+            />
           </div>
           <div class="field">
             <label for="cl-group">Add to group</label>
@@ -288,7 +356,9 @@
         </div>
         <div class="hint">
           Hosts are added with SSH port 22 and automatic authentication. Servers already imported are skipped.
-          {#if missingAddr}<span class="warn"> {missingAddr} selected server{missingAddr === 1 ? ' has' : 's have'} no address and will be skipped.</span>{/if}
+          {#if missingAddr}<span class="warn">
+              {missingAddr} selected server{missingAddr === 1 ? ' has' : 's have'} no address and will be skipped.
+            </span>{/if}
         </div>
       </div>
     {/if}
@@ -296,28 +366,109 @@
 </div>
 
 <style>
-  .form { max-width: 560px; }
-  .blurb { margin: 0 0 12px; }
-  .check.dim { opacity: .7; }
-  .hintrow { margin: -2px 0 8px; align-items: center; }
-  .errbox { margin: 12px 0 0; }
-  .sec { font-size: 1.1em; font-weight: 600; margin: 24px 0 10px; }
-  .count { font-weight: 400; margin-left: 6px; }
-  .search { width: 260px; max-width: 100%; }
-  .tablewrap { border: 1px solid var(--outline); border-radius: var(--radius); overflow: auto; max-height: 52vh; background: var(--surface); }
-  table { width: 100%; border-collapse: collapse; }
-  th { position: sticky; top: 0; text-align: left; font-weight: 500; font-size: .88em; color: var(--secondary); padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--outline); white-space: nowrap; }
-  td { padding: 7px 12px; border-bottom: 1px solid var(--outline); }
-  tbody tr:last-child td { border-bottom: 0; }
-  tbody tr:hover { background: var(--surface-hover); }
-  tbody tr.sel { background: var(--surface-active); }
-  .chk { width: 34px; padding-right: 0; }
-  .strong { font-weight: 600; }
-  .imp { margin-top: 14px; }
-  .imp .field { margin-bottom: 6px; }
-  .go { align-self: flex-end; margin-bottom: 6px; }
-  .warn { color: var(--warning); }
-  .spin { width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; vertical-align: -2px; animation: spin .7s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2s; } }
+  .form {
+    max-width: 560px;
+  }
+  .blurb {
+    margin: 0 0 12px;
+  }
+  .check.dim {
+    opacity: 0.7;
+  }
+  .hintrow {
+    margin: -2px 0 8px;
+    align-items: center;
+  }
+  .errbox {
+    margin: 12px 0 0;
+  }
+  .sec {
+    font-size: 1.1em;
+    font-weight: 600;
+    margin: 24px 0 10px;
+  }
+  .count {
+    font-weight: 400;
+    margin-left: 6px;
+  }
+  .search {
+    width: 260px;
+    max-width: 100%;
+  }
+  .tablewrap {
+    border: 1px solid var(--outline);
+    border-radius: var(--radius);
+    overflow: auto;
+    max-height: 52vh;
+    background: var(--surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    text-align: left;
+    font-weight: 500;
+    font-size: 0.88em;
+    color: var(--secondary);
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--outline);
+    white-space: nowrap;
+  }
+  td {
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--outline);
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  tbody tr:hover {
+    background: var(--surface-hover);
+  }
+  tbody tr.sel {
+    background: var(--surface-active);
+  }
+  .chk {
+    width: 34px;
+    padding-right: 0;
+  }
+  .strong {
+    font-weight: 600;
+  }
+  .imp {
+    margin-top: 14px;
+  }
+  .imp .field {
+    margin-bottom: 6px;
+  }
+  .go {
+    align-self: flex-end;
+    margin-bottom: 6px;
+  }
+  .warn {
+    color: var(--warning);
+  }
+  .spin {
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    vertical-align: -2px;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spin {
+      animation-duration: 2s;
+    }
+  }
 </style>

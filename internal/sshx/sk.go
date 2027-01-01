@@ -66,14 +66,6 @@ func skPublicKey(alg, application string, raw []byte) (ssh.PublicKey, error) {
 	return ssh.ParsePublicKey(w)
 }
 
-// skAlg maps a stored key to the fido algorithm name.
-func skAlgOf(typ string) string {
-	if typ == skECDSA {
-		return fido.AlgECDSA
-	}
-	return fido.AlgEd25519
-}
-
 // vaultKeyFromSK describes a security-key credential as a vault.Key.
 func vaultKeyFromSK(name string, pub ssh.PublicKey, alg, application string, handle []byte, flags byte) vault.Key {
 	typ := "sk-ed25519"

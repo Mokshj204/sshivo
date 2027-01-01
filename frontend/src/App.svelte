@@ -93,10 +93,35 @@
 <Toasts />
 
 <style>
-  .shell { display: flex; flex-direction: column; height: 100%; }
-  .shell.vertical { flex-direction: row; }
-  .content { flex: 1; min-width: 0; min-height: 0; position: relative; }
-  .layer { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
-  .layer.show { visibility: visible; pointer-events: auto; }
-  .boot { height: 100%; display: flex; align-items: center; justify-content: center; padding: 30px; }
+  .shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .shell.vertical {
+    flex-direction: row;
+  }
+  .content {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .layer.show {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .boot {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+  }
 </style>

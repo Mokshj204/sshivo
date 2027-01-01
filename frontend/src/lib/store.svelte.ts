@@ -4,12 +4,27 @@ import { OnFileDrop } from '../../wailsjs/runtime/runtime'
 import { applyFonts, applyTheme, loadTheme } from './theme'
 import type {
   DropPlan,
-  FontFile, ForwardState, Group, Host, HostIssue, KeyInfo, Leaf, PaneNode, PaneSpec, Prompt, Settings, Snippet,
-  Tab, TermTab, Theme, ThemeInfo, Transfer, VaultStatus,
+  FontFile,
+  ForwardState,
+  Group,
+  Host,
+  HostIssue,
+  KeyInfo,
+  Leaf,
+  PaneNode,
+  PaneSpec,
+  Prompt,
+  Settings,
+  Snippet,
+  Tab,
+  TermTab,
+  Theme,
+  ThemeInfo,
+  Transfer,
+  VaultStatus,
 } from './types'
 
-export type Section =
-  | 'hosts' | 'keys' | 'snippets' | 'forwards' | 'known' | 'cloud' | 'themes' | 'settings'
+export type Section = 'hosts' | 'keys' | 'snippets' | 'forwards' | 'known' | 'cloud' | 'themes' | 'settings'
 
 export interface DropState {
   plan: DropPlan
@@ -157,9 +172,12 @@ export async function saveSettings(patch: Partial<Settings>) {
 export function toast(text: string, kind: Toast['kind'] = 'info') {
   const id = seq++
   app.toasts.push({ id, text, kind })
-  setTimeout(() => {
-    app.toasts = app.toasts.filter((t) => t.id !== id)
-  }, kind === 'error' ? 7000 : 3500)
+  setTimeout(
+    () => {
+      app.toasts = app.toasts.filter((t) => t.id !== id)
+    },
+    kind === 'error' ? 7000 : 3500,
+  )
 }
 
 export function confirmDialog(title: string, message = '', okLabel = 'OK', danger = false): Promise<boolean> {

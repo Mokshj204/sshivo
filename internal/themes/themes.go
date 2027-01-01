@@ -13,7 +13,6 @@ import (
 	"regexp"
 	"sort"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/fsnotify/fsnotify"
@@ -99,10 +98,7 @@ var darkANSI = []string{"#2b2930", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "
 var lightANSI = []string{"#2b2823", "#c9304a", "#3f7d20", "#a16207", "#2563eb", "#7e3ac1", "#0e7490", "#8d8679",
 	"#5d574d", "#e0405c", "#52a02a", "#c27c0e", "#3b82f6", "#9d57e0", "#0891b2", "#b8b1a4"}
 
-type Manager struct {
-	mu     sync.Mutex
-	onEdit func()
-}
+type Manager struct{}
 
 func New() *Manager { return &Manager{} }
 
@@ -459,7 +455,7 @@ func (m *Manager) Watch(fn func()) {
 					t.Stop()
 				}
 				t = time.AfterFunc(250*time.Millisecond, fn)
-			case <-w.Errors:
+			case <-w.Errors: //nolint:errcheck // keep watching
 			}
 		}
 	}()

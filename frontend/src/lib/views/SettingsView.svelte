@@ -76,7 +76,12 @@
     <h3>Tabs</h3>
     <div class="layouts" role="radiogroup" aria-label="Tab layout">
       <label class="lay" class:on={s.tabLayout !== 'vertical'}>
-        <input type="radio" name="layout" checked={s.tabLayout !== 'vertical'} onchange={() => save({ tabLayout: 'horizontal' })} />
+        <input
+          type="radio"
+          name="layout"
+          checked={s.tabLayout !== 'vertical'}
+          onchange={() => save({ tabLayout: 'horizontal' })}
+        />
         <span class="mock h" aria-hidden="true">
           <span class="mbar"><i class="t on"></i><i class="t"></i><i class="t"></i></span>
           <span class="mbody"></span>
@@ -85,7 +90,12 @@
         <span class="muted lhint">Tabs run along the top, like a browser.</span>
       </label>
       <label class="lay" class:on={s.tabLayout === 'vertical'}>
-        <input type="radio" name="layout" checked={s.tabLayout === 'vertical'} onchange={() => save({ tabLayout: 'vertical' })} />
+        <input
+          type="radio"
+          name="layout"
+          checked={s.tabLayout === 'vertical'}
+          onchange={() => save({ tabLayout: 'vertical' })}
+        />
         <span class="mock v" aria-hidden="true">
           <span class="mside"><i class="t on"></i><i class="t"></i><i class="t"></i></span>
           <span class="mbody"></span>
@@ -111,7 +121,6 @@
         />
       </div>
     {/if}
-
   </section>
 
   <!-- ===================== Terminal ===================== -->
@@ -120,17 +129,40 @@
     <div class="grid">
       <div class="field">
         <label for="st-fs">Font size</label>
-        <input id="st-fs" class="input" type="number" min="8" max="32" step="1" value={s.termFontSize} onchange={num('termFontSize', 8, 32, { fallback: 14 })} />
+        <input
+          id="st-fs"
+          class="input"
+          type="number"
+          min="8"
+          max="32"
+          step="1"
+          value={s.termFontSize}
+          onchange={num('termFontSize', 8, 32, { fallback: 14 })}
+        />
         <span class="hint">8 to 32. Change the font itself under Themes &amp; fonts.</span>
       </div>
       <div class="field">
         <label for="st-lh">Line height</label>
-        <input id="st-lh" class="input" type="number" min="1" max="2" step="0.05" value={s.lineHeight} onchange={num('lineHeight', 1, 2, { float: true, fallback: 1.15 })} />
+        <input
+          id="st-lh"
+          class="input"
+          type="number"
+          min="1"
+          max="2"
+          step="0.05"
+          value={s.lineHeight}
+          onchange={num('lineHeight', 1, 2, { float: true, fallback: 1.15 })}
+        />
         <span class="hint">1.0 to 2.0</span>
       </div>
       <div class="field">
         <label for="st-cs">Cursor</label>
-        <select id="st-cs" class="input" value={s.cursorStyle} onchange={(e) => save({ cursorStyle: e.currentTarget.value as Settings['cursorStyle'] })}>
+        <select
+          id="st-cs"
+          class="input"
+          value={s.cursorStyle}
+          onchange={(e) => save({ cursorStyle: e.currentTarget.value as Settings['cursorStyle'] })}
+        >
           <option value="bar">Bar</option>
           <option value="block">Block</option>
           <option value="underline">Underline</option>
@@ -138,24 +170,63 @@
       </div>
       <div class="field">
         <label for="st-sb">Scrollback lines</label>
-        <input id="st-sb" class="input" type="number" min="500" max="200000" step="500" value={s.scrollback} onchange={num('scrollback', 500, 200000, { fallback: 10000 })} />
+        <input
+          id="st-sb"
+          class="input"
+          type="number"
+          min="500"
+          max="200000"
+          step="500"
+          value={s.scrollback}
+          onchange={num('scrollback', 500, 200000, { fallback: 10000 })}
+        />
         <span class="hint">500 to 200,000. More lines use more memory.</span>
       </div>
       <div class="field">
         <label for="st-sh">Default shell</label>
-        <select id="st-sh" class="input" value={s.defaultShell ?? ''} onchange={(e) => save({ defaultShell: e.currentTarget.value })}>
+        <select
+          id="st-sh"
+          class="input"
+          value={s.defaultShell ?? ''}
+          onchange={(e) => save({ defaultShell: e.currentTarget.value })}
+        >
           <option value="">Default</option>
           {#each shells as sh}<option value={sh.id}>{sh.name}</option>{/each}
-          {#if s.defaultShell && !shells.some((x) => x.id === s.defaultShell)}<option value={s.defaultShell}>{s.defaultShell} (not found)</option>{/if}
+          {#if s.defaultShell && !shells.some((x) => x.id === s.defaultShell)}<option value={s.defaultShell}>
+              {s.defaultShell} (not found)
+            </option>{/if}
         </select>
         <span class="hint">Used for new local terminals.</span>
       </div>
     </div>
-    <label class="check"><input type="checkbox" checked={s.cursorBlink} onchange={(e) => save({ cursorBlink: e.currentTarget.checked })} /> Blinking cursor</label>
-    <label class="check"><input type="checkbox" checked={s.copyOnSelect} onchange={(e) => save({ copyOnSelect: e.currentTarget.checked })} /> Copy text automatically when selected</label>
-    <label class="check"><input type="checkbox" checked={s.rightClickPaste} onchange={(e) => save({ rightClickPaste: e.currentTarget.checked })} /> Right-click pastes (otherwise opens a menu)</label>
-    <label class="check"><input type="checkbox" checked={s.gpuRendering} onchange={(e) => save({ gpuRendering: e.currentTarget.checked })} /> GPU-accelerated rendering</label>
-    <div class="hint" style="margin-left:26px;margin-top:-4px">Turn this off if text looks glitchy or the terminal is blank. Applies to terminals opened afterwards.</div>
+    <label class="check">
+      <input type="checkbox" checked={s.cursorBlink} onchange={(e) => save({ cursorBlink: e.currentTarget.checked })} /> Blinking
+      cursor
+    </label>
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={s.copyOnSelect}
+        onchange={(e) => save({ copyOnSelect: e.currentTarget.checked })}
+      /> Copy text automatically when selected
+    </label>
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={s.rightClickPaste}
+        onchange={(e) => save({ rightClickPaste: e.currentTarget.checked })}
+      /> Right-click pastes (otherwise opens a menu)
+    </label>
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={s.gpuRendering}
+        onchange={(e) => save({ gpuRendering: e.currentTarget.checked })}
+      /> GPU-accelerated rendering
+    </label>
+    <div class="hint" style="margin-left:26px;margin-top:-4px">
+      Turn this off if text looks glitchy or the terminal is blank. Applies to terminals opened afterwards.
+    </div>
   </section>
 
   <!-- ===================== Connection ===================== -->
@@ -164,31 +235,80 @@
     <div class="grid">
       <div class="field">
         <label for="st-ka">Keep-alive interval (seconds)</label>
-        <input id="st-ka" class="input" type="number" min="0" max="3600" step="5" value={s.keepAlive} onchange={num('keepAlive', 0, 3600, { fallback: 30 })} />
+        <input
+          id="st-ka"
+          class="input"
+          type="number"
+          min="0"
+          max="3600"
+          step="5"
+          value={s.keepAlive}
+          onchange={num('keepAlive', 0, 3600, { fallback: 30 })}
+        />
         <span class="hint">Sends a heartbeat so idle sessions stay open. 0 turns it off.</span>
       </div>
       <div class="field">
         <label for="st-rm">Maximum reconnect attempts</label>
-        <input id="st-rm" class="input" type="number" min="1" max="100" step="1" value={s.reconnectMax} onchange={num('reconnectMax', 1, 100, { fallback: 5 })} disabled={!s.autoReconnect} />
+        <input
+          id="st-rm"
+          class="input"
+          type="number"
+          min="1"
+          max="100"
+          step="1"
+          value={s.reconnectMax}
+          onchange={num('reconnectMax', 1, 100, { fallback: 5 })}
+          disabled={!s.autoReconnect}
+        />
         <span class="hint">Before giving up on a dropped connection.</span>
       </div>
     </div>
-    <label class="check"><input type="checkbox" checked={s.autoReconnect} onchange={(e) => save({ autoReconnect: e.currentTarget.checked })} /> Reconnect automatically when a session drops</label>
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={s.autoReconnect}
+        onchange={(e) => save({ autoReconnect: e.currentTarget.checked })}
+      /> Reconnect automatically when a session drops
+    </label>
   </section>
 
   <!-- ===================== Privacy ===================== -->
   <section class="card">
     <h3>Privacy &amp; security</h3>
-    <label class="check"><input type="checkbox" checked={s.logSessions} onchange={(e) => save({ logSessions: e.currentTarget.checked })} /> Save a log of each terminal session</label>
-    <div class="hint" style="margin:-4px 0 8px 26px">Logs contain everything shown in the terminal, including anything sensitive that gets printed.</div>
-    <div style="margin:0 0 14px 26px"><button class="btn sm" onclick={() => open(() => api.OpenLogsFolder())}>Open logs folder</button></div>
+    <label class="check">
+      <input type="checkbox" checked={s.logSessions} onchange={(e) => save({ logSessions: e.currentTarget.checked })} /> Save
+      a log of each terminal session
+    </label>
+    <div class="hint" style="margin:-4px 0 8px 26px">
+      Logs contain everything shown in the terminal, including anything sensitive that gets printed.
+    </div>
+    <div style="margin:0 0 14px 26px">
+      <button class="btn sm" onclick={() => open(() => api.OpenLogsFolder())}>Open logs folder</button>
+    </div>
 
-    <label class="check"><input type="checkbox" checked={s.rememberVault} onchange={(e) => save({ rememberVault: e.currentTarget.checked })} /> Remember the vault on this computer</label>
-    <div class="hint" style="margin:-4px 0 8px 26px">Unlocks the vault automatically using your OS login. Manage the vault itself under Keys &amp; vault.</div>
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={s.rememberVault}
+        onchange={(e) => save({ rememberVault: e.currentTarget.checked })}
+      /> Remember the vault on this computer
+    </label>
+    <div class="hint" style="margin:-4px 0 8px 26px">
+      Unlocks the vault automatically using your OS login. Manage the vault itself under Keys &amp; vault.
+    </div>
 
     <div class="field" style="max-width:300px;margin-top:10px">
       <label for="st-al">Lock the vault after (minutes of inactivity)</label>
-      <input id="st-al" class="input" type="number" min="0" max="1440" step="1" value={s.autoLockMinutes} onchange={num('autoLockMinutes', 0, 1440, { fallback: 0 })} />
+      <input
+        id="st-al"
+        class="input"
+        type="number"
+        min="0"
+        max="1440"
+        step="1"
+        value={s.autoLockMinutes}
+        onchange={num('autoLockMinutes', 0, 1440, { fallback: 0 })}
+      />
       <span class="hint">0 means never lock automatically.</span>
     </div>
   </section>
@@ -196,7 +316,13 @@
   <!-- ===================== Files ===================== -->
   <section class="card">
     <h3>Files</h3>
-    <label class="check"><input type="checkbox" checked={s.showHiddenFiles} onchange={(e) => save({ showHiddenFiles: e.currentTarget.checked })} /> Show hidden files (names starting with a dot) in the file manager</label>
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={s.showHiddenFiles}
+        onchange={(e) => save({ showHiddenFiles: e.currentTarget.checked })}
+      /> Show hidden files (names starting with a dot) in the file manager
+    </label>
   </section>
 
   <!-- ===================== About ===================== -->
@@ -217,7 +343,9 @@
       <tbody>
         {#each SHORTCUTS as [k, d]}
           <tr>
-            <td>{#each k.split('+') as part, i}{#if i}<span class="plus">+</span>{/if}<kbd>{part}</kbd>{/each}</td>
+            <td>
+              {#each k.split('+') as part, i}{#if i}<span class="plus">+</span>{/if}<kbd>{part}</kbd>{/each}
+            </td>
             <td>{d}</td>
           </tr>
         {/each}
@@ -227,50 +355,222 @@
 </div>
 
 <style>
-  .card { margin-bottom: 14px; max-width: 820px; }
-  .card h3 { margin: 0 0 12px; font-size: 1.05em; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 18px; }
-  .grid .input { max-width: 100%; }
-  .hint { display: block; }
-  input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
+  .card {
+    margin-bottom: 14px;
+    max-width: 820px;
+  }
+  .card h3 {
+    margin: 0 0 12px;
+    font-size: 1.05em;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0 18px;
+  }
+  .grid .input {
+    max-width: 100%;
+  }
+  .hint {
+    display: block;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--accent);
+  }
 
-  .layouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  @media (max-width: 640px) { .layouts { grid-template-columns: 1fr; } }
-  .lay { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 2px solid var(--outline); border-radius: var(--radius); cursor: pointer; }
-  .lay:hover { background: var(--surface-hover); }
-  .lay.on { border-color: var(--accent); background: var(--surface-active); }
-  .lay:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .lay input { position: absolute; opacity: 0; pointer-events: none; }
-  .lname { font-weight: 600; margin-top: 6px; }
-  .lname::after { content: ''; }
-  .lay.on .lname::before { content: '\2713\00a0'; color: var(--accent); }
-  .lhint { font-size: .88em; }
+  .layouts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 640px) {
+    .layouts {
+      grid-template-columns: 1fr;
+    }
+  }
+  .lay {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px;
+    border: 2px solid var(--outline);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .lay:hover {
+    background: var(--surface-hover);
+  }
+  .lay.on {
+    border-color: var(--accent);
+    background: var(--surface-active);
+  }
+  .lay:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .lay input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .lname {
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .lname::after {
+    content: '';
+  }
+  .lay.on .lname::before {
+    content: '\2713\00a0';
+    color: var(--accent);
+  }
+  .lhint {
+    font-size: 0.88em;
+  }
 
-  .mock { display: flex; height: 96px; border: 1px solid var(--outline); border-radius: var(--radius-sm); background: var(--window); overflow: hidden; }
-  .mock.h { flex-direction: column; }
-  .mock .mbody { flex: 1; margin: 6px; border-radius: 3px; background: var(--panel); border: 1px solid var(--outline); position: relative; }
-  .mock .mbody::before, .mock .mbody::after { content: ''; position: absolute; left: 8px; height: 4px; border-radius: 2px; background: var(--dim); opacity: .6; }
-  .mock .mbody::before { top: 9px; width: 45%; }
-  .mock .mbody::after { top: 19px; width: 30%; background: var(--accent); opacity: .9; }
-  .mbar { display: flex; gap: 4px; padding: 6px 6px 0; background: var(--panel); border-bottom: 1px solid var(--outline); }
-  .mbar .t { display: block; width: 44px; height: 14px; border-radius: 4px 4px 0 0; background: var(--surface); }
-  .mbar .t.on { background: var(--window); border: 1px solid var(--outline); border-bottom: 0; box-shadow: inset 0 2px 0 var(--accent); }
-  .mside { width: 38%; flex: none; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--panel); border-right: 1px solid var(--outline); }
-  .mside .t { display: block; height: 14px; border-radius: 4px; background: var(--surface); }
-  .mside .t.on { background: var(--surface-active); }
+  .mock {
+    display: flex;
+    height: 96px;
+    border: 1px solid var(--outline);
+    border-radius: var(--radius-sm);
+    background: var(--window);
+    overflow: hidden;
+  }
+  .mock.h {
+    flex-direction: column;
+  }
+  .mock .mbody {
+    flex: 1;
+    margin: 6px;
+    border-radius: 3px;
+    background: var(--panel);
+    border: 1px solid var(--outline);
+    position: relative;
+  }
+  .mock .mbody::before,
+  .mock .mbody::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--dim);
+    opacity: 0.6;
+  }
+  .mock .mbody::before {
+    top: 9px;
+    width: 45%;
+  }
+  .mock .mbody::after {
+    top: 19px;
+    width: 30%;
+    background: var(--accent);
+    opacity: 0.9;
+  }
+  .mbar {
+    display: flex;
+    gap: 4px;
+    padding: 6px 6px 0;
+    background: var(--panel);
+    border-bottom: 1px solid var(--outline);
+  }
+  .mbar .t {
+    display: block;
+    width: 44px;
+    height: 14px;
+    border-radius: 4px 4px 0 0;
+    background: var(--surface);
+  }
+  .mbar .t.on {
+    background: var(--window);
+    border: 1px solid var(--outline);
+    border-bottom: 0;
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+  .mside {
+    width: 38%;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    background: var(--panel);
+    border-right: 1px solid var(--outline);
+  }
+  .mside .t {
+    display: block;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .mside .t.on {
+    background: var(--surface-active);
+  }
 
-  .range { width: 100%; accent-color: var(--accent); }
+  .range {
+    width: 100%;
+    accent-color: var(--accent);
+  }
 
-  .about { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; margin: 0 0 16px; align-items: center; }
-  .about dt { color: var(--secondary); }
-  .about dd { margin: 0; }
-  .datadir { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .datadir .path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  .kh { margin: 4px 0 8px; font-size: .95em; color: var(--secondary); }
-  .keys { border-collapse: collapse; width: 100%; max-width: 520px; }
-  .keys td { padding: 5px 0; border-bottom: 1px solid var(--outline); }
-  .keys td:first-child { width: 220px; white-space: nowrap; }
-  .keys tr:last-child td { border-bottom: 0; }
-  kbd { font-family: var(--font-term); font-size: .85em; padding: 1px 6px; border: 1px solid var(--outline); border-bottom-width: 2px; border-radius: 4px; background: var(--panel); }
-  .plus { margin: 0 4px; color: var(--dim); }
+  .about {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 8px 12px;
+    margin: 0 0 16px;
+    align-items: center;
+  }
+  .about dt {
+    color: var(--secondary);
+  }
+  .about dd {
+    margin: 0;
+  }
+  .datadir {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .datadir .path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .kh {
+    margin: 4px 0 8px;
+    font-size: 0.95em;
+    color: var(--secondary);
+  }
+  .keys {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 520px;
+  }
+  .keys td {
+    padding: 5px 0;
+    border-bottom: 1px solid var(--outline);
+  }
+  .keys td:first-child {
+    width: 220px;
+    white-space: nowrap;
+  }
+  .keys tr:last-child td {
+    border-bottom: 0;
+  }
+  kbd {
+    font-family: var(--font-term);
+    font-size: 0.85em;
+    padding: 1px 6px;
+    border: 1px solid var(--outline);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--panel);
+  }
+  .plus {
+    margin: 0 4px;
+    color: var(--dim);
+  }
 </style>

@@ -27,7 +27,14 @@
 {#if app.dialog}
   {@const d = app.dialog}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="modal-back" style="z-index:260" onkeydown={(e) => { if (e.key === 'Escape') done(d.kind === 'confirm' ? false : null); if (e.key === 'Enter' && d.kind === 'input') done(text) }}>
+  <div
+    class="modal-back"
+    style="z-index:260"
+    onkeydown={(e) => {
+      if (e.key === 'Escape') done(d.kind === 'confirm' ? false : null)
+      if (e.key === 'Enter' && d.kind === 'input') done(text)
+    }}
+  >
     <div class="modal" style="width:min(440px,calc(100vw - 40px))" use:focus>
       <header>{d.title}</header>
       <div class="body">
@@ -39,7 +46,9 @@
       <footer>
         <button class="btn" onclick={() => done(d.kind === 'confirm' ? false : null)}>Cancel</button>
         {#if d.kind === 'confirm'}
-          <button class="btn primary" class:danger={d.danger} class:fill={d.danger} onclick={() => done(true)}>{d.okLabel ?? 'OK'}</button>
+          <button class="btn primary" class:danger={d.danger} class:fill={d.danger} onclick={() => done(true)}>
+            {d.okLabel ?? 'OK'}
+          </button>
         {:else}
           <button class="btn primary" onclick={() => done(text)}>{d.okLabel ?? 'OK'}</button>
         {/if}

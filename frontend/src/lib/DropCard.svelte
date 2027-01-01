@@ -4,7 +4,13 @@
 
   const d = $derived(app.drop)
   const items = $derived(d ? app.transfers.filter((t) => d.ids.includes(t.id)) : [])
-  const finished = $derived(!!d && d.phase === 'running' && d.ids.length > 0 && items.length === d.ids.length && items.every((t) => ['done', 'error', 'cancelled'].includes(t.state)))
+  const finished = $derived(
+    !!d &&
+      d.phase === 'running' &&
+      d.ids.length > 0 &&
+      items.length === d.ids.length &&
+      items.every((t) => ['done', 'error', 'cancelled'].includes(t.state)),
+  )
   const failed = $derived(items.filter((t) => t.state === 'error' || t.state === 'cancelled'))
   const done = $derived(items.reduce((n, t) => n + t.done, 0))
   const total = $derived(items.reduce((n, t) => n + t.total, 0))
@@ -41,26 +47,49 @@
 {#if d}
   <div class="card drop" role="status" aria-live="polite">
     <div class="head">
-      <b>{d.phase === 'confirm' ? 'Upload to ' : finished ? (failed.length ? 'Upload finished with problems' : 'Uploaded to ') : 'Uploading to '}{d.plan.host}</b>
+      <b>
+        {d.phase === 'confirm'
+          ? 'Upload to '
+          : finished
+            ? failed.length
+              ? 'Upload finished with problems'
+              : 'Uploaded to '
+            : 'Uploading to '}{d.plan.host}
+      </b>
       <button class="x" onclick={close} aria-label="Dismiss">✕</button>
     </div>
-    <div class="names muted">{d.plan.names.slice(0, 3).join(', ')}{d.plan.names.length > 3 ? ` and ${d.plan.names.length - 3} more` : ''}</div>
+    <div class="names muted">
+      {d.plan.names.slice(0, 3).join(', ')}{d.plan.names.length > 3 ? ` and ${d.plan.names.length - 3} more` : ''}
+    </div>
 
     {#if d.phase === 'confirm'}
       <label class="lbl" for="drop-dest">Destination folder · {source[d.plan.source]}</label>
-      <input id="drop-dest" class="input mono" bind:value={d.dest} oninput={refreshDropCommand} onkeydown={(e) => e.key === 'Enter' && startDrop()} spellcheck="false" />
+      <input
+        id="drop-dest"
+        class="input mono"
+        bind:value={d.dest}
+        oninput={refreshDropCommand}
+        onkeydown={(e) => e.key === 'Enter' && startDrop()}
+        spellcheck="false"
+      />
     {:else}
       <div class="dest mono">{d.dest}</div>
       {#if items.length}
         <div class="bar"><i style:width="{pct(done, total)}%"></i></div>
         {#each items as t (t.id)}
-          <div class="row2"><span class="nm">{t.name}</span><span class:err={t.state === 'error'} class="muted">{t.state === 'error' ? t.error : t.state === 'running' ? pct(t.done, t.total) + '%' : t.state}</span></div>
+          <div class="row2">
+            <span class="nm">{t.name}</span><span class:err={t.state === 'error'} class="muted">
+              {t.state === 'error' ? t.error : t.state === 'running' ? pct(t.done, t.total) + '%' : t.state}
+            </span>
+          </div>
         {/each}
       {/if}
     {/if}
     {#if d.error}<div class="err selectable">{d.error}</div>{/if}
 
-    <button class="link" onclick={() => (showCmd = !showCmd)}>{showCmd ? 'Hide' : 'Show'} the equivalent scp command</button>
+    <button class="link" onclick={() => (showCmd = !showCmd)}>
+      {showCmd ? 'Hide' : 'Show'} the equivalent scp command
+    </button>
     {#if showCmd}
       <div class="cmd mono selectable">{d.command}</div>
       <button class="btn sm" onclick={copyCmd}>Copy command</button>
@@ -81,16 +110,81 @@
 {/if}
 
 <style>
-  .drop { position: fixed; left: 16px; bottom: 16px; width: 360px; z-index: 150; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 10px 30px var(--shadow); }
-  .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .x { background: none; border: 0; color: var(--dim); cursor: pointer; }
-  .names, .dest { word-break: break-all; font-size: .9em; }
-  .lbl { font-size: .85em; color: var(--secondary); }
-  .bar { height: 6px; background: var(--panel); border-radius: 3px; overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--accent); transition: width .15s linear; }
-  .row2 { display: flex; justify-content: space-between; gap: 10px; font-size: .88em; }
-  .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .link { align-self: flex-start; background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; font-size: .88em; }
-  .cmd { background: var(--panel); border-radius: var(--radius-sm); padding: 8px 10px; font-size: .85em; word-break: break-all; }
-  .foot { display: flex; justify-content: flex-end; gap: 8px; }
+  .drop {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    width: 360px;
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 10px 30px var(--shadow);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .x {
+    background: none;
+    border: 0;
+    color: var(--dim);
+    cursor: pointer;
+  }
+  .names,
+  .dest {
+    word-break: break-all;
+    font-size: 0.9em;
+  }
+  .lbl {
+    font-size: 0.85em;
+    color: var(--secondary);
+  }
+  .bar {
+    height: 6px;
+    background: var(--panel);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.15s linear;
+  }
+  .row2 {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.88em;
+  }
+  .nm {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .link {
+    align-self: flex-start;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--accent);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.88em;
+  }
+  .cmd {
+    background: var(--panel);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+  .foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
 </style>

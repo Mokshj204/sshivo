@@ -18,7 +18,13 @@
     for (const host of app.hosts) {
       for (const fwd of host.forwards ?? []) {
         const st = app.forwards.find((f) => f.hostId === host.id && f.forwardId === fwd.id)
-        out.push({ host, fwd, state: st?.state ?? 'stopped', message: st?.message ?? '', connections: st?.connections ?? 0 })
+        out.push({
+          host,
+          fwd,
+          state: st?.state ?? 'stopped',
+          message: st?.message ?? '',
+          connections: st?.connections ?? 0,
+        })
       }
     }
     return out.sort((a, b) => a.host.label.localeCompare(b.host.label) || a.fwd.bindPort - b.fwd.bindPort)
@@ -32,7 +38,8 @@
     reconnecting: 'Reconnecting',
     error: 'Error',
   }
-  const dotClass = (s: string) => (s === 'active' ? 'ok' : s === 'error' ? 'err' : s === 'connecting' || s === 'reconnecting' ? 'wait' : '')
+  const dotClass = (s: string) =>
+    s === 'active' ? 'ok' : s === 'error' ? 'err' : s === 'connecting' || s === 'reconnecting' ? 'wait' : ''
 
   const bind = (f: Forward) => `${f.bindHost || '127.0.0.1'}:${f.bindPort}`
   const dest = (f: Forward) => (f.type === 'dynamic' ? 'SOCKS5 proxy' : `${f.destHost}:${f.destPort}`)
@@ -63,10 +70,28 @@
   let addOpen = $state(false)
   let busyAdd = $state(false)
   let err = $state('')
-  let form = $state({ hostId: '', type: 'local' as Forward['type'], label: '', bindHost: '127.0.0.1', bindPort: '', destHost: 'localhost', destPort: '', autoStart: false })
+  let form = $state({
+    hostId: '',
+    type: 'local' as Forward['type'],
+    label: '',
+    bindHost: '127.0.0.1',
+    bindPort: '',
+    destHost: 'localhost',
+    destPort: '',
+    autoStart: false,
+  })
 
   function openAdd() {
-    form = { hostId: sshHosts[0]?.id ?? '', type: 'local', label: '', bindHost: '127.0.0.1', bindPort: '', destHost: 'localhost', destPort: '', autoStart: false }
+    form = {
+      hostId: sshHosts[0]?.id ?? '',
+      type: 'local',
+      label: '',
+      bindHost: '127.0.0.1',
+      bindPort: '',
+      destHost: 'localhost',
+      destPort: '',
+      autoStart: false,
+    }
     err = ''
     addOpen = true
   }
@@ -90,7 +115,14 @@
       if (!validPort(form.destPort)) return void (err = 'Enter a destination port between 1 and 65535.')
     }
     const bp = +form.bindPort
-    if ((host.forwards ?? []).some((f) => f.bindPort === bp && (f.bindHost || '127.0.0.1') === (form.bindHost.trim() || '127.0.0.1') && f.type === form.type))
+    if (
+      (host.forwards ?? []).some(
+        (f) =>
+          f.bindPort === bp &&
+          (f.bindHost || '127.0.0.1') === (form.bindHost.trim() || '127.0.0.1') &&
+          f.type === form.type,
+      )
+    )
       return void (err = 'This host already has a forward listening on that port.')
     const fwd: Forward = {
       id: uid(),
@@ -137,7 +169,9 @@
 
 <div class="page">
   <h1>Port forwarding</h1>
-  <p class="sub">Tunnel traffic through your SSH hosts. Forwards belong to a host and are started here or from its connection.</p>
+  <p class="sub">
+    Tunnel traffic through your SSH hosts. Forwards belong to a host and are started here or from its connection.
+  </p>
 
   <div class="toolbar">
     <button class="btn primary" onclick={openAdd} disabled={!sshHosts.length}>Add forward</button>
@@ -147,13 +181,19 @@
   {#if !rows.length}
     <div class="empty">
       <div style="font-size:1.1em;color:var(--secondary)">No port forwards yet</div>
-      <p>Forward a local port to a service behind your server, expose a local port on the server, or run a SOCKS proxy.</p>
+      <p>
+        Forward a local port to a service behind your server, expose a local port on the server, or run a SOCKS proxy.
+      </p>
     </div>
   {:else}
     <div class="tablewrap">
       <table>
         <thead>
-          <tr><th>Host</th><th>Type</th><th>Listen</th><th>Destination</th><th>Status</th><th><span class="sr">Actions</span></th></tr>
+          <tr>
+            <th>Host</th><th>Type</th><th>Listen</th><th>Destination</th><th>Status</th><th>
+              <span class="sr">Actions</span>
+            </th>
+          </tr>
         </thead>
         <tbody>
           {#each rows as r (r.host.id + r.fwd.id)}
@@ -177,7 +217,12 @@
                 {#if r.message && r.state !== 'active'}<div class="err small selectable">{r.message}</div>{/if}
               </td>
               <td class="act">
-                <button class="btn sm" class:primary={!running} disabled={busy[r.host.id + r.fwd.id]} onclick={() => toggle(r)}>
+                <button
+                  class="btn sm"
+                  class:primary={!running}
+                  disabled={busy[r.host.id + r.fwd.id]}
+                  onclick={() => toggle(r)}
+                >
                   {running ? 'Stop' : 'Start'}
                 </button>
                 <button class="btn sm ghost" onclick={() => editHost(r.host)}>Edit host</button>
@@ -204,7 +249,12 @@
         </div>
         <div class="field">
           <label for="fw-type">Type</label>
-          <select id="fw-type" class="input" value={form.type} onchange={(e) => pickType(e.currentTarget.value as Forward['type'])}>
+          <select
+            id="fw-type"
+            class="input"
+            value={form.type}
+            onchange={(e) => pickType(e.currentTarget.value as Forward['type'])}
+          >
             <option value="local">Local - listen here, connect from the server</option>
             <option value="remote">Remote - listen on the server, connect from here</option>
             <option value="dynamic">Dynamic - SOCKS5 proxy on this computer</option>
@@ -212,7 +262,13 @@
         </div>
         <div class="field">
           <label for="fw-label">Label (optional)</label>
-          <input id="fw-label" class="input" bind:value={form.label} placeholder="e.g. Staging database" autocomplete="off" />
+          <input
+            id="fw-label"
+            class="input"
+            bind:value={form.label}
+            placeholder="e.g. Staging database"
+            autocomplete="off"
+          />
         </div>
         <div class="row top">
           <div class="field grow">
@@ -221,22 +277,42 @@
           </div>
           <div class="field" style="width:110px">
             <label for="fw-bp">Listen port</label>
-            <input id="fw-bp" class="input mono" inputmode="numeric" bind:value={form.bindPort} placeholder={form.type === 'dynamic' ? '1080' : '8080'} autocomplete="off" />
+            <input
+              id="fw-bp"
+              class="input mono"
+              inputmode="numeric"
+              bind:value={form.bindPort}
+              placeholder={form.type === 'dynamic' ? '1080' : '8080'}
+              autocomplete="off"
+            />
           </div>
         </div>
         {#if form.type !== 'dynamic'}
           <div class="row top">
             <div class="field grow">
-              <label for="fw-dh">{form.type === 'remote' ? 'Destination (reachable from this computer)' : 'Destination (as seen from the server)'}</label>
+              <label for="fw-dh">
+                {form.type === 'remote'
+                  ? 'Destination (reachable from this computer)'
+                  : 'Destination (as seen from the server)'}
+              </label>
               <input id="fw-dh" class="input mono" bind:value={form.destHost} spellcheck="false" autocomplete="off" />
             </div>
             <div class="field" style="width:110px">
               <label for="fw-dp">Port</label>
-              <input id="fw-dp" class="input mono" inputmode="numeric" bind:value={form.destPort} placeholder="5432" autocomplete="off" />
+              <input
+                id="fw-dp"
+                class="input mono"
+                inputmode="numeric"
+                bind:value={form.destPort}
+                placeholder="5432"
+                autocomplete="off"
+              />
             </div>
           </div>
         {/if}
-        <label class="check"><input type="checkbox" bind:checked={form.autoStart} /> Start automatically when connecting to this host</label>
+        <label class="check">
+          <input type="checkbox" bind:checked={form.autoStart} /> Start automatically when connecting to this host
+        </label>
         {#if err}<div class="err selectable" role="alert">{err}</div>{/if}
       </div>
       <footer>
@@ -248,15 +324,57 @@
 {/if}
 
 <style>
-  .tablewrap { border: 1px solid var(--outline); border-radius: var(--radius); overflow: auto; background: var(--surface); }
-  table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-weight: 500; font-size: .88em; color: var(--secondary); padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--outline); white-space: nowrap; }
-  td { padding: 9px 14px; border-bottom: 1px solid var(--outline); vertical-align: middle; }
-  tbody tr:last-child td { border-bottom: 0; }
-  tbody tr:hover { background: var(--surface-hover); }
-  .strong { font-weight: 600; }
-  .small { font-size: .85em; }
-  .state { display: inline-flex; align-items: center; gap: 8px; }
-  .act { white-space: nowrap; text-align: right; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tablewrap {
+    border: 1px solid var(--outline);
+    border-radius: var(--radius);
+    overflow: auto;
+    background: var(--surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th {
+    text-align: left;
+    font-weight: 500;
+    font-size: 0.88em;
+    color: var(--secondary);
+    padding: 8px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--outline);
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--outline);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  tbody tr:hover {
+    background: var(--surface-hover);
+  }
+  .strong {
+    font-weight: 600;
+  }
+  .small {
+    font-size: 0.85em;
+  }
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .act {
+    white-space: nowrap;
+    text-align: right;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 </style>

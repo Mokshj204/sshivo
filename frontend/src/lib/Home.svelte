@@ -50,9 +50,23 @@
       </button>
     {/each}
     <div class="spacer"></div>
-    <button class="nav" onclick={toggleVault} title={app.vault.unlocked ? 'Lock vault' : app.vault.exists ? 'Unlock vault' : 'Create vault'}>
+    <button
+      class="nav"
+      onclick={toggleVault}
+      title={app.vault.unlocked ? 'Lock vault' : app.vault.exists ? 'Unlock vault' : 'Create vault'}
+    >
       <span class="ic">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           {#if app.vault.unlocked}
             <path d="M8 10.5V7a4 4 0 0 1 7.6-1.7" />
           {:else}
@@ -63,7 +77,9 @@
           <path d="M12 15.6v2.4" />
         </svg>
       </span>
-      {#if !collapsed}<span>{app.vault.unlocked ? 'Vault unlocked' : app.vault.exists ? 'Vault locked' : 'Create vault'}</span>{/if}
+      {#if !collapsed}<span>
+          {app.vault.unlocked ? 'Vault unlocked' : app.vault.exists ? 'Vault locked' : 'Create vault'}
+        </span>{/if}
     </button>
     <button class="nav" onclick={() => (app.palette = true)} title="Command palette (Ctrl+K)">
       <span class="ic">⌕</span>{#if !collapsed}<span>Search <kbd>Ctrl K</kbd></span>{/if}
@@ -87,15 +103,76 @@
 </div>
 
 <style>
-  .home { display: flex; height: 100%; }
-  nav { width: 208px; flex: none; background: var(--panel); border-right: 1px solid var(--outline); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; }
-  nav.collapsed { width: 52px; }
-  .brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 14px; font-weight: 700; font-size: 1.1em; letter-spacing: .02em; }
-  .navtitle { padding: 6px 10px 8px; font-size: .72em; letter-spacing: .09em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
-  .nav { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 7px 10px; border-radius: 6px; color: var(--secondary); cursor: pointer; text-align: left; }
-  .nav:hover { background: var(--surface-hover); color: var(--text); }
-  .nav.on { background: var(--surface-active); color: var(--text); }
-  .ic { width: 18px; text-align: center; flex: none; display: inline-flex; align-items: center; justify-content: center; }
-  nav.collapsed .nav { justify-content: center; padding: 8px 0; }
-  main { flex: 1; min-width: 0; overflow: hidden; background: var(--window); }
+  .home {
+    display: flex;
+    height: 100%;
+  }
+  nav {
+    width: 208px;
+    flex: none;
+    background: var(--panel);
+    border-right: 1px solid var(--outline);
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  nav.collapsed {
+    width: 52px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 14px;
+    font-weight: 700;
+    font-size: 1.1em;
+    letter-spacing: 0.02em;
+  }
+  .navtitle {
+    padding: 6px 10px 8px;
+    font-size: 0.72em;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--dim);
+    font-weight: 600;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: 0;
+    padding: 7px 10px;
+    border-radius: 6px;
+    color: var(--secondary);
+    cursor: pointer;
+    text-align: left;
+  }
+  .nav:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  .nav.on {
+    background: var(--surface-active);
+    color: var(--text);
+  }
+  .ic {
+    width: 18px;
+    text-align: center;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  nav.collapsed .nav {
+    justify-content: center;
+    padding: 8px 0;
+  }
+  main {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--window);
+  }
 </style>

@@ -43,10 +43,10 @@ var (
 )
 
 const (
-	keyringUser    = "vault-key"
-	dekSize        = 32
-	slotPassword   = "password"
-	slotRecovery   = "recovery"
+	keyringUser  = "vault-key"
+	dekSize      = 32
+	slotPassword = "password"
+	slotRecovery = "recovery"
 )
 
 // Key is a private key (or a hardware-key handle). The secret fields are byte
@@ -254,7 +254,9 @@ func openField(dek []byte, aad, s string) ([]byte, error) {
 	return aead.Open(nil, raw[:aead.NonceSize()], raw[aead.NonceSize():], []byte(aad))
 }
 
-func (v *Vault) fieldAAD(kind, id string) string { return "sshivo-field:" + v.hdr.ID + ":" + kind + ":" + id }
+func (v *Vault) fieldAAD(kind, id string) string {
+	return "sshivo-field:" + v.hdr.ID + ":" + kind + ":" + id
+}
 
 // ---- persistence ----
 

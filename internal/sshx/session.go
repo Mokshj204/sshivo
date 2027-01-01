@@ -206,10 +206,10 @@ func (s *Session) once(ctx context.Context) (connected bool, err error) {
 	select {
 	case <-ctx.Done():
 		sess.Close() // the connection may be shared; only end our channel
-		<-waitErr
+		<-waitErr    //nolint:errcheck // the reason is already known
 		return true, ctx.Err()
 	case <-conn.Done():
-		<-waitErr
+		<-waitErr //nolint:errcheck // the reason is already known
 		return true, errors.New("connection closed by the network or server")
 	case werr := <-waitErr:
 		s.mu.Lock()

@@ -16,6 +16,7 @@ type Terminal interface {
 // Sink batches output so the UI receives a few large events instead of
 // thousands of tiny ones while a command floods the terminal.
 type Sink struct {
+	out   sync.Mutex // held while sending, so chunks leave in the order they were written
 	emit  func([]byte)
 	mu    sync.Mutex
 	buf   []byte
@@ -34,9 +35,8 @@ func (s *Sink) Write(p []byte) (int, error) {
 	s.mu.Lock()
 	s.buf = append(s.buf, p...)
 	if len(s.buf) >= flushSize {
-		out := s.take()
 		s.mu.Unlock()
-		s.send(out)
+		s.flush()
 		return len(p), nil
 	}
 	if s.timer == nil {
@@ -57,6 +57,8 @@ func (s *Sink) take() []byte {
 }
 
 func (s *Sink) flush() {
+	s.out.Lock()
+	defer s.out.Unlock()
 	s.mu.Lock()
 	out := s.take()
 	s.mu.Unlock()

@@ -249,7 +249,7 @@ func TestTamperedFileDetected(t *testing.T) {
 	b, _ := os.ReadFile(v.path)
 	var f file
 	_ = json.Unmarshal(b, &f)
-	ct := []byte(unb64(f.CT))
+	ct := unb64(f.CT)
 	ct[len(ct)/2] ^= 0xff
 	f.CT = b64(ct)
 	out, _ := json.Marshal(f)

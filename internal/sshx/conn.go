@@ -29,12 +29,6 @@ type Conn struct {
 	agentOK   bool
 }
 
-func (c *Conn) addCleanup(f func()) {
-	c.mu.Lock()
-	c.cleanups = append(c.cleanups, f)
-	c.mu.Unlock()
-}
-
 // Done is closed when the connection is gone for any reason.
 func (c *Conn) Done() <-chan struct{} { return c.done }
 

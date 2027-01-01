@@ -24,7 +24,17 @@
   const DND = 'application/x-sshivo-files'
   const SIDES: Side[] = ['local', 'remote']
 
-  const mk = (): Pane => ({ cwd: '', input: '', loading: false, error: '', sel: {}, anchor: '', cursor: '', sortKey: 'name', sortDir: 1 })
+  const mk = (): Pane => ({
+    cwd: '',
+    input: '',
+    loading: false,
+    error: '',
+    sel: {},
+    anchor: '',
+    cursor: '',
+    sortKey: 'name',
+    sortDir: 1,
+  })
   const panes = $state<Record<Side, Pane>>({ local: mk(), remote: mk() })
   // Entry lists can be thousands long; keep them out of the deep proxy.
   let ents = $state.raw<Record<Side, FileEntry[]>>({ local: [], remote: [] })
@@ -38,8 +48,14 @@
   let menu = $state<{ x: number; y: number; side: Side } | null>(null)
   let dropOver = $state<{ side: Side; path: string } | null>(null)
   let editor = $state<{
-    path: string; name: string; text: string; orig: string; crlf: boolean
-    saving: boolean; error: string; warn: string
+    path: string
+    name: string
+    text: string
+    orig: string
+    crlf: boolean
+    saving: boolean
+    error: string
+    warn: string
   } | null>(null)
 
   const ready = $derived(conn === 'ready')
@@ -224,7 +240,10 @@
     connect()
     ;(async () => {
       try {
-        const [h, d] = await Promise.all([api.LocalHome(), app.platform === 'windows' ? api.LocalDrives() : Promise.resolve([])])
+        const [h, d] = await Promise.all([
+          api.LocalHome(),
+          app.platform === 'windows' ? api.LocalDrives() : Promise.resolve([]),
+        ])
         drives = d ?? []
         await load('local', h)
       } catch (e) {
@@ -319,12 +338,18 @@
     }
     const sels = selectedEntries(side)
     switch (e.key) {
-      case 'ArrowDown': return move(idx < 0 ? 0 : idx + 1)
-      case 'ArrowUp': return move(idx < 0 ? 0 : idx - 1)
-      case 'Home': return move(0)
-      case 'End': return move(v.length - 1)
-      case 'PageDown': return move((idx < 0 ? 0 : idx) + 15)
-      case 'PageUp': return move((idx < 0 ? 0 : idx) - 15)
+      case 'ArrowDown':
+        return move(idx < 0 ? 0 : idx + 1)
+      case 'ArrowUp':
+        return move(idx < 0 ? 0 : idx - 1)
+      case 'Home':
+        return move(0)
+      case 'End':
+        return move(v.length - 1)
+      case 'PageDown':
+        return move((idx < 0 ? 0 : idx) + 15)
+      case 'PageUp':
+        return move((idx < 0 ? 0 : idx) - 15)
       case 'Enter':
         if (sels.length === 1) {
           e.preventDefault()
@@ -411,7 +436,11 @@
 
   async function del(side: Side, list: FileEntry[]) {
     if (!guard(side) || !list.length) return
-    const shown = list.slice(0, 6).map((e) => e.name).join(', ') + (list.length > 6 ? `, and ${list.length - 6} more` : '')
+    const shown =
+      list
+        .slice(0, 6)
+        .map((e) => e.name)
+        .join(', ') + (list.length > 6 ? `, and ${list.length - 6} more` : '')
     const where = side === 'remote' ? 'on the server' : 'on this computer'
     const ok = await confirmDialog(
       list.length === 1 ? `Delete "${list[0].name}"?` : `Delete ${list.length} items?`,
@@ -437,7 +466,9 @@
       'Permissions',
       def,
       'e.g. 755',
-      list.length === 1 ? `Octal mode for "${list[0].name}".` : `Octal mode applied to ${list.length} items (not recursive).`,
+      list.length === 1
+        ? `Octal mode for "${list[0].name}".`
+        : `Octal mode applied to ${list.length} items (not recursive).`,
     )
     if (v === null) return
     const s = v.trim()
@@ -469,11 +500,18 @@
     if (ent.size > MAX_EDIT) return void toast('That file is larger than 2 MiB. Download it to edit it.', 'error')
     try {
       const text: string = await api.SftpReadText(sid, ent.path)
-      if (text.includes('\u0000')) return void toast('That looks like a binary file, so it cannot be edited here.', 'error')
+      if (text.includes('\u0000'))
+        return void toast('That looks like a binary file, so it cannot be edited here.', 'error')
       const crlf = text.includes('\r\n')
       const clean = crlf ? text.replace(/\r\n/g, '\n') : text
       editor = {
-        path: ent.path, name: ent.name, text: clean, orig: clean, crlf, saving: false, error: '',
+        path: ent.path,
+        name: ent.name,
+        text: clean,
+        orig: clean,
+        crlf,
+        saving: false,
+        error: '',
         warn: text.includes('�') ? 'This file may not be valid UTF-8. Saving could replace unreadable bytes.' : '',
       }
     } catch (e) {
@@ -504,7 +542,8 @@
 
   async function closeEditor() {
     if (!editor) return
-    if (dirty && !(await confirmDialog('Discard changes?', `${editor.name} has unsaved changes.`, 'Discard', true))) return
+    if (dirty && !(await confirmDialog('Discard changes?', `${editor.name} has unsaved changes.`, 'Discard', true)))
+      return
     editor = null
   }
 
@@ -531,14 +570,27 @@
       if (from === 'local') await api.SftpUpload(sid, paths, dir)
       else await api.SftpDownload(sid, paths, dir)
       transfersOpen = true
-      toast(`${from === 'local' ? 'Uploading' : 'Downloading'} ${paths.length} item${paths.length === 1 ? '' : 's'}`, 'info')
+      toast(
+        `${from === 'local' ? 'Uploading' : 'Downloading'} ${paths.length} item${paths.length === 1 ? '' : 's'}`,
+        'info',
+      )
     } catch (e) {
       toast(errText(e), 'error')
     }
   }
 
-  const uploadSelected = () => transferTo('local', selectedEntries('local').map((e) => e.path), panes.remote.cwd)
-  const downloadSelected = () => transferTo('remote', selectedEntries('remote').map((e) => e.path), panes.local.cwd)
+  const uploadSelected = () =>
+    transferTo(
+      'local',
+      selectedEntries('local').map((e) => e.path),
+      panes.remote.cwd,
+    )
+  const downloadSelected = () =>
+    transferTo(
+      'remote',
+      selectedEntries('remote').map((e) => e.path),
+      panes.local.cwd,
+    )
 
   async function pickUpload() {
     try {
@@ -554,7 +606,12 @@
     if (!list.length) return void toast('Select something on the server first.', 'info')
     try {
       const dir: string = await api.PickFolder()
-      if (dir) await transferTo('remote', list.map((e) => e.path), dir)
+      if (dir)
+        await transferTo(
+          'remote',
+          list.map((e) => e.path),
+          dir,
+        )
     } catch (e) {
       toast(errText(e), 'error')
     }
@@ -570,7 +627,13 @@
   }
 
   const pct = (t: Transfer) => (t.total > 0 ? Math.min(100, (t.done / t.total) * 100) : t.state === 'done' ? 100 : 0)
-  const stateLabel: Record<string, string> = { queued: 'Queued', running: 'Running', done: 'Done', error: 'Failed', cancelled: 'Cancelled' }
+  const stateLabel: Record<string, string> = {
+    queued: 'Queued',
+    running: 'Running',
+    done: 'Done',
+    error: 'Failed',
+    cancelled: 'Cancelled',
+  }
 
   // Refresh the destination pane when a transfer finishes.
   const seen = new Map<string, string>()
@@ -644,7 +707,8 @@
     const one = sels.length === 1 ? sels[0] : null
     const out: MenuItem[] = []
     if (one?.isDir) out.push({ label: 'Open', run: () => load(side, one.path) })
-    if (side === 'remote' && one && !one.isDir && one.size <= MAX_EDIT) out.push({ label: 'Edit…', run: () => editFile(one) })
+    if (side === 'remote' && one && !one.isDir && one.size <= MAX_EDIT)
+      out.push({ label: 'Edit…', run: () => editFile(one) })
     if (sels.length) {
       if (side === 'local') out.push({ label: 'Upload to remote folder', run: uploadSelected })
       else {
@@ -677,9 +741,19 @@
 
 {#snippet ico(dir: boolean)}
   {#if dir}
-    <svg class="ico dir" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 3.5h4.2l1.4 1.5h7.4v7.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z" fill="currentColor" /></svg>
+    <svg class="ico dir" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M1.5 3.5h4.2l1.4 1.5h7.4v7.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z" fill="currentColor" />
+    </svg>
   {:else}
-    <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 1.5h5.6l3.4 3.4v9.6h-9z M9 1.8v3.4h3.3" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" /></svg>
+    <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path
+        d="M3.5 1.5h5.6l3.4 3.4v9.6h-9z M9 1.8v3.4h3.3"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.1"
+        stroke-linejoin="round"
+      />
+    </svg>
   {/if}
 {/snippet}
 
@@ -698,13 +772,28 @@
 
     <div class="ptools">
       {#if side === 'local' && app.platform === 'windows' && drives.length}
-        <select class="input drive" aria-label="Drive" value={driveOf(p.cwd)} onchange={(e) => load('local', e.currentTarget.value)}>
+        <select
+          class="input drive"
+          aria-label="Drive"
+          value={driveOf(p.cwd)}
+          onchange={(e) => load('local', e.currentTarget.value)}
+        >
           {#if !driveOf(p.cwd)}<option value="">…</option>{/if}
           {#each drives as d}<option value={d}>{d}</option>{/each}
         </select>
       {/if}
-      <button class="btn icon sm" title="Up one folder (Backspace)" aria-label="Up one folder" onclick={() => up(side)} disabled={off}>↑</button>
-      <button class="btn icon sm" title="Refresh (F5)" aria-label="Refresh" onclick={() => reload(side)} disabled={off}>⟳</button>
+      <button
+        class="btn icon sm"
+        title="Up one folder (Backspace)"
+        aria-label="Up one folder"
+        onclick={() => up(side)}
+        disabled={off}
+      >
+        ↑
+      </button>
+      <button class="btn icon sm" title="Refresh (F5)" aria-label="Refresh" onclick={() => reload(side)} disabled={off}>
+        ⟳
+      </button>
       <input
         class="input mono path"
         aria-label={side === 'local' ? 'Local path' : 'Remote path'}
@@ -713,14 +802,25 @@
         onkeydown={(e) => pathKey(e, side)}
         disabled={off}
       />
-      <button class="btn icon sm" title="New folder" aria-label="New folder" onclick={() => newFolder(side)} disabled={off}>＋▭</button>
+      <button
+        class="btn icon sm"
+        title="New folder"
+        aria-label="New folder"
+        onclick={() => newFolder(side)}
+        disabled={off}
+      >
+        ＋▭
+      </button>
       <button
         class="btn icon sm"
         class:on={app.settings.showHiddenFiles}
         title={app.settings.showHiddenFiles ? 'Hide hidden files' : 'Show hidden files'}
         aria-label="Show hidden files"
         aria-pressed={!!app.settings.showHiddenFiles}
-        onclick={toggleHidden}>.*</button>
+        onclick={toggleHidden}
+      >
+        .*
+      </button>
     </div>
 
     {#if p.error}
@@ -741,10 +841,20 @@
       </div>
     {:else}
       <div class="fhead" role="row">
-        <button class="hbtn" role="columnheader" aria-sort={ariaSort(side, 'name')} onclick={() => sortBy(side, 'name')}>
+        <button
+          class="hbtn"
+          role="columnheader"
+          aria-sort={ariaSort(side, 'name')}
+          onclick={() => sortBy(side, 'name')}
+        >
           Name {#if p.sortKey === 'name'}<span aria-hidden="true">{p.sortDir === 1 ? '▲' : '▼'}</span>{/if}
         </button>
-        <button class="hbtn r" role="columnheader" aria-sort={ariaSort(side, 'size')} onclick={() => sortBy(side, 'size')}>
+        <button
+          class="hbtn r"
+          role="columnheader"
+          aria-sort={ariaSort(side, 'size')}
+          onclick={() => sortBy(side, 'size')}
+        >
           Size {#if p.sortKey === 'size'}<span aria-hidden="true">{p.sortDir === 1 ? '▲' : '▼'}</span>{/if}
         </button>
         <button class="hbtn" role="columnheader" aria-sort={ariaSort(side, 'mod')} onclick={() => sortBy(side, 'mod')}>
@@ -764,8 +874,15 @@
         aria-activedescendant={p.cursor ? `${tab.id}-${side}-${v.findIndex((e) => e.path === p.cursor)}` : undefined}
         tabindex="0"
         onkeydown={(e) => listKey(e, side)}
-        oncontextmenu={(e) => { if (e.target === e.currentTarget) { p.sel = {}; openMenu(e, side) } }}
-        onclick={(e) => { if (e.target === e.currentTarget) p.sel = {} }}
+        oncontextmenu={(e) => {
+          if (e.target === e.currentTarget) {
+            p.sel = {}
+            openMenu(e, side)
+          }
+        }}
+        onclick={(e) => {
+          if (e.target === e.currentTarget) p.sel = {}
+        }}
         ondragover={(e) => dragOver(e, side)}
         ondragleave={dragLeave}
         ondrop={(e) => drop(e, side)}
@@ -826,8 +943,24 @@
   <div class="panes">
     {@render pane('local')}
     <div class="mid" role="group" aria-label="Transfer">
-      <button class="btn icon" title="Upload selected local items to the remote folder" aria-label="Upload selected" onclick={uploadSelected} disabled={!ready || !Object.keys(panes.local.sel).length}>→</button>
-      <button class="btn icon" title="Download selected remote items to the local folder" aria-label="Download selected" onclick={downloadSelected} disabled={!ready || !Object.keys(panes.remote.sel).length}>←</button>
+      <button
+        class="btn icon"
+        title="Upload selected local items to the remote folder"
+        aria-label="Upload selected"
+        onclick={uploadSelected}
+        disabled={!ready || !Object.keys(panes.local.sel).length}
+      >
+        →
+      </button>
+      <button
+        class="btn icon"
+        title="Download selected remote items to the local folder"
+        aria-label="Download selected"
+        onclick={downloadSelected}
+        disabled={!ready || !Object.keys(panes.remote.sel).length}
+      >
+        ←
+      </button>
     </div>
     {@render pane('remote')}
   </div>
@@ -836,18 +969,24 @@
     <header>
       <button class="toggle" aria-expanded={transfersOpen} onclick={() => (transfersOpen = !transfersOpen)}>
         <span aria-hidden="true">{transfersOpen ? '▾' : '▸'}</span> Transfers
-        {#if activeCount}<span class="tag">{activeCount} active</span>{:else if myTransfers.length}<span class="tag">{myTransfers.length}</span>{/if}
+        {#if activeCount}<span class="tag">{activeCount} active</span>{:else if myTransfers.length}<span class="tag">
+            {myTransfers.length}
+          </span>{/if}
       </button>
       <span class="spacer"></span>
       <button class="btn sm" onclick={pickUpload} disabled={!ready}>Upload files…</button>
-      <button class="btn sm" onclick={pickDownload} disabled={!ready || !Object.keys(panes.remote.sel).length}>Download to…</button>
+      <button class="btn sm" onclick={pickDownload} disabled={!ready || !Object.keys(panes.remote.sel).length}>
+        Download to…
+      </button>
       <button class="btn sm ghost" onclick={clearFinished} disabled={!finishedCount}>Clear finished</button>
     </header>
     {#if transfersOpen}
       <div class="xlist">
         {#each myTransfers as t (t.id)}
           <div class="xrow">
-            <span class="arrow" title={t.direction} aria-label={t.direction}>{t.direction === 'upload' ? '↑' : '↓'}</span>
+            <span class="arrow" title={t.direction} aria-label={t.direction}>
+              {t.direction === 'upload' ? '↑' : '↓'}
+            </span>
             <span class="xname" title={t.source + ' → ' + t.target}>{t.name}</span>
             <div
               class="bar"
@@ -858,9 +997,20 @@
               aria-valuemin="0"
               aria-valuemax="100"
               aria-valuenow={Math.round(pct(t))}
-            ><i style:width="{pct(t)}%"></i></div>
-            <span class="xsize muted">{t.total ? `${fmtSize(t.done)} / ${fmtSize(t.total)}` : t.state === 'done' ? '' : '…'}</span>
-            <span class="xstate" class:ok={t.state === 'done'} class:err={t.state === 'error'} class:muted={t.state === 'cancelled' || t.state === 'queued'}>{stateLabel[t.state] ?? t.state}</span>
+            >
+              <i style:width="{pct(t)}%"></i>
+            </div>
+            <span class="xsize muted">
+              {t.total ? `${fmtSize(t.done)} / ${fmtSize(t.total)}` : t.state === 'done' ? '' : '…'}
+            </span>
+            <span
+              class="xstate"
+              class:ok={t.state === 'done'}
+              class:err={t.state === 'error'}
+              class:muted={t.state === 'cancelled' || t.state === 'queued'}
+            >
+              {stateLabel[t.state] ?? t.state}
+            </span>
             {#if t.state === 'queued' || t.state === 'running'}
               <button class="btn sm" onclick={() => api.CancelTransfer(t.id)}>Cancel</button>
             {:else}
@@ -894,7 +1044,10 @@
   <div class="modal-back" onkeydown={editorKey}>
     <div class="modal wide" role="dialog" aria-modal="true" aria-label="Edit {editor.name}">
       <header>
-        <span class="grow ename" title={editor.path}>{editor.name}{#if dirty} <span class="muted">(modified)</span>{/if}</span>
+        <span class="grow ename" title={editor.path}>
+          {editor.name}{#if dirty}
+            <span class="muted">(modified)</span>{/if}
+        </span>
       </header>
       <div class="body">
         <div class="muted mono epath selectable">{editor.path}</div>
@@ -905,8 +1058,7 @@
           spellcheck="false"
           wrap="off"
           bind:value={editor.text}
-          use:focusEl
-        ></textarea>
+          use:focusEl></textarea>
         {#if editor.error}<div class="err selectable" role="alert" style="margin-top:6px">{editor.error}</div>{/if}
       </div>
       <footer>
@@ -922,69 +1074,339 @@
 {/if}
 
 <style>
-  .sftp { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--window); }
-  .panes { flex: 1; min-height: 0; display: flex; gap: 0; padding: 8px 8px 0; }
-  .mid { flex: none; width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-  .pane { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius); overflow: hidden; }
-  .phead { display: flex; align-items: baseline; gap: 10px; padding: 8px 12px 2px; }
-  .ptitle { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pinfo { margin-left: auto; font-size: .88em; white-space: nowrap; }
-  .ptools { display: flex; gap: 4px; align-items: center; padding: 6px 8px 8px; }
-  .ptools .path { flex: 1; min-width: 0; padding: 3px 8px; }
-  .ptools .drive { width: 70px; padding: 3px 22px 3px 8px; flex: none; }
-  .ptools .btn.on { background: var(--surface-active); border-color: var(--accent); }
-  .perr { padding: 4px 12px; font-size: .92em; border-top: 1px solid var(--outline); }
-  .pstate { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; }
+  .sftp {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: var(--window);
+  }
+  .panes {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 0;
+    padding: 8px 8px 0;
+  }
+  .mid {
+    flex: none;
+    width: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .pane {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--outline);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .phead {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 12px 2px;
+  }
+  .ptitle {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pinfo {
+    margin-left: auto;
+    font-size: 0.88em;
+    white-space: nowrap;
+  }
+  .ptools {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 6px 8px 8px;
+  }
+  .ptools .path {
+    flex: 1;
+    min-width: 0;
+    padding: 3px 8px;
+  }
+  .ptools .drive {
+    width: 70px;
+    padding: 3px 22px 3px 8px;
+    flex: none;
+  }
+  .ptools .btn.on {
+    background: var(--surface-active);
+    border-color: var(--accent);
+  }
+  .perr {
+    padding: 4px 12px;
+    font-size: 0.92em;
+    border-top: 1px solid var(--outline);
+  }
+  .pstate {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px;
+    text-align: center;
+  }
 
-  .fhead, .frow { display: grid; grid-template-columns: minmax(0, 1fr) 78px 132px; align-items: center; column-gap: 8px; padding: 0 12px; }
-  .fhead:has(.static), .frow.remote { grid-template-columns: minmax(0, 1fr) 78px 132px 84px; }
-  .fhead { border-top: 1px solid var(--outline); border-bottom: 1px solid var(--outline); background: var(--panel); font-size: .88em; }
-  .hbtn { background: none; border: 0; padding: 4px 0; text-align: left; color: var(--secondary); cursor: pointer; white-space: nowrap; }
-  .hbtn.r { text-align: right; }
-  .hbtn:hover:not(.static) { color: var(--text); }
-  .hbtn.static { cursor: default; }
-  .flist { flex: 1; min-height: 0; overflow: auto; outline: none; position: relative; }
-  .flist:focus-visible { box-shadow: inset 0 0 0 1px var(--accent); }
-  .flist.dropzone { background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: inset 0 0 0 2px var(--accent); }
-  .flist.off { opacity: .55; }
-  .frow { height: 26px; cursor: default; content-visibility: auto; contain-intrinsic-size: auto 26px; }
-  .frow:hover { background: var(--surface-hover); }
-  .frow.sel { background: var(--surface-active); }
-  .frow.cursor { outline: 1px solid var(--accent); outline-offset: -1px; }
-  .frow.drop { background: color-mix(in srgb, var(--accent) 22%, transparent); outline: 1px solid var(--accent); outline-offset: -1px; }
-  .name { display: flex; align-items: center; gap: 7px; min-width: 0; }
-  .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ico { flex: none; color: var(--dim); }
-  .ico.dir { color: var(--accent); }
-  .size { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .mod, .mode { white-space: nowrap; overflow: hidden; font-size: .92em; }
-  .mode { font-size: .85em; }
-  .empty { padding: 28px 10px; }
-  .empty.small { padding: 14px 10px; }
+  .fhead,
+  .frow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 78px 132px;
+    align-items: center;
+    column-gap: 8px;
+    padding: 0 12px;
+  }
+  .fhead:has(.static),
+  .frow.remote {
+    grid-template-columns: minmax(0, 1fr) 78px 132px 84px;
+  }
+  .fhead {
+    border-top: 1px solid var(--outline);
+    border-bottom: 1px solid var(--outline);
+    background: var(--panel);
+    font-size: 0.88em;
+  }
+  .hbtn {
+    background: none;
+    border: 0;
+    padding: 4px 0;
+    text-align: left;
+    color: var(--secondary);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hbtn.r {
+    text-align: right;
+  }
+  .hbtn:hover:not(.static) {
+    color: var(--text);
+  }
+  .hbtn.static {
+    cursor: default;
+  }
+  .flist {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    outline: none;
+    position: relative;
+  }
+  .flist:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .flist.dropzone {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .flist.off {
+    opacity: 0.55;
+  }
+  .frow {
+    height: 26px;
+    cursor: default;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 26px;
+  }
+  .frow:hover {
+    background: var(--surface-hover);
+  }
+  .frow.sel {
+    background: var(--surface-active);
+  }
+  .frow.cursor {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+  .frow.drop {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+  .name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .nm {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ico {
+    flex: none;
+    color: var(--dim);
+  }
+  .ico.dir {
+    color: var(--accent);
+  }
+  .size {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .mod,
+  .mode {
+    white-space: nowrap;
+    overflow: hidden;
+    font-size: 0.92em;
+  }
+  .mode {
+    font-size: 0.85em;
+  }
+  .empty {
+    padding: 28px 10px;
+  }
+  .empty.small {
+    padding: 14px 10px;
+  }
 
-  .banner { display: flex; align-items: center; gap: 10px; padding: 7px 14px; background: color-mix(in srgb, var(--danger) 14%, var(--window)); border-bottom: 1px solid var(--danger); }
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    background: color-mix(in srgb, var(--danger) 14%, var(--window));
+    border-bottom: 1px solid var(--danger);
+  }
 
-  .xfers { flex: none; margin: 8px; border: 1px solid var(--outline); border-radius: var(--radius); background: var(--surface); }
-  .xfers > header { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
-  .toggle { background: none; border: 0; padding: 4px 6px; cursor: pointer; display: flex; align-items: center; gap: 8px; border-radius: var(--radius-sm); font-weight: 600; }
-  .toggle:hover { background: var(--surface-hover); }
-  .xlist { max-height: 190px; overflow: auto; border-top: 1px solid var(--outline); }
-  .xrow { display: grid; grid-template-columns: 18px minmax(80px, 1.2fr) minmax(100px, 2fr) 130px 76px 64px; align-items: center; column-gap: 10px; padding: 5px 12px; border-bottom: 1px solid var(--outline); }
-  .xrow:last-child { border-bottom: 0; }
-  .arrow { color: var(--accent); font-weight: 700; text-align: center; }
-  .xname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .xsize { text-align: right; font-size: .9em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .xstate { font-size: .9em; }
-  .xerr { grid-column: 2 / -1; font-size: .9em; }
-  .bar { height: 6px; background: var(--panel); border-radius: 3px; overflow: hidden; position: relative; }
-  .bar i { display: block; height: 100%; background: var(--accent); transition: width .15s linear; }
-  .bar.bad i { background: var(--danger); }
-  .bar.indet i { width: 35% !important; position: absolute; animation: slide 1.1s ease-in-out infinite alternate; }
-  @keyframes slide { from { left: 0 } to { left: 65% } }
-  @media (prefers-reduced-motion: reduce) { .bar.indet i { animation: none; } .bar i { transition: none; } }
+  .xfers {
+    flex: none;
+    margin: 8px;
+    border: 1px solid var(--outline);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .xfers > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+  }
+  .toggle {
+    background: none;
+    border: 0;
+    padding: 4px 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+  }
+  .toggle:hover {
+    background: var(--surface-hover);
+  }
+  .xlist {
+    max-height: 190px;
+    overflow: auto;
+    border-top: 1px solid var(--outline);
+  }
+  .xrow {
+    display: grid;
+    grid-template-columns: 18px minmax(80px, 1.2fr) minmax(100px, 2fr) 130px 76px 64px;
+    align-items: center;
+    column-gap: 10px;
+    padding: 5px 12px;
+    border-bottom: 1px solid var(--outline);
+  }
+  .xrow:last-child {
+    border-bottom: 0;
+  }
+  .arrow {
+    color: var(--accent);
+    font-weight: 700;
+    text-align: center;
+  }
+  .xname {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .xsize {
+    text-align: right;
+    font-size: 0.9em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .xstate {
+    font-size: 0.9em;
+  }
+  .xerr {
+    grid-column: 2 / -1;
+    font-size: 0.9em;
+  }
+  .bar {
+    height: 6px;
+    background: var(--panel);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.15s linear;
+  }
+  .bar.bad i {
+    background: var(--danger);
+  }
+  .bar.indet i {
+    width: 35% !important;
+    position: absolute;
+    animation: slide 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes slide {
+    from {
+      left: 0;
+    }
+    to {
+      left: 65%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar.indet i {
+      animation: none;
+    }
+    .bar i {
+      transition: none;
+    }
+  }
 
-  .ename { font-family: var(--font-term); }
-  .epath { font-size: .88em; margin-bottom: 8px; word-break: break-all; }
-  .etext { height: min(56vh, 520px); font-family: var(--font-term); line-height: 1.4; white-space: pre; tab-size: 4; resize: none; }
-  .warnbox { background: color-mix(in srgb, var(--warning) 15%, transparent); border: 1px solid var(--warning); border-radius: var(--radius-sm); padding: 6px 10px; margin-bottom: 8px; }
+  .ename {
+    font-family: var(--font-term);
+  }
+  .epath {
+    font-size: 0.88em;
+    margin-bottom: 8px;
+    word-break: break-all;
+  }
+  .etext {
+    height: min(56vh, 520px);
+    font-family: var(--font-term);
+    line-height: 1.4;
+    white-space: pre;
+    tab-size: 4;
+    resize: none;
+  }
+  .warnbox {
+    background: color-mix(in srgb, var(--warning) 15%, transparent);
+    border: 1px solid var(--warning);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    margin-bottom: 8px;
+  }
 </style>

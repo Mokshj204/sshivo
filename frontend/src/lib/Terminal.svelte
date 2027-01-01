@@ -8,11 +8,17 @@
   import { WebglAddon } from '@xterm/addon-webgl'
   import '@xterm/xterm/css/xterm.css'
   import { api, b64ToBytes, errText, on } from './api'
-  import { app, termIds, toast } from './store.svelte'
+  import { app, termIds } from './store.svelte'
   import { termFamily, xtermTheme } from './theme'
   import type { Leaf } from './types'
 
-  let { leaf, visible, focused, onfocus, onclose }: {
+  let {
+    leaf,
+    visible,
+    focused,
+    onfocus,
+    onclose,
+  }: {
     leaf: Leaf
     visible: boolean
     focused: boolean
@@ -33,10 +39,7 @@
   let searchOpen = $state(false)
   let query = $state('')
   let ctx = $state<{ x: number; y: number } | null>(null)
-  let decoder = new TextDecoder()
   let pendingFit = 0
-
-  const decoderUtf8 = new TextDecoder('utf-8')
 
   function setState(s: string, m = '') {
     status = s
@@ -47,7 +50,8 @@
   async function connect() {
     setState('connecting')
     term.reset()
-    const cols = term.cols, rows = term.rows
+    const cols = term.cols,
+      rows = term.rows
     try {
       const sp = leaf.spec
       let id: string
@@ -217,7 +221,8 @@
         return false
       }
       // let app-level shortcuts through
-      if (e.ctrlKey && (k === 'tab' || (!e.shiftKey && (k === 't' || k === 'w' || k === 'k' || k === ',')))) return false
+      if (e.ctrlKey && (k === 'tab' || (!e.shiftKey && (k === 't' || k === 'w' || k === 'k' || k === ','))))
+        return false
       return true
     })
 
@@ -295,22 +300,46 @@
 
   {#if searchOpen}
     <div class="search">
-      <input class="input search-in" placeholder="Find" bind:value={query} oninput={() => search.findNext(query, { incremental: true })} onkeydown={onSearch} />
+      <input
+        class="input search-in"
+        placeholder="Find"
+        bind:value={query}
+        oninput={() => search.findNext(query, { incremental: true })}
+        onkeydown={onSearch}
+      />
       <button class="btn sm ghost" onclick={() => search.findPrevious(query)} title="Previous">↑</button>
       <button class="btn sm ghost" onclick={() => search.findNext(query)} title="Next">↓</button>
-      <button class="btn sm ghost" onclick={() => { searchOpen = false; search.clearDecorations(); term.focus() }}>✕</button>
+      <button
+        class="btn sm ghost"
+        onclick={() => {
+          searchOpen = false
+          search.clearDecorations()
+          term.focus()
+        }}
+      >
+        ✕
+      </button>
     </div>
   {/if}
 
   {#if status === 'connecting' || status === 'reconnecting'}
-    <div class="badge"><span class="dot wait"></span>{status === 'connecting' ? 'Connecting…' : 'Reconnecting…'} {message}</div>
+    <div class="badge">
+      <span class="dot wait"></span>{status === 'connecting' ? 'Connecting…' : 'Reconnecting…'}
+      {message}
+    </div>
   {/if}
 
   {#if status === 'closed' || status === 'error'}
     <!-- A login that worked but gave no shell keeps the server's own words readable above the card. -->
     <div class="overlay" class:note={status === 'closed' && message.startsWith('Signed in')}>
       <div class="card">
-        <div class:err={status === 'error'}>{status === 'error' ? 'Connection failed' : message.startsWith('Signed in') ? 'Signed in, but no shell' : 'Session closed'}</div>
+        <div class:err={status === 'error'}>
+          {status === 'error'
+            ? 'Connection failed'
+            : message.startsWith('Signed in')
+              ? 'Signed in, but no shell'
+              : 'Session closed'}
+        </div>
         {#if message}<div class="muted selectable msg">{message}</div>{/if}
         <div class="row" style="margin-top:10px;justify-content:center">
           <button class="btn primary" onclick={reconnect}>Reconnect</button>
@@ -326,23 +355,92 @@
       <button onclick={paste}>Paste</button>
       <button onclick={() => term.selectAll()}>Select all</button>
       <hr />
-      <button onclick={() => { searchOpen = true }}>Find…</button>
+      <button
+        onclick={() => {
+          searchOpen = true
+        }}
+      >
+        Find…
+      </button>
       <button onclick={() => term.clear()}>Clear</button>
     </div>
   {/if}
 </div>
 
 <style>
-  .wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
-  .host { position: absolute; inset: 6px 4px 4px 8px; }
-  :global(.host .xterm) { height: 100%; }
-  :global(.host .xterm-viewport) { background: transparent !important; }
-  .search { position: absolute; top: 8px; right: 18px; display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--outline); padding: 4px; border-radius: var(--radius-sm); z-index: 5; box-shadow: 0 4px 14px var(--shadow); }
-  .search .input { width: 200px; }
-  .badge { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--outline); border-radius: 14px; padding: 2px 12px; display: flex; gap: 8px; align-items: center; z-index: 5; color: var(--secondary); }
-  .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--window) 70%, transparent); z-index: 6; }
-  .overlay.note { align-items: flex-end; background: none; pointer-events: none; padding-bottom: 16px; }
-  .overlay.note .card { pointer-events: auto; box-shadow: 0 6px 24px var(--shadow); }
-  .overlay .card { text-align: center; min-width: 280px; max-width: 520px; }
-  .msg { margin-top: 6px; word-break: break-word; }
+  .wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .host {
+    position: absolute;
+    inset: 6px 4px 4px 8px;
+  }
+  :global(.host .xterm) {
+    height: 100%;
+  }
+  :global(.host .xterm-viewport) {
+    background: transparent !important;
+  }
+  .search {
+    position: absolute;
+    top: 8px;
+    right: 18px;
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--outline);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    z-index: 5;
+    box-shadow: 0 4px 14px var(--shadow);
+  }
+  .search .input {
+    width: 200px;
+  }
+  .badge {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface);
+    border: 1px solid var(--outline);
+    border-radius: 14px;
+    padding: 2px 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    z-index: 5;
+    color: var(--secondary);
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--window) 70%, transparent);
+    z-index: 6;
+  }
+  .overlay.note {
+    align-items: flex-end;
+    background: none;
+    pointer-events: none;
+    padding-bottom: 16px;
+  }
+  .overlay.note .card {
+    pointer-events: auto;
+    box-shadow: 0 6px 24px var(--shadow);
+  }
+  .overlay .card {
+    text-align: center;
+    min-width: 280px;
+    max-width: 520px;
+  }
+  .msg {
+    margin-top: 6px;
+    word-break: break-word;
+  }
 </style>

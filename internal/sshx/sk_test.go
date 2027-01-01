@@ -137,7 +137,7 @@ func TestParseSKKeyFile(t *testing.T) {
 		t.Fatal("garbage reported as sk key")
 	}
 	g, _ := GenerateKey("ed25519", 0, "plain", "")
-	if _, isSK, _ := ParseSKKeyFile("plain", []byte(g.PrivatePEM)); isSK {
+	if _, isSK, _ := ParseSKKeyFile("plain", g.PrivatePEM); isSK {
 		t.Fatal("ordinary ed25519 key reported as sk key")
 	}
 }

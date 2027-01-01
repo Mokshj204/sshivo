@@ -90,7 +90,14 @@
       ...$state.snapshot(ed),
       name: ed.name.trim(),
       description: ed.description.trim(),
-      tags: [...new Set(tagText.split(',').map((t) => t.trim()).filter(Boolean))],
+      tags: [
+        ...new Set(
+          tagText
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean),
+        ),
+      ],
     }
     if (!out.name) {
       err = 'Give the snippet a name.'
@@ -145,7 +152,12 @@
 
   <div class="toolbar">
     <button class="btn primary" onclick={openNew}>New snippet</button>
-    <input class="input search" placeholder="Search name, command, tag…" aria-label="Search snippets" bind:value={query} />
+    <input
+      class="input search"
+      placeholder="Search name, command, tag…"
+      aria-label="Search snippets"
+      bind:value={query}
+    />
     {#if tagFilter}
       <button class="tag chip on" onclick={() => (tagFilter = '')} title="Clear tag filter">{tagFilter} ✕</button>
     {/if}
@@ -169,17 +181,30 @@
             <div class="top">
               <span class="name">{s.name}</span>
               {#each s.tags ?? [] as t}
-                <button class="tag chip" class:on={tagFilter === t} onclick={() => (tagFilter = tagFilter === t ? '' : t)} title="Filter by tag">{t}</button>
+                <button
+                  class="tag chip"
+                  class:on={tagFilter === t}
+                  onclick={() => (tagFilter = tagFilter === t ? '' : t)}
+                  title="Filter by tag"
+                >
+                  {t}
+                </button>
               {/each}
             </div>
             {#if s.description}<div class="muted desc">{s.description}</div>{/if}
             <div class="cmd mono" title={s.command}>
-              {firstLine(s.command)}{#if extra(s.command)}<span class="muted"> &nbsp;+{extra(s.command)} more line{extra(s.command) === 1 ? '' : 's'}</span>{/if}
+              {firstLine(s.command)}{#if extra(s.command)}<span class="muted">
+                  &nbsp;+{extra(s.command)} more line{extra(s.command) === 1 ? '' : 's'}
+                </span>{/if}
             </div>
           </div>
           <div class="actions">
-            <button class="btn sm primary" onclick={() => run(s, false)} title="Send to the focused terminal pane">Run</button>
-            <button class="btn sm" onclick={() => run(s, true)} title="Send to every pane in the terminal tab">Run in all panes</button>
+            <button class="btn sm primary" onclick={() => run(s, false)} title="Send to the focused terminal pane">
+              Run
+            </button>
+            <button class="btn sm" onclick={() => run(s, true)} title="Send to every pane in the terminal tab">
+              Run in all panes
+            </button>
             <button class="btn sm ghost" onclick={() => copy(s)}>Copy</button>
             <button class="btn sm ghost" onclick={() => openEdit(s)}>Edit</button>
             <button class="btn sm ghost danger" onclick={() => remove(s)} aria-label="Delete {s.name}">Delete</button>
@@ -193,7 +218,13 @@
 {#if ed}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="modal-back" onkeydown={key}>
-    <div class="modal wide" role="dialog" aria-modal="true" aria-label={ed.id ? 'Edit snippet' : 'New snippet'} use:focusFirst>
+    <div
+      class="modal wide"
+      role="dialog"
+      aria-modal="true"
+      aria-label={ed.id ? 'Edit snippet' : 'New snippet'}
+      use:focusFirst
+    >
       <header>{ed.id ? 'Edit snippet' : 'New snippet'}</header>
       <div class="body">
         <div class="field">
@@ -202,7 +233,14 @@
         </div>
         <div class="field">
           <label for="sn-cmd">Command</label>
-          <textarea id="sn-cmd" class="input mono" rows="8" bind:value={ed.command} placeholder="sudo systemctl restart nginx" spellcheck="false" autocomplete="off"></textarea>
+          <textarea
+            id="sn-cmd"
+            class="input mono"
+            rows="8"
+            bind:value={ed.command}
+            placeholder="sudo systemctl restart nginx"
+            spellcheck="false"
+            autocomplete="off"></textarea>
           <span class="hint">Each line is sent followed by Enter. Ctrl+Enter saves.</span>
         </div>
         <div class="field">
@@ -225,18 +263,59 @@
 {/if}
 
 <style>
-  .search { width: 280px; }
-  .chip { border: 0; cursor: pointer; font: inherit; font-size: .85em; }
-  .chip:hover { background: var(--surface-hover); color: var(--text); }
-  .chip.on { background: var(--accent); color: var(--on-accent); }
-  .snip { align-items: flex-start; }
-  .top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .name { font-weight: 600; }
-  .desc { font-size: .92em; margin-top: 1px; }
-  .cmd {
-    margin-top: 4px; padding: 3px 8px; background: var(--panel); border: 1px solid var(--outline);
-    border-radius: var(--radius-sm); font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  .search {
+    width: 280px;
   }
-  .actions { display: flex; gap: 2px; flex: none; flex-wrap: wrap; justify-content: flex-end; max-width: 330px; }
-  textarea.input { resize: vertical; }
+  .chip {
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85em;
+  }
+  .chip:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+  .chip.on {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .snip {
+    align-items: flex-start;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .name {
+    font-weight: 600;
+  }
+  .desc {
+    font-size: 0.92em;
+    margin-top: 1px;
+  }
+  .cmd {
+    margin-top: 4px;
+    padding: 3px 8px;
+    background: var(--panel);
+    border: 1px solid var(--outline);
+    border-radius: var(--radius-sm);
+    font-size: 0.9em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .actions {
+    display: flex;
+    gap: 2px;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 330px;
+  }
+  textarea.input {
+    resize: vertical;
+  }
 </style>

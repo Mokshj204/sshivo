@@ -16,20 +16,54 @@
 
 <style>
   .back {
-    position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
     background: var(--overlay);
   }
   .box {
-    background: var(--panel); border: 1px solid var(--outline); border-radius: 12px;
-    padding: 26px 32px; display: flex; flex-direction: column; align-items: center; gap: 10px;
-    box-shadow: 0 12px 40px var(--shadow); max-width: 380px; text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--outline);
+    border-radius: 12px;
+    padding: 26px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 12px 40px var(--shadow);
+    max-width: 380px;
+    text-align: center;
   }
-  .msg { font-weight: 600; }
-  .sub { font-size: .9em; margin-bottom: 6px; }
+  .msg {
+    font-weight: 600;
+  }
+  .sub {
+    font-size: 0.9em;
+    margin-bottom: 6px;
+  }
   .pulse {
-    width: 34px; height: 34px; border-radius: 50%; background: var(--accent);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
     animation: p 1.2s ease-in-out infinite;
   }
-  @keyframes p { 0%, 100% { transform: scale(.7); opacity: .55 } 50% { transform: scale(1); opacity: 1 } }
-  @media (prefers-reduced-motion: reduce) { .pulse { animation: none } }
+  @keyframes p {
+    0%,
+    100% {
+      transform: scale(0.7);
+      opacity: 0.55;
+    }
+    50% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse {
+      animation: none;
+    }
+  }
 </style>

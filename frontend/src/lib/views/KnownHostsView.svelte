@@ -28,12 +28,19 @@
     loading = true
     error = ''
     try {
-      const list = ((await api.KnownHosts()) ?? []) as unknown as { hosts: string | string[]; keyType: string; fingerprint: string }[]
+      const list = ((await api.KnownHosts()) ?? []) as unknown as {
+        hosts: string | string[]
+        keyType: string
+        fingerprint: string
+      }[]
       entries = list.map((k, i) => {
         const raw = Array.isArray(k.hosts) ? k.hosts : String(k.hosts ?? '').split(',')
         return {
           key: i + k.fingerprint,
-          names: raw.map((s) => s.trim()).filter(Boolean).map(parseName),
+          names: raw
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .map(parseName),
           keyType: k.keyType,
           fingerprint: k.fingerprint,
         }
@@ -46,12 +53,18 @@
   }
   onMount(load)
 
-  const label = (n: Entry['names'][number]) => (n.hashed ? 'hashed entry' : n.port === 22 ? n.host : `${n.host}:${n.port}`)
+  const label = (n: Entry['names'][number]) =>
+    n.hashed ? 'hashed entry' : n.port === 22 ? n.host : `${n.host}:${n.port}`
 
   const shown = $derived.by(() => {
     const q = query.trim().toLowerCase()
     if (!q) return entries
-    return entries.filter((e) => e.fingerprint.toLowerCase().includes(q) || e.keyType.toLowerCase().includes(q) || e.names.some((n) => n.raw.toLowerCase().includes(q)))
+    return entries.filter(
+      (e) =>
+        e.fingerprint.toLowerCase().includes(q) ||
+        e.keyType.toLowerCase().includes(q) ||
+        e.names.some((n) => n.raw.toLowerCase().includes(q)),
+    )
   })
 
   async function forget(e: Entry) {
@@ -60,7 +73,7 @@
     const name = label(target)
     const ok = await confirmDialog(
       `Forget ${name}?`,
-      'Sshivo will no longer remember this server\'s key. The next time you connect it will ask you to trust the key again.',
+      "Sshivo will no longer remember this server's key. The next time you connect it will ask you to trust the key again.",
       'Forget',
       true,
     )
@@ -87,13 +100,23 @@
 <div class="page">
   <h1>Known hosts</h1>
   <p class="sub">
-    The first time you connect to a server Sshivo remembers its key (trust on first use). If the key ever changes you are warned before connecting, which protects you from impostor servers.
+    The first time you connect to a server Sshivo remembers its key (trust on first use). If the key ever changes you
+    are warned before connecting, which protects you from impostor servers.
   </p>
 
   <div class="toolbar">
-    <input class="input search" type="search" placeholder="Search hosts or fingerprints" aria-label="Search known hosts" bind:value={query} />
+    <input
+      class="input search"
+      type="search"
+      placeholder="Search hosts or fingerprints"
+      aria-label="Search known hosts"
+      bind:value={query}
+    />
     <span class="grow"></span>
-    <span class="muted">{shown.length}{shown.length !== entries.length ? ' of ' + entries.length : ''} {entries.length === 1 ? 'entry' : 'entries'}</span>
+    <span class="muted">
+      {shown.length}{shown.length !== entries.length ? ' of ' + entries.length : ''}
+      {entries.length === 1 ? 'entry' : 'entries'}
+    </span>
     <button class="btn" onclick={load} disabled={loading}>Refresh</button>
   </div>
 
@@ -128,7 +151,9 @@
             disabled={!canForget}
             title={canForget ? '' : 'This entry stores a hashed host name and cannot be removed from here'}
             onclick={() => forget(e)}
-          >Forget</button>
+          >
+            Forget
+          </button>
         </div>
       {/each}
     </div>
@@ -136,8 +161,24 @@
 </div>
 
 <style>
-  .search { width: 280px; max-width: 100%; }
-  .info { min-width: 0; }
-  .names { display: flex; flex-wrap: wrap; gap: 2px 12px; font-weight: 600; }
-  .fp { font-size: .85em; color: var(--secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .search {
+    width: 280px;
+    max-width: 100%;
+  }
+  .info {
+    min-width: 0;
+  }
+  .names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    font-weight: 600;
+  }
+  .fp {
+    font-size: 0.85em;
+    color: var(--secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 </style>

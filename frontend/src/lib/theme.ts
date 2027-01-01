@@ -4,8 +4,22 @@ import type { FontFile, Settings, Theme } from './types'
 const root = document.documentElement
 
 export const ANSI_NAMES = [
-  'black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white',
-  'bright black', 'bright red', 'bright green', 'bright yellow', 'bright blue', 'bright magenta', 'bright cyan', 'bright white',
+  'black',
+  'red',
+  'green',
+  'yellow',
+  'blue',
+  'magenta',
+  'cyan',
+  'white',
+  'bright black',
+  'bright red',
+  'bright green',
+  'bright yellow',
+  'bright blue',
+  'bright magenta',
+  'bright cyan',
+  'bright white',
 ]
 
 let fontStyle: HTMLStyleElement | null = null
@@ -84,8 +98,21 @@ export function xtermTheme(t: Theme) {
     cursor: t.terminal.cursor,
     cursorAccent: t.terminal.cursorAccent,
     selectionBackground: t.terminal.selection,
-    black: a[0], red: a[1], green: a[2], yellow: a[3], blue: a[4], magenta: a[5], cyan: a[6], white: a[7],
-    brightBlack: a[8], brightRed: a[9], brightGreen: a[10], brightYellow: a[11],
-    brightBlue: a[12], brightMagenta: a[13], brightCyan: a[14], brightWhite: a[15],
+    black: a[0],
+    red: a[1],
+    green: a[2],
+    yellow: a[3],
+    blue: a[4],
+    magenta: a[5],
+    cyan: a[6],
+    white: a[7],
+    brightBlack: a[8],
+    brightRed: a[9],
+    brightGreen: a[10],
+    brightYellow: a[11],
+    brightBlue: a[12],
+    brightMagenta: a[13],
+    brightCyan: a[14],
+    brightWhite: a[15],
   }
 }

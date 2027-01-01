@@ -82,7 +82,7 @@ func OpenSerial(cfg model.SerialConfig, out io.Writer, onExit func(error)) (*Ser
 }
 
 func (s *Serial) Write(b []byte) (int, error) { return s.p.Write(b) }
-func (s *Serial) Resize(cols, rows int) error  { return nil }
+func (s *Serial) Resize(cols, rows int) error { return nil }
 func (s *Serial) Close() error {
 	var err error
 	s.once.Do(func() { err = s.p.Close() })

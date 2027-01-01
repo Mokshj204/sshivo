@@ -98,7 +98,11 @@
   let sk = $state({ name: '', alg: 'ed25519', resident: false })
   let skBusy = $state(false)
   let skErr = $state('')
-  let skStatus = $state<{ available: boolean; error?: string; devices: { path: string; product: string; manufacturer: string }[] } | null>(null)
+  let skStatus = $state<{
+    available: boolean
+    error?: string
+    devices: { path: string; product: string; manufacturer: string }[]
+  } | null>(null)
 
   async function openSk() {
     sk = { name: '', alg: 'ed25519', resident: false }
@@ -170,7 +174,12 @@
     impErr = ''
     try {
       // pasted text wins over a file path so the two never conflict
-      await api.ImportKey(imp.name.trim(), imp.pem.trim() ? imp.pem : '', imp.pem.trim() ? '' : imp.path.trim(), imp.pass)
+      await api.ImportKey(
+        imp.name.trim(),
+        imp.pem.trim() ? imp.pem : '',
+        imp.pem.trim() ? '' : imp.path.trim(),
+        imp.pass,
+      )
       await refresh()
       impOpen = false
       toast('Key imported', 'ok')
@@ -404,10 +413,25 @@
               {#if fmtDate(k.created)}<span class="muted date">{fmtDate(k.created)}</span>{/if}
               <div class="actions">
                 <button class="btn sm" onclick={() => copy(k.publicKey, 'Public key')}>Copy public key</button>
-                <button class="btn sm ghost" disabled={!sshHosts.length} title={sshHosts.length ? 'Add this key to a server' : 'Add an SSH host first'} onclick={() => openDeploy(k)}>Deploy…</button>
-                <button class="btn sm ghost" onclick={() => (expanded = expanded === k.id ? '' : k.id)} aria-expanded={expanded === k.id}>{expanded === k.id ? 'Hide' : 'Show'}</button>
+                <button
+                  class="btn sm ghost"
+                  disabled={!sshHosts.length}
+                  title={sshHosts.length ? 'Add this key to a server' : 'Add an SSH host first'}
+                  onclick={() => openDeploy(k)}
+                >
+                  Deploy…
+                </button>
+                <button
+                  class="btn sm ghost"
+                  onclick={() => (expanded = expanded === k.id ? '' : k.id)}
+                  aria-expanded={expanded === k.id}
+                >
+                  {expanded === k.id ? 'Hide' : 'Show'}
+                </button>
                 <button class="btn sm ghost" onclick={() => rename(k)}>Rename</button>
-                <button class="btn sm ghost danger" onclick={() => remove(k)} aria-label="Delete {k.name}">Delete</button>
+                <button class="btn sm ghost danger" onclick={() => remove(k)} aria-label="Delete {k.name}">
+                  Delete
+                </button>
               </div>
             </div>
             {#if expanded === k.id}
@@ -450,10 +474,16 @@
       <div class="vrow">
         <div class="grow">
           <label class="check" style="margin:0">
-            <input type="checkbox" checked={!!app.settings.rememberVault} onchange={(e) => setRemember(e.currentTarget.checked)} />
+            <input
+              type="checkbox"
+              checked={!!app.settings.rememberVault}
+              onchange={(e) => setRemember(e.currentTarget.checked)}
+            />
             Remember on this device
           </label>
-          <div class="hint">Keeps the vault key in the operating system keychain so the vault unlocks automatically when Sshivo starts.</div>
+          <div class="hint">
+            Keeps the vault key in the operating system keychain so the vault unlocks automatically when Sshivo starts.
+          </div>
         </div>
       </div>
 
@@ -476,16 +506,22 @@
 
       <div class="vrow">
         <div class="grow">
-          <div>Recovery key {#if app.vault.hasRecovery}<span class="tag">set</span>{:else}<span class="tag">not set</span>{/if}</div>
+          <div>
+            Recovery key {#if app.vault.hasRecovery}<span class="tag">set</span>{:else}<span class="tag">
+                not set
+              </span>{/if}
+          </div>
           <div class="hint">
-            A code on a USB drive that unlocks the vault if you forget the master password. Keep the drive somewhere safe, away from this computer.
-            Making a new one replaces the old one.
+            A code on a USB drive that unlocks the vault if you forget the master password. Keep the drive somewhere
+            safe, away from this computer. Making a new one replaces the old one.
           </div>
         </div>
         {#if app.vault.hasRecovery}
           <button class="btn danger sm" disabled={!app.vault.unlocked} onclick={removeRecovery}>Remove</button>
         {/if}
-        <button class="btn" disabled={!app.vault.unlocked} onclick={makeRecovery}>{app.vault.hasRecovery ? 'Make a new one…' : 'Create recovery key…'}</button>
+        <button class="btn" disabled={!app.vault.unlocked} onclick={makeRecovery}>
+          {app.vault.hasRecovery ? 'Make a new one…' : 'Create recovery key…'}
+        </button>
       </div>
 
       <div class="vrow last">
@@ -502,14 +538,22 @@
 <!-- ===================== Recovery key modal ===================== -->
 {#if rec.open}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="modal-back" onkeydown={(e) => { if (e.key === 'Escape') closeRecovery() }}>
+  <div
+    class="modal-back"
+    onkeydown={(e) => {
+      if (e.key === 'Escape') closeRecovery()
+    }}
+  >
     <div class="modal" role="dialog" aria-modal="true" aria-label="Recovery key">
       <header>Your recovery key</header>
       <div class="body">
         <p class="muted" style="margin-top:0">
-          This code is shown <b>only now</b>. Anyone who has it and this computer's vault file can open your vault, so treat it like a password.
+          This code is shown <b>only now</b>. Anyone who has it and this computer's vault file can open your vault, so
+          treat it like a password.
         </p>
-        <div class="card selectable mono" style="font-size:15px;letter-spacing:.04em;word-break:break-all;padding:12px">{rec.code}</div>
+        <div class="card selectable mono" style="font-size:15px;letter-spacing:.04em;word-break:break-all;padding:12px">
+          {rec.code}
+        </div>
         <div class="row" style="margin:10px 0">
           <button class="btn sm" onclick={() => copy(rec.code, 'Recovery code')}>Copy code</button>
         </div>
@@ -577,7 +621,9 @@
       </div>
       <footer>
         <button class="btn" onclick={() => (genOpen = false)}>Cancel</button>
-        <button class="btn primary" disabled={genBusy} onclick={generate}>{genBusy ? 'Generating…' : 'Generate'}</button>
+        <button class="btn primary" disabled={genBusy} onclick={generate}>
+          {genBusy ? 'Generating…' : 'Generate'}
+        </button>
       </footer>
     </div>
   </div>
@@ -586,13 +632,23 @@
 <!-- ===================== Security key modal ===================== -->
 {#if skOpen}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="modal-back" onkeydown={(e) => modalKey(e, () => { if (!skBusy) skOpen = false }, createSk)}>
+  <div
+    class="modal-back"
+    onkeydown={(e) =>
+      modalKey(
+        e,
+        () => {
+          if (!skBusy) skOpen = false
+        },
+        createSk,
+      )}
+  >
     <div class="modal" role="dialog" aria-modal="true" aria-label="Create security key" use:focusFirst>
       <header>Create a key on a security key</header>
       <div class="body">
         <p class="muted" style="margin-top:0">
-          The private key is created inside a FIDO2 hardware key (YubiKey, Nitrokey, ...) and never leaves it.
-          Every sign-in needs the key plugged in and touched. Your servers need OpenSSH 8.2 or newer.
+          The private key is created inside a FIDO2 hardware key (YubiKey, Nitrokey, ...) and never leaves it. Every
+          sign-in needs the key plugged in and touched. Your servers need OpenSSH 8.2 or newer.
         </p>
         {#if skStatus && !skStatus.available}
           <div class="err selectable" role="alert">Security key support is not available: {skStatus.error}</div>
@@ -604,7 +660,11 @@
                 <div class="mono">{d.product || d.path}{d.manufacturer ? ' - ' + d.manufacturer : ''}</div>
               {/each}
             {:else}
-              <div class="muted">No security key found. Plug it in, then <button class="btn sm ghost" onclick={refreshSk}>look again</button></div>
+              <div class="muted">
+                No security key found. Plug it in, then <button class="btn sm ghost" onclick={refreshSk}>
+                  look again
+                </button>
+              </div>
             {/if}
           </div>
         {/if}
@@ -623,13 +683,22 @@
           <input type="checkbox" bind:checked={sk.resident} />
           Discoverable (resident) key, stored on the device itself
         </label>
-        <span class="hint">Uses one of the key's limited slots. Leave off unless you want to recover it from the device later.</span>
-        <p class="hint">If your key has a PIN, Sshivo will ask for it. Windows Hello can also appear in the list, but most servers will not accept it.</p>
+        <span class="hint">
+          Uses one of the key's limited slots. Leave off unless you want to recover it from the device later.
+        </span>
+        <p class="hint">
+          If your key has a PIN, Sshivo will ask for it. Windows Hello can also appear in the list, but most servers
+          will not accept it.
+        </p>
         {#if skErr}<div class="err selectable" role="alert">{skErr}</div>{/if}
       </div>
       <footer>
-        <button class="btn" onclick={() => (skBusy ? cancelSk() : (skOpen = false))}>{skBusy ? 'Stop waiting' : 'Cancel'}</button>
-        <button class="btn primary" disabled={skBusy || (skStatus ? !skStatus.available : false)} onclick={createSk}>{skBusy ? 'Waiting for touch…' : 'Create key'}</button>
+        <button class="btn" onclick={() => (skBusy ? cancelSk() : (skOpen = false))}>
+          {skBusy ? 'Stop waiting' : 'Cancel'}
+        </button>
+        <button class="btn primary" disabled={skBusy || (skStatus ? !skStatus.available : false)} onclick={createSk}>
+          {skBusy ? 'Waiting for touch…' : 'Create key'}
+        </button>
       </footer>
     </div>
   </div>
@@ -649,13 +718,27 @@
         <div class="field">
           <label for="ki-file">Key file</label>
           <div class="row">
-            <input id="ki-file" class="input mono grow" bind:value={imp.path} placeholder="~/.ssh/id_ed25519" spellcheck="false" disabled={!!imp.pem.trim()} />
+            <input
+              id="ki-file"
+              class="input mono grow"
+              bind:value={imp.path}
+              placeholder="~/.ssh/id_ed25519"
+              spellcheck="false"
+              disabled={!!imp.pem.trim()}
+            />
             <button class="btn" onclick={browseImport} disabled={!!imp.pem.trim()}>Browse…</button>
           </div>
         </div>
         <div class="field">
           <label for="ki-pem">Or paste the private key</label>
-          <textarea id="ki-pem" class="input mono" rows="7" bind:value={imp.pem} placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" spellcheck="false" autocomplete="off"></textarea>
+          <textarea
+            id="ki-pem"
+            class="input mono"
+            rows="7"
+            bind:value={imp.pem}
+            placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
+            spellcheck="false"
+            autocomplete="off"></textarea>
           <span class="hint">Pasted text takes priority over the file. Ctrl+Enter to import.</span>
         </div>
         <div class="field">
@@ -680,7 +763,10 @@
     <div class="modal" role="dialog" aria-modal="true" aria-label="Deploy key">
       <header>Deploy "{dk.name}"</header>
       <div class="body">
-        <p class="muted" style="margin-top:0">Adds the public key to <span class="mono">~/.ssh/authorized_keys</span> on the chosen server so you can sign in with it. Sshivo connects to the host to do this, so it may ask you to authenticate.</p>
+        <p class="muted" style="margin-top:0">
+          Adds the public key to <span class="mono">~/.ssh/authorized_keys</span> on the chosen server so you can sign in
+          with it. Sshivo connects to the host to do this, so it may ask you to authenticate.
+        </p>
         <div class="field">
           <label for="kd-host">Host</label>
           <select id="kd-host" class="input" bind:value={depHost}>
@@ -691,7 +777,9 @@
       </div>
       <footer>
         <button class="btn" onclick={() => (depKey = null)}>Cancel</button>
-        <button class="btn primary" disabled={depBusy || !depHost} onclick={deploy}>{depBusy ? 'Deploying…' : 'Deploy'}</button>
+        <button class="btn primary" disabled={depBusy || !depHost} onclick={deploy}>
+          {depBusy ? 'Deploying…' : 'Deploy'}
+        </button>
       </footer>
     </div>
   </div>
@@ -721,32 +809,88 @@
       </div>
       <footer>
         <button class="btn" onclick={() => (chOpen = false)}>Cancel</button>
-        <button class="btn primary" disabled={chBusy || !ch.old || !ch.next} onclick={changePassword}>{chBusy ? 'Changing…' : 'Change password'}</button>
+        <button class="btn primary" disabled={chBusy || !ch.old || !ch.next} onclick={changePassword}>
+          {chBusy ? 'Changing…' : 'Change password'}
+        </button>
       </footer>
     </div>
   </div>
 {/if}
 
 <style>
-  .sec { font-size: 1.1em; font-weight: 600; margin: 22px 0 10px; }
-  .sec:first-of-type { margin-top: 4px; }
-  .lockcard { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .lockcard h3 { margin-bottom: 2px; }
-  .keyitem { border-bottom: 1px solid var(--outline); }
-  .keyitem:last-child { border-bottom: 0; }
-  .list .keyitem .item { border-bottom: 0; }
-  .name { font-weight: 600; }
-  .fp { font-size: .85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .date { font-size: .85em; }
-  .actions { display: flex; gap: 2px; }
-  .pub { padding: 4px 14px 12px; }
-  .pub pre {
-    margin: 4px 0 0; padding: 8px 10px; background: var(--panel); border: 1px solid var(--outline);
-    border-radius: var(--radius-sm); white-space: pre-wrap; word-break: break-all; font-size: .88em;
+  .sec {
+    font-size: 1.1em;
+    font-weight: 600;
+    margin: 22px 0 10px;
   }
-  .vault { padding: 6px 16px; }
-  .status { padding: 10px 0; border-bottom: 1px solid var(--outline); }
-  .vrow { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--outline); }
-  .vrow.last { border-bottom: 0; }
-  textarea.input { resize: vertical; }
+  .sec:first-of-type {
+    margin-top: 4px;
+  }
+  .lockcard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .lockcard h3 {
+    margin-bottom: 2px;
+  }
+  .keyitem {
+    border-bottom: 1px solid var(--outline);
+  }
+  .keyitem:last-child {
+    border-bottom: 0;
+  }
+  .list .keyitem .item {
+    border-bottom: 0;
+  }
+  .name {
+    font-weight: 600;
+  }
+  .fp {
+    font-size: 0.85em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .date {
+    font-size: 0.85em;
+  }
+  .actions {
+    display: flex;
+    gap: 2px;
+  }
+  .pub {
+    padding: 4px 14px 12px;
+  }
+  .pub pre {
+    margin: 4px 0 0;
+    padding: 8px 10px;
+    background: var(--panel);
+    border: 1px solid var(--outline);
+    border-radius: var(--radius-sm);
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-size: 0.88em;
+  }
+  .vault {
+    padding: 6px 16px;
+  }
+  .status {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--outline);
+  }
+  .vrow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--outline);
+  }
+  .vrow.last {
+    border-bottom: 0;
+  }
+  textarea.input {
+    resize: vertical;
+  }
 </style>

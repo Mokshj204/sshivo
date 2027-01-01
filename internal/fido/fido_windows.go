@@ -56,7 +56,7 @@ var (
 	activeMu  sync.Mutex
 	activeDev uintptr
 
-	sink any // forces heap allocation of buffers handed to C
+	sink any //nolint:unused // only written: forces heap allocation of buffers handed to C
 )
 
 // SetDir chooses where the DLLs are unpacked (call before first use).

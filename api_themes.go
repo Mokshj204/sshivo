@@ -18,12 +18,12 @@ func contextWithMinute(a *App) (context.Context, context.CancelFunc) {
 	return context.WithTimeout(a.ctx, time.Minute)
 }
 
-func (a *App) ListThemes() []themes.Info { return a.themes.List() }
+func (a *App) ListThemes() []themes.Info                  { return a.themes.List() }
 func (a *App) GetTheme(name string) (themes.Theme, error) { return a.themes.Get(name) }
-func (a *App) ThemeRaw(name string) (string, error)        { return a.themes.Raw(name) }
-func (a *App) SaveTheme(name, raw string) error            { return a.themes.Save(name, raw) }
-func (a *App) DeleteTheme(name string) error               { return a.themes.Delete(name) }
-func (a *App) ListFonts() []themes.FontFile                { return a.themes.Fonts() }
+func (a *App) ThemeRaw(name string) (string, error)       { return a.themes.Raw(name) }
+func (a *App) SaveTheme(name, raw string) error           { return a.themes.Save(name, raw) }
+func (a *App) DeleteTheme(name string) error              { return a.themes.Delete(name) }
+func (a *App) ListFonts() []themes.FontFile               { return a.themes.Fonts() }
 
 // ThemeTemplate is the starting text for "New theme".
 func (a *App) ThemeTemplate() string {

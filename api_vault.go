@@ -51,7 +51,9 @@ func (a *App) UnlockVault(master string) error {
 
 func (a *App) LockVault() { a.vault.Lock(); a.emit("vault:locked", nil) }
 
-func (a *App) ChangeVaultPassword(oldPw, newPw string) error { return a.vault.ChangePassword(oldPw, newPw) }
+func (a *App) ChangeVaultPassword(oldPw, newPw string) error {
+	return a.vault.ChangePassword(oldPw, newPw)
+}
 
 // RememberVault keeps the vault unlocked across restarts using the OS keychain.
 func (a *App) RememberVault(on bool) error {
@@ -115,8 +117,8 @@ func infoOf(k vault.Key) vault.KeyInfo {
 	return vault.KeyInfo{ID: k.ID, Name: k.Name, Type: k.Type, PublicKey: k.PublicKey, Fingerprint: k.Fingerprint, Created: k.Created, Encrypted: len(k.Passphrase) > 0, Hardware: k.SK != nil}
 }
 
-func (a *App) DeleteKey(id string) error           { return a.vault.DeleteKey(id) }
-func (a *App) RenameKey(id, name string) error     { return a.vault.RenameKey(id, name) }
+func (a *App) DeleteKey(id string) error       { return a.vault.DeleteKey(id) }
+func (a *App) RenameKey(id, name string) error { return a.vault.RenameKey(id, name) }
 
 func (a *App) PickKeyFile() (string, error) {
 	home, _ := os.UserHomeDir()
@@ -141,5 +143,8 @@ func (a *App) DeployKey(keyID, hostID string) error {
 
 // ---- host passwords ----
 
-func (a *App) SetHostPassword(hostID, pw string) error { a.touch(); return a.vault.SetPassword(hostID, []byte(pw)) }
-func (a *App) HasHostPassword(hostID string) bool       { return a.vault.HasPassword(hostID) }
+func (a *App) SetHostPassword(hostID, pw string) error {
+	a.touch()
+	return a.vault.SetPassword(hostID, []byte(pw))
+}
+func (a *App) HasHostPassword(hostID string) bool { return a.vault.HasPassword(hostID) }

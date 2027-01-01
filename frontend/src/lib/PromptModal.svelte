@@ -28,7 +28,9 @@
   }
 
   const isHostKey = $derived(p?.kind === 'hostkey' || p?.kind === 'hostkey-changed')
-  const fields = $derived(p?.fields?.length ? p.fields : [{ label: p?.kind === 'passphrase' ? 'Passphrase' : 'Password', secret: true }])
+  const fields = $derived(
+    p?.fields?.length ? p.fields : [{ label: p?.kind === 'passphrase' ? 'Passphrase' : 'Password', secret: true }],
+  )
   function focusFirst(node: HTMLElement) {
     setTimeout(() => node.querySelector('input')?.focus(), 30)
   }
@@ -68,11 +70,18 @@
           {/each}
           {#if p.canSave && p.kind === 'password'}
             {#if app.vault.unlocked}
-              <label class="check"><input type="checkbox" bind:checked={save} /> Remember this password (encrypted in the vault)</label>
+              <label class="check">
+                <input type="checkbox" bind:checked={save} /> Remember this password (encrypted in the vault)
+              </label>
             {:else}
               <div class="vnote">
-                <span>{app.vault.exists ? 'Unlock the vault' : 'Create a vault'} to remember this password, otherwise you will be asked again next time.</span>
-                <button class="btn sm" onclick={() => (app.vaultModal = true)}>{app.vault.exists ? 'Unlock vault' : 'Create vault'}</button>
+                <span>
+                  {app.vault.exists ? 'Unlock the vault' : 'Create a vault'} to remember this password, otherwise you will
+                  be asked again next time.
+                </span>
+                <button class="btn sm" onclick={() => (app.vaultModal = true)}>
+                  {app.vault.exists ? 'Unlock vault' : 'Create vault'}
+                </button>
               </div>
             {/if}
           {/if}
@@ -89,7 +98,25 @@
 {/if}
 
 <style>
-  .warn { background: color-mix(in srgb, var(--danger) 15%, transparent); border: 1px solid var(--danger); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 10px; }
-  .vnote { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: var(--surface-active); border-radius: var(--radius-sm); padding: 8px 12px; margin-top: 8px; font-size: .92em; }
-  .vnote .btn { flex: none; }
+  .warn {
+    background: color-mix(in srgb, var(--danger) 15%, transparent);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+  .vnote {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface-active);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    margin-top: 8px;
+    font-size: 0.92em;
+  }
+  .vnote .btn {
+    flex: none;
+  }
 </style>

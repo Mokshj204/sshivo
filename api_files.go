@@ -31,15 +31,18 @@ func (a *App) SftpOpen(hostID string) (map[string]string, error) {
 	return map[string]string{"id": id, "home": home}, nil
 }
 
-func (a *App) SftpClose(id string)                         { a.sftp.Close(id) }
-func (a *App) SftpList(id, dir string) ([]sshx.FileEntry, error) { a.touch(); return a.sftp.List(id, dir) }
-func (a *App) SftpRealPath(id, p string) (string, error)   { return a.sftp.RealPath(id, p) }
-func (a *App) SftpMkdir(id, p string) error                { return a.sftp.Mkdir(id, p) }
-func (a *App) SftpRename(id, from, to string) error        { return a.sftp.Rename(id, from, to) }
-func (a *App) SftpChmod(id, p string, mode uint32) error   { return a.sftp.Chmod(id, p, mode) }
-func (a *App) SftpDelete(id string, ps []string) error     { return a.sftp.Delete(id, ps) }
-func (a *App) SftpReadText(id, p string) (string, error)   { return a.sftp.ReadText(id, p) }
-func (a *App) SftpWriteText(id, p, c string) error         { return a.sftp.WriteText(id, p, c) }
+func (a *App) SftpClose(id string) { a.sftp.Close(id) }
+func (a *App) SftpList(id, dir string) ([]sshx.FileEntry, error) {
+	a.touch()
+	return a.sftp.List(id, dir)
+}
+func (a *App) SftpRealPath(id, p string) (string, error) { return a.sftp.RealPath(id, p) }
+func (a *App) SftpMkdir(id, p string) error              { return a.sftp.Mkdir(id, p) }
+func (a *App) SftpRename(id, from, to string) error      { return a.sftp.Rename(id, from, to) }
+func (a *App) SftpChmod(id, p string, mode uint32) error { return a.sftp.Chmod(id, p, mode) }
+func (a *App) SftpDelete(id string, ps []string) error   { return a.sftp.Delete(id, ps) }
+func (a *App) SftpReadText(id, p string) (string, error) { return a.sftp.ReadText(id, p) }
+func (a *App) SftpWriteText(id, p, c string) error       { return a.sftp.WriteText(id, p, c) }
 func (a *App) SftpUpload(id string, locals []string, dir string) ([]string, error) {
 	a.touch()
 	return a.sftp.Upload(id, locals, dir)
@@ -48,9 +51,9 @@ func (a *App) SftpDownload(id string, remotes []string, dir string) ([]string, e
 	a.touch()
 	return a.sftp.Download(id, remotes, dir)
 }
-func (a *App) CancelTransfer(id string)        { a.sftp.CancelTransfer(id) }
-func (a *App) ClearFinishedTransfers()         { a.sftp.ClearFinished() }
-func (a *App) Transfers() []sshx.Transfer      { return a.sftp.Transfers() }
+func (a *App) CancelTransfer(id string)   { a.sftp.CancelTransfer(id) }
+func (a *App) ClearFinishedTransfers()    { a.sftp.ClearFinished() }
+func (a *App) Transfers() []sshx.Transfer { return a.sftp.Transfers() }
 
 // ---- local files (the left pane of the file manager) ----
 
@@ -109,8 +112,8 @@ func (a *App) LocalList(dir string) ([]sshx.FileEntry, error) {
 	return out, nil
 }
 
-func (a *App) LocalParent(dir string) string { return filepath.Dir(dir) }
-func (a *App) LocalMkdir(p string) error     { return os.Mkdir(p, 0o755) }
+func (a *App) LocalParent(dir string) string     { return filepath.Dir(dir) }
+func (a *App) LocalMkdir(p string) error         { return os.Mkdir(p, 0o755) }
 func (a *App) LocalRename(from, to string) error { return os.Rename(from, to) }
 func (a *App) LocalDelete(ps []string) error {
 	for _, p := range ps {

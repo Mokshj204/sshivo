@@ -98,11 +98,37 @@
 </div>
 
 <style>
-  .panes { position: relative; width: 100%; height: 100%; overflow: hidden; }
-  .leaf { position: absolute; overflow: hidden; }
-  .leaf.focus::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--accent); pointer-events: none; opacity: .55; z-index: 7; }
-  .bar { position: absolute; background: var(--outline); z-index: 8; }
-  .bar.horiz { cursor: col-resize; }
-  .bar.vert { cursor: row-resize; }
-  .bar:hover { background: var(--accent); }
+  .panes {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .leaf {
+    position: absolute;
+    overflow: hidden;
+  }
+  .leaf.focus::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--accent);
+    pointer-events: none;
+    opacity: 0.55;
+    z-index: 7;
+  }
+  .bar {
+    position: absolute;
+    background: var(--outline);
+    z-index: 8;
+  }
+  .bar.horiz {
+    cursor: col-resize;
+  }
+  .bar.vert {
+    cursor: row-resize;
+  }
+  .bar:hover {
+    background: var(--accent);
+  }
 </style>

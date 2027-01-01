@@ -10,34 +10,145 @@
   // what an omitted value resolves to. They are theme data, not UI colours.
   // ============================================================
   const DARK: Record<string, string> = {
-    window: '#1b1a1f', panel: '#141317', surface: '#26242b', surface_hover: '#2f2d36', surface_active: '#3a3742', outline: '#3d3a46',
-    text: '#ece7e1', secondary: '#b7b0a8', dim: '#7d7770', accent: '#ff9e64', accent_hover: '#ffb27f', on_accent: '#1b1a1f',
-    danger: '#f7768e', warning: '#e0af68', success: '#9ece6a', overlay: '#000000b0', shadow: '#00000080', tint: '#00000000',
+    window: '#1b1a1f',
+    panel: '#141317',
+    surface: '#26242b',
+    surface_hover: '#2f2d36',
+    surface_active: '#3a3742',
+    outline: '#3d3a46',
+    text: '#ece7e1',
+    secondary: '#b7b0a8',
+    dim: '#7d7770',
+    accent: '#ff9e64',
+    accent_hover: '#ffb27f',
+    on_accent: '#1b1a1f',
+    danger: '#f7768e',
+    warning: '#e0af68',
+    success: '#9ece6a',
+    overlay: '#000000b0',
+    shadow: '#00000080',
+    tint: '#00000000',
   }
   const LIGHT: Record<string, string> = {
-    window: '#f6f3ee', panel: '#ebe6de', surface: '#ffffff', surface_hover: '#f0ebe3', surface_active: '#e4ddd1', outline: '#d6cfc2',
-    text: '#2b2823', secondary: '#5d574d', dim: '#8d8679', accent: '#c2410c', accent_hover: '#ea580c', on_accent: '#ffffff',
-    danger: '#c9304a', warning: '#a16207', success: '#3f7d20', overlay: '#00000066', shadow: '#00000030', tint: '#00000000',
+    window: '#f6f3ee',
+    panel: '#ebe6de',
+    surface: '#ffffff',
+    surface_hover: '#f0ebe3',
+    surface_active: '#e4ddd1',
+    outline: '#d6cfc2',
+    text: '#2b2823',
+    secondary: '#5d574d',
+    dim: '#8d8679',
+    accent: '#c2410c',
+    accent_hover: '#ea580c',
+    on_accent: '#ffffff',
+    danger: '#c9304a',
+    warning: '#a16207',
+    success: '#3f7d20',
+    overlay: '#00000066',
+    shadow: '#00000030',
+    tint: '#00000000',
   }
-  const DARK_ANSI = ['#2b2930', '#f7768e', '#9ece6a', '#e0af68', '#7aa2f7', '#bb9af7', '#7dcfff', '#c0b9b0', '#58545e', '#ff8fa3', '#b5e07f', '#f0c27a', '#94b4ff', '#cdb0ff', '#9ae0ff', '#ece7e1']
-  const LIGHT_ANSI = ['#2b2823', '#c9304a', '#3f7d20', '#a16207', '#2563eb', '#7e3ac1', '#0e7490', '#8d8679', '#5d574d', '#e0405c', '#52a02a', '#c27c0e', '#3b82f6', '#9d57e0', '#0891b2', '#b8b1a4']
+  const DARK_ANSI = [
+    '#2b2930',
+    '#f7768e',
+    '#9ece6a',
+    '#e0af68',
+    '#7aa2f7',
+    '#bb9af7',
+    '#7dcfff',
+    '#c0b9b0',
+    '#58545e',
+    '#ff8fa3',
+    '#b5e07f',
+    '#f0c27a',
+    '#94b4ff',
+    '#cdb0ff',
+    '#9ae0ff',
+    '#ece7e1',
+  ]
+  const LIGHT_ANSI = [
+    '#2b2823',
+    '#c9304a',
+    '#3f7d20',
+    '#a16207',
+    '#2563eb',
+    '#7e3ac1',
+    '#0e7490',
+    '#8d8679',
+    '#5d574d',
+    '#e0405c',
+    '#52a02a',
+    '#c27c0e',
+    '#3b82f6',
+    '#9d57e0',
+    '#0891b2',
+    '#b8b1a4',
+  ]
 
   const HEX = /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
   const HEX6 = /^#[0-9a-fA-F]{6}$/
-  const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,63}$/
+  const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$/
 
   const COLOR_GROUPS: { title: string; items: [string, string][] }[] = [
-    { title: 'Surfaces', items: [['window', 'Window background'], ['panel', 'Side panels'], ['surface', 'Cards and inputs'], ['surface_hover', 'Hover'], ['surface_active', 'Selected'], ['outline', 'Borders']] },
-    { title: 'Text', items: [['text', 'Primary text'], ['secondary', 'Secondary text'], ['dim', 'Dimmed text']] },
-    { title: 'Accent', items: [['accent', 'Accent'], ['accent_hover', 'Accent hover'], ['on_accent', 'Text on accent']] },
-    { title: 'Status', items: [['danger', 'Danger'], ['warning', 'Warning'], ['success', 'Success']] },
-    { title: 'Effects', items: [['overlay', 'Dialog backdrop'], ['shadow', 'Shadows'], ['tint', 'Window tint']] },
+    {
+      title: 'Surfaces',
+      items: [
+        ['window', 'Window background'],
+        ['panel', 'Side panels'],
+        ['surface', 'Cards and inputs'],
+        ['surface_hover', 'Hover'],
+        ['surface_active', 'Selected'],
+        ['outline', 'Borders'],
+      ],
+    },
+    {
+      title: 'Text',
+      items: [
+        ['text', 'Primary text'],
+        ['secondary', 'Secondary text'],
+        ['dim', 'Dimmed text'],
+      ],
+    },
+    {
+      title: 'Accent',
+      items: [
+        ['accent', 'Accent'],
+        ['accent_hover', 'Accent hover'],
+        ['on_accent', 'Text on accent'],
+      ],
+    },
+    {
+      title: 'Status',
+      items: [
+        ['danger', 'Danger'],
+        ['warning', 'Warning'],
+        ['success', 'Success'],
+      ],
+    },
+    {
+      title: 'Effects',
+      items: [
+        ['overlay', 'Dialog backdrop'],
+        ['shadow', 'Shadows'],
+        ['tint', 'Window tint'],
+      ],
+    },
   ]
   const TERM_COLORS: [string, string][] = [
-    ['background', 'Background'], ['foreground', 'Text'], ['cursor', 'Cursor'], ['cursorAccent', 'Text under cursor'], ['selection', 'Selection'],
+    ['background', 'Background'],
+    ['foreground', 'Text'],
+    ['cursor', 'Cursor'],
+    ['cursorAccent', 'Text under cursor'],
+    ['selection', 'Selection'],
   ]
 
-  type Doc = { base?: string; colors?: Record<string, string>; terminal?: Record<string, any>; fonts?: Record<string, any> }
+  type Doc = {
+    base?: string
+    colors?: Record<string, string>
+    terminal?: Record<string, any>
+    fonts?: Record<string, any>
+  }
 
   /** Same fill-in rules as themes.resolve() in Go. */
   function resolveLocal(d: Doc): Theme {
@@ -48,11 +159,16 @@
       background: t.background || colors.panel,
       foreground: t.foreground || colors.text,
       cursor: t.cursor || colors.accent,
-      cursorAccent: t.cursorAccent || (t.background || colors.panel),
+      cursorAccent: t.cursorAccent || t.background || colors.panel,
       selection: t.selection || (colors.accent.length === 7 ? colors.accent + '55' : colors.accent),
       ansi: Array.isArray(t.ansi) && t.ansi.length === 16 ? t.ansi : [...(light ? LIGHT_ANSI : DARK_ANSI)],
     }
-    return { base: light ? 'light' : 'dark', colors, terminal: term, fonts: { ui: '', terminal: '', uiSize: 0, terminalSize: 0, ...(d.fonts ?? {}) } }
+    return {
+      base: light ? 'light' : 'dark',
+      colors,
+      terminal: term,
+      fonts: { ui: '', terminal: '', uiSize: 0, terminalSize: 0, ...(d.fonts ?? {}) },
+    }
   }
 
   // ============================================================
@@ -137,7 +253,12 @@
   }
 
   async function deleteTheme(name: string) {
-    const ok = await confirmDialog(`Delete "${name}"?`, 'The theme file will be removed from the themes folder.', 'Delete', true)
+    const ok = await confirmDialog(
+      `Delete "${name}"?`,
+      'The theme file will be removed from the themes folder.',
+      'Delete',
+      true,
+    )
     if (!ok) return
     try {
       await api.DeleteTheme(name)
@@ -159,13 +280,21 @@
   // ============================================================
   // Editor
   // ============================================================
-  let ed = $state<{ name: string; isNew: boolean; text: string; tab: 'visual' | 'json'; busy: boolean; error: string } | null>(null)
+  let ed = $state<{
+    name: string
+    isNew: boolean
+    text: string
+    tab: 'visual' | 'json'
+    busy: boolean
+    error: string
+  } | null>(null)
 
   const parsed = $derived.by(() => {
     if (!ed) return { ok: false as const, err: '' }
     try {
       const o = JSON.parse(ed.text)
-      if (!o || typeof o !== 'object' || Array.isArray(o)) return { ok: false as const, err: 'The theme must be a JSON object.' }
+      if (!o || typeof o !== 'object' || Array.isArray(o))
+        return { ok: false as const, err: 'The theme must be a JSON object.' }
       return { ok: true as const, doc: o as Doc }
     } catch (e) {
       return { ok: false as const, err: (e as Error).message }
@@ -190,7 +319,8 @@
   async function duplicate(name: string, builtin: boolean) {
     try {
       let text: string
-      if (builtin) text = JSON.stringify({ base: name, colors: {}, terminal: {}, fonts: { ui: '', terminal: '' } }, null, 2) + '\n'
+      if (builtin)
+        text = JSON.stringify({ base: name, colors: {}, terminal: {}, fonts: { ui: '', terminal: '' } }, null, 2) + '\n'
       else text = await api.ThemeRaw(name)
       ed = { name: name + ' copy', isNew: true, text, tab: 'visual', busy: false, error: '' }
     } catch (e) {
@@ -209,7 +339,9 @@
   const colorSet = (k: string) => parsed.ok && !!parsed.doc.colors?.[k]
   const termVal = (k: string) => (res?.terminal as any)?.[k] ?? ''
   const termSet = (k: string) => parsed.ok && !!parsed.doc.terminal?.[k]
-  const ansiSet = $derived(parsed.ok && Array.isArray(parsed.doc.terminal?.ansi) && parsed.doc.terminal!.ansi.length === 16)
+  const ansiSet = $derived(
+    parsed.ok && Array.isArray(parsed.doc.terminal?.ansi) && parsed.doc.terminal!.ansi.length === 16,
+  )
 
   function setColor(k: string, v: string) {
     mutate((d) => ((d.colors ??= {})[k] = v.toLowerCase()))
@@ -230,7 +362,8 @@
   function setAnsi(i: number, v: string) {
     mutate((d) => {
       const t = (d.terminal ??= {})
-      const base = Array.isArray(t.ansi) && t.ansi.length === 16 ? t.ansi : [...(d.base === 'light' ? LIGHT_ANSI : DARK_ANSI)]
+      const base =
+        Array.isArray(t.ansi) && t.ansi.length === 16 ? t.ansi : [...(d.base === 'light' ? LIGHT_ANSI : DARK_ANSI)]
       base[i] = v.toLowerCase()
       t.ansi = base
     })
@@ -262,9 +395,19 @@
     if (!ed || ed.busy) return
     if (!parsed.ok) return void (ed.error = 'The JSON is not valid yet: ' + parsed.err)
     const name = ed.name.trim()
-    if (!NAME_RE.test(name)) return void (ed.error = 'Use a name of letters, digits, spaces, - _ . (up to 64 characters), starting with a letter or digit.')
+    if (!NAME_RE.test(name))
+      return void (ed.error =
+        'Use a name of letters, digits, spaces, - _ . (up to 64 characters), starting with a letter or digit.')
     if (ed.isNew && app.themes.some((t) => t.name.toLowerCase() === name.toLowerCase())) {
-      if (!(await confirmDialog(`Replace "${name}"?`, 'A theme with this name already exists and will be overwritten.', 'Replace', true))) return
+      if (
+        !(await confirmDialog(
+          `Replace "${name}"?`,
+          'A theme with this name already exists and will be overwritten.',
+          'Replace',
+          true,
+        ))
+      )
+        return
     }
     ed.busy = true
     ed.error = ''
@@ -300,19 +443,62 @@
     const c = res.colors
     const t = res.terminal
     const v: Record<string, string> = {
-      window: c.window, panel: c.panel, surface: c.surface, hover: c.surface_hover, active: c.surface_active, outline: c.outline,
-      text: c.text, secondary: c.secondary, dim: c.dim, accent: c.accent, onaccent: c.on_accent,
-      danger: c.danger, warning: c.warning, success: c.success, tbg: t.background, tfg: t.foreground, tcur: t.cursor, tsel: t.selection,
+      window: c.window,
+      panel: c.panel,
+      surface: c.surface,
+      hover: c.surface_hover,
+      active: c.surface_active,
+      outline: c.outline,
+      text: c.text,
+      secondary: c.secondary,
+      dim: c.dim,
+      accent: c.accent,
+      onaccent: c.on_accent,
+      danger: c.danger,
+      warning: c.warning,
+      success: c.success,
+      tbg: t.background,
+      tfg: t.foreground,
+      tcur: t.cursor,
+      tsel: t.selection,
     }
-    return Object.entries(v).map(([k, x]) => `--pv-${k}:${x}`).join(';')
+    return Object.entries(v)
+      .map(([k, x]) => `--pv-${k}:${x}`)
+      .join(';')
   })
 
   // ============================================================
   // Fonts
   // ============================================================
   const installed = $derived([...new Set(app.fonts.map((f) => f.family))].sort((a, b) => a.localeCompare(b)))
-  const UI_COMMON = ['Segoe UI', 'Inter', 'Arial', 'Cascadia Code', 'Cascadia Mono', 'Consolas', 'JetBrains Mono', 'Fira Code', 'Courier New', 'Menlo', 'SF Mono', 'Monaco']
-  const TERM_COMMON = ['Cascadia Code', 'Cascadia Mono', 'Consolas', 'JetBrains Mono', 'Fira Code', 'Courier New', 'Menlo', 'SF Mono', 'Monaco', 'Segoe UI', 'Inter', 'Arial']
+  const UI_COMMON = [
+    'Segoe UI',
+    'Inter',
+    'Arial',
+    'Cascadia Code',
+    'Cascadia Mono',
+    'Consolas',
+    'JetBrains Mono',
+    'Fira Code',
+    'Courier New',
+    'Menlo',
+    'SF Mono',
+    'Monaco',
+  ]
+  const TERM_COMMON = [
+    'Cascadia Code',
+    'Cascadia Mono',
+    'Consolas',
+    'JetBrains Mono',
+    'Fira Code',
+    'Courier New',
+    'Menlo',
+    'SF Mono',
+    'Monaco',
+    'Segoe UI',
+    'Inter',
+    'Arial',
+  ]
   const uniq = (a: string[]) => [...new Set(a)]
   const uiOptions = $derived(uniq([...installed, ...UI_COMMON]))
   const termOptions = $derived(uniq([...installed, ...TERM_COMMON]))
@@ -351,7 +537,9 @@
 
 <div class="page">
   <h1>Themes &amp; fonts</h1>
-  <p class="sub">Choose how Sshivo looks. Themes are plain JSON files, so you can edit them here or in any text editor.</p>
+  <p class="sub">
+    Choose how Sshivo looks. Themes are plain JSON files, so you can edit them here or in any text editor.
+  </p>
 
   <!-- ===================== Appearance ===================== -->
   <h2 class="sec">Appearance</h2>
@@ -369,13 +557,23 @@
       <div class="row sysrow">
         <div class="field grow">
           <label for="th-light">Light theme</label>
-          <select id="th-light" class="input" value={app.settings.lightTheme || 'light'} onchange={(e) => saveSettings({ lightTheme: e.currentTarget.value })}>
+          <select
+            id="th-light"
+            class="input"
+            value={app.settings.lightTheme || 'light'}
+            onchange={(e) => saveSettings({ lightTheme: e.currentTarget.value })}
+          >
             {#each lightChoices as t}<option value={t.name}>{t.label}</option>{/each}
           </select>
         </div>
         <div class="field grow">
           <label for="th-dark">Dark theme</label>
-          <select id="th-dark" class="input" value={app.settings.darkTheme || 'dark'} onchange={(e) => saveSettings({ darkTheme: e.currentTarget.value })}>
+          <select
+            id="th-dark"
+            class="input"
+            value={app.settings.darkTheme || 'dark'}
+            onchange={(e) => saveSettings({ darkTheme: e.currentTarget.value })}
+          >
             {#each darkChoices as t}<option value={t.name}>{t.label}</option>{/each}
           </select>
         </div>
@@ -399,9 +597,17 @@
         {#if e.error}
           <div class="prev bad-prev"><span class="err selectable">{e.error}</span></div>
         {:else if t}
-          <button class="prev" style:background={t.colors.window} onclick={() => useTheme(e.name)} aria-label="Use {e.label}" tabindex="-1">
+          <button
+            class="prev"
+            style:background={t.colors.window}
+            onclick={() => useTheme(e.name)}
+            aria-label="Use {e.label}"
+            tabindex="-1"
+          >
             <span class="side" style:background={t.colors.panel} style:border-color={t.colors.outline}>
-              <i style:background={t.colors.surface_active}></i><i style:background={t.colors.surface}></i><i style:background={t.colors.surface}></i>
+              <i style:background={t.colors.surface_active}></i><i style:background={t.colors.surface}></i><i
+                style:background={t.colors.surface}
+              ></i>
             </span>
             <span class="main">
               <span class="line" style:background={t.colors.text} style:width="60%"></span>
@@ -422,10 +628,14 @@
         </div>
         <div class="tact">
           {#if !e.error}
-            <button class="btn sm" disabled={active === e.name && mode !== 'system'} onclick={() => useTheme(e.name)}>{active === e.name && mode !== 'system' ? 'In use' : 'Use'}</button>
+            <button class="btn sm" disabled={active === e.name && mode !== 'system'} onclick={() => useTheme(e.name)}>
+              {active === e.name && mode !== 'system' ? 'In use' : 'Use'}
+            </button>
           {/if}
           {#if !e.builtin}<button class="btn sm ghost" onclick={() => editTheme(e.name)}>Edit</button>{/if}
-          {#if !e.error}<button class="btn sm ghost" onclick={() => duplicate(e.name, e.builtin)}>Duplicate</button>{/if}
+          {#if !e.error}<button class="btn sm ghost" onclick={() => duplicate(e.name, e.builtin)}>
+              Duplicate
+            </button>{/if}
           {#if !e.builtin}<button class="btn sm ghost danger" onclick={() => deleteTheme(e.name)}>Delete</button>{/if}
         </div>
       </div>
@@ -433,9 +643,13 @@
   </div>
 
   <p class="hint helpbox">
-    Theme files live in the themes folder as <span class="mono">Name.json</span>. A file has a <span class="mono">base</span> ("dark" or "light"), optional
-    <span class="mono">colors</span>, <span class="mono">terminal</span> colours (including 16 <span class="mono">ansi</span> entries) and <span class="mono">fonts</span>.
-    Anything you leave out is filled in from the base palette. Changes to files in the folder are picked up automatically.
+    Theme files live in the themes folder as <span class="mono">Name.json</span>. A file has a
+    <span class="mono">base</span>
+    ("dark" or "light"), optional
+    <span class="mono">colors</span>, <span class="mono">terminal</span> colours (including 16
+    <span class="mono">ansi</span>
+    entries) and <span class="mono">fonts</span>. Anything you leave out is filled in from the base palette. Changes to
+    files in the folder are picked up automatically.
   </p>
 
   <!-- ===================== Fonts ===================== -->
@@ -444,40 +658,95 @@
     <div class="row top fonts">
       <div class="field grow">
         <label for="f-ui">Interface font</label>
-        <input id="f-ui" class="input" list="dl-ui" value={app.settings.uiFont ?? ''} placeholder="Theme default" onchange={(e) => fontCommit('uiFont', e)} autocomplete="off" spellcheck="false" />
-        <datalist id="dl-ui">{#each uiOptions as f}<option value={f}></option>{/each}</datalist>
+        <input
+          id="f-ui"
+          class="input"
+          list="dl-ui"
+          value={app.settings.uiFont ?? ''}
+          placeholder="Theme default"
+          onchange={(e) => fontCommit('uiFont', e)}
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <datalist id="dl-ui">
+          {#each uiOptions as f}<option value={f}></option>{/each}
+        </datalist>
       </div>
       <div class="field size">
         <label for="f-uis">Size</label>
-        <input id="f-uis" class="input" type="number" min="10" max="20" step="1" value={app.settings.uiFontSize || ''} placeholder="13" onchange={(e) => sizeCommit('uiFontSize', 10, 20, e)} />
+        <input
+          id="f-uis"
+          class="input"
+          type="number"
+          min="10"
+          max="20"
+          step="1"
+          value={app.settings.uiFontSize || ''}
+          placeholder="13"
+          onchange={(e) => sizeCommit('uiFontSize', 10, 20, e)}
+        />
       </div>
     </div>
-    <div class="sample" style:font-family={fam(app.settings.uiFont ?? '', 'var(--font-ui)')} style:font-size="{app.settings.uiFontSize || 13}px">
+    <div
+      class="sample"
+      style:font-family={fam(app.settings.uiFont ?? '', 'var(--font-ui)')}
+      style:font-size="{app.settings.uiFontSize || 13}px"
+    >
       The quick brown fox jumps over the lazy dog 0123456789
     </div>
 
     <div class="row top fonts" style="margin-top:14px">
       <div class="field grow">
         <label for="f-term">Terminal font</label>
-        <input id="f-term" class="input" list="dl-term" value={app.settings.termFont ?? ''} placeholder="Theme default" onchange={(e) => fontCommit('termFont', e)} autocomplete="off" spellcheck="false" />
-        <datalist id="dl-term">{#each termOptions as f}<option value={f}></option>{/each}</datalist>
+        <input
+          id="f-term"
+          class="input"
+          list="dl-term"
+          value={app.settings.termFont ?? ''}
+          placeholder="Theme default"
+          onchange={(e) => fontCommit('termFont', e)}
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <datalist id="dl-term">
+          {#each termOptions as f}<option value={f}></option>{/each}
+        </datalist>
       </div>
       <div class="field size">
         <label for="f-terms">Size</label>
-        <input id="f-terms" class="input" type="number" min="8" max="32" step="1" value={app.settings.termFontSize || ''} placeholder="14" onchange={(e) => sizeCommit('termFontSize', 8, 32, e)} />
+        <input
+          id="f-terms"
+          class="input"
+          type="number"
+          min="8"
+          max="32"
+          step="1"
+          value={app.settings.termFontSize || ''}
+          placeholder="14"
+          onchange={(e) => sizeCommit('termFontSize', 8, 32, e)}
+        />
       </div>
     </div>
-    <div class="sample mono" style:font-family={fam(app.settings.termFont ?? '', 'var(--font-term)')} style:font-size="{app.settings.termFontSize || 14}px">
+    <div
+      class="sample mono"
+      style:font-family={fam(app.settings.termFont ?? '', 'var(--font-term)')}
+      style:font-size="{app.settings.termFontSize || 14}px"
+    >
       $ ls -la ~/projects &amp;&amp; echo "iIl1 O0o {'{}'} [] -&gt; =&gt; !="
     </div>
-    <p class="hint" style="margin-top:8px">Leave a font empty to use the theme's font, or the default. Type any font installed on this computer, or pick one from the list.</p>
+    <p class="hint" style="margin-top:8px">
+      Leave a font empty to use the theme's font, or the default. Type any font installed on this computer, or pick one
+      from the list.
+    </p>
   </div>
 
   <div class="card" style="margin-top:12px">
     <div class="row fonthead">
       <div class="grow">
         <h3 style="margin:0">Your fonts</h3>
-        <span class="hint">Font files (.ttf, .otf, .woff, .woff2) placed in the fonts folder show up here automatically.</span>
+        <span class="hint">
+          Font files (.ttf, .otf, .woff, .woff2) placed in the fonts folder show up here automatically.
+        </span>
       </div>
       <button class="btn" onclick={addFont}>Add font file…</button>
       <button class="btn" onclick={() => openFolder('fonts')}>Open fonts folder</button>
@@ -489,7 +758,12 @@
         {#each installed as f}
           <li>
             <span class="fn" style:font-family={fam(f, 'var(--font-ui)')}>{f}</span>
-            <span class="muted fw">{app.fonts.filter((x) => x.family === f).map((x) => x.weight + (x.style === 'italic' ? ' italic' : '')).join(', ')}</span>
+            <span class="muted fw">
+              {app.fonts
+                .filter((x) => x.family === f)
+                .map((x) => x.weight + (x.style === 'italic' ? ' italic' : ''))
+                .join(', ')}
+            </span>
             <button class="btn sm ghost" onclick={() => saveSettings({ termFont: f })}>Use in terminal</button>
             <button class="btn sm ghost" onclick={() => saveSettings({ uiFont: f })}>Use in interface</button>
           </li>
@@ -511,11 +785,25 @@
         <div class="row top head">
           <div class="field grow">
             <label for="te-name">Name</label>
-            <input id="te-name" class="input nm" bind:value={ed.name} readonly={!ed.isNew} placeholder="My theme" autocomplete="off" spellcheck="false" />
+            <input
+              id="te-name"
+              class="input nm"
+              bind:value={ed.name}
+              readonly={!ed.isNew}
+              placeholder="My theme"
+              autocomplete="off"
+              spellcheck="false"
+            />
           </div>
           <div class="field" style="width:140px">
             <label for="te-base">Base</label>
-            <select id="te-base" class="input" value={parsed.ok ? (parsed.doc.base ?? 'dark') : 'dark'} disabled={!parsed.ok} onchange={(e) => setBase(e.currentTarget.value)}>
+            <select
+              id="te-base"
+              class="input"
+              value={parsed.ok ? (parsed.doc.base ?? 'dark') : 'dark'}
+              disabled={!parsed.ok}
+              onchange={(e) => setBase(e.currentTarget.value)}
+            >
               <option value="dark">Dark</option>
               <option value="light">Light</option>
             </select>
@@ -523,18 +811,45 @@
         </div>
 
         <div class="tabs-inline" role="tablist">
-          <button role="tab" class:on={ed.tab === 'visual'} aria-selected={ed.tab === 'visual'} onclick={() => ed && (ed.tab = 'visual')}>Colours</button>
-          <button role="tab" class:on={ed.tab === 'json'} aria-selected={ed.tab === 'json'} onclick={() => ed && (ed.tab = 'json')}>JSON</button>
+          <button
+            role="tab"
+            class:on={ed.tab === 'visual'}
+            aria-selected={ed.tab === 'visual'}
+            onclick={() => ed && (ed.tab = 'visual')}
+          >
+            Colours
+          </button>
+          <button
+            role="tab"
+            class:on={ed.tab === 'json'}
+            aria-selected={ed.tab === 'json'}
+            onclick={() => ed && (ed.tab = 'json')}
+          >
+            JSON
+          </button>
         </div>
 
         <div class="split">
           <div class="pane">
             {#if ed.tab === 'json'}
-              <textarea class="input jsonbox mono" bind:value={ed.text} spellcheck="false" aria-label="Theme JSON" wrap="off"></textarea>
-              {#if !parsed.ok}<div class="err selectable" role="alert">Invalid JSON: {parsed.err}</div>{:else}<div class="hint">Looks good. Unknown colour keys or malformed colours are reported when you save.</div>{/if}
+              <textarea
+                class="input jsonbox mono"
+                bind:value={ed.text}
+                spellcheck="false"
+                aria-label="Theme JSON"
+                wrap="off"></textarea>
+              {#if !parsed.ok}<div class="err selectable" role="alert">Invalid JSON: {parsed.err}</div>{:else}<div
+                  class="hint"
+                >
+                  Looks good. Unknown colour keys or malformed colours are reported when you save.
+                </div>{/if}
             {:else if !parsed.ok}
-              <div class="err selectable" role="alert">The JSON has an error, so the colour editor is unavailable: {parsed.err}</div>
-              <button class="btn" style="margin-top:8px" onclick={() => ed && (ed.tab = 'json')}>Fix in JSON tab</button>
+              <div class="err selectable" role="alert">
+                The JSON has an error, so the colour editor is unavailable: {parsed.err}
+              </div>
+              <button class="btn" style="margin-top:8px" onclick={() => ed && (ed.tab = 'json')}>
+                Fix in JSON tab
+              </button>
             {:else}
               {#each COLOR_GROUPS as g}
                 <h4 class="grp">{g.title}</h4>
@@ -542,10 +857,31 @@
                   {@const v = colorVal(k)}
                   {@const set = colorSet(k)}
                   <div class="crow">
-                    <input class="pick" type="color" value={v.slice(0, 7)} aria-label={label} onchange={(e) => pickerCommit(e, v, (x) => setColor(k, x))} />
+                    <input
+                      class="pick"
+                      type="color"
+                      value={v.slice(0, 7)}
+                      aria-label={label}
+                      onchange={(e) => pickerCommit(e, v, (x) => setColor(k, x))}
+                    />
                     <span class="clabel" title={k}>{label}</span>
-                    <input class="input mono hex" value={v} aria-label="{label} hex" maxlength="9" spellcheck="false" onchange={(e) => hexCommit(e, true, (x) => setColor(k, x), v)} />
-                    <button class="btn sm ghost rst" disabled={!set} onclick={() => resetColor(k)} aria-label="Reset {label}" title="Reset to base value">Reset</button>
+                    <input
+                      class="input mono hex"
+                      value={v}
+                      aria-label="{label} hex"
+                      maxlength="9"
+                      spellcheck="false"
+                      onchange={(e) => hexCommit(e, true, (x) => setColor(k, x), v)}
+                    />
+                    <button
+                      class="btn sm ghost rst"
+                      disabled={!set}
+                      onclick={() => resetColor(k)}
+                      aria-label="Reset {label}"
+                      title="Reset to base value"
+                    >
+                      Reset
+                    </button>
                   </div>
                 {/each}
               {/each}
@@ -554,10 +890,31 @@
               {#each TERM_COLORS as [k, label]}
                 {@const v = termVal(k)}
                 <div class="crow">
-                  <input class="pick" type="color" value={v.slice(0, 7)} aria-label={'Terminal ' + label} onchange={(e) => pickerCommit(e, v, (x) => setTerm(k, x))} />
+                  <input
+                    class="pick"
+                    type="color"
+                    value={v.slice(0, 7)}
+                    aria-label={'Terminal ' + label}
+                    onchange={(e) => pickerCommit(e, v, (x) => setTerm(k, x))}
+                  />
                   <span class="clabel">{label}</span>
-                  <input class="input mono hex" value={v} aria-label="Terminal {label} hex" maxlength="9" spellcheck="false" onchange={(e) => hexCommit(e, true, (x) => setTerm(k, x), v)} />
-                  <button class="btn sm ghost rst" disabled={!termSet(k)} onclick={() => resetTerm(k)} aria-label="Reset terminal {label}" title="Reset to default">Reset</button>
+                  <input
+                    class="input mono hex"
+                    value={v}
+                    aria-label="Terminal {label} hex"
+                    maxlength="9"
+                    spellcheck="false"
+                    onchange={(e) => hexCommit(e, true, (x) => setTerm(k, x), v)}
+                  />
+                  <button
+                    class="btn sm ghost rst"
+                    disabled={!termSet(k)}
+                    onclick={() => resetTerm(k)}
+                    aria-label="Reset terminal {label}"
+                    title="Reset to default"
+                  >
+                    Reset
+                  </button>
                 </div>
               {/each}
 
@@ -568,8 +925,21 @@
               <div class="ansi">
                 {#each res?.terminal.ansi ?? [] as c, i}
                   <div class="acell">
-                    <input class="pick" type="color" value={c.slice(0, 7)} aria-label={ANSI_NAMES[i]} onchange={(e) => pickerCommit(e, c, (x) => setAnsi(i, x.slice(0, 7)))} />
-                    <input class="input mono hex" value={c} aria-label="{ANSI_NAMES[i]} hex" maxlength="7" spellcheck="false" onchange={(e) => hexCommit(e, false, (x) => setAnsi(i, x), c)} />
+                    <input
+                      class="pick"
+                      type="color"
+                      value={c.slice(0, 7)}
+                      aria-label={ANSI_NAMES[i]}
+                      onchange={(e) => pickerCommit(e, c, (x) => setAnsi(i, x.slice(0, 7)))}
+                    />
+                    <input
+                      class="input mono hex"
+                      value={c}
+                      aria-label="{ANSI_NAMES[i]} hex"
+                      maxlength="7"
+                      spellcheck="false"
+                      onchange={(e) => hexCommit(e, false, (x) => setAnsi(i, x), c)}
+                    />
                     <span class="muted aname">{ANSI_NAMES[i]}</span>
                   </div>
                 {/each}
@@ -597,8 +967,13 @@
                     </div>
                   </div>
                   <div class="pv-term">
-                    <div><span class="g">deploy@web</span>:<span class="b">~</span>$ ls <span class="sl">selected</span><span class="cur"> </span></div>
-                    <div class="pv-pal">{#each res.terminal.ansi as c}<b style:background={c}></b>{/each}</div>
+                    <div>
+                      <span class="g">deploy@web</span>:<span class="b">~</span>$ ls
+                      <span class="sl">selected</span><span class="cur"> </span>
+                    </div>
+                    <div class="pv-pal">
+                      {#each res.terminal.ansi as c}<b style:background={c}></b>{/each}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -612,95 +987,453 @@
         <span class="hint grow">Ctrl+S to save</span>
         <button class="btn" onclick={() => (ed = null)}>Cancel</button>
         <button class="btn" disabled={ed.busy} onclick={() => saveTheme(false)}>Save</button>
-        <button class="btn primary" disabled={ed.busy} onclick={() => saveTheme(true)}>{ed.busy ? 'Saving…' : 'Save and use'}</button>
+        <button class="btn primary" disabled={ed.busy} onclick={() => saveTheme(true)}>
+          {ed.busy ? 'Saving…' : 'Save and use'}
+        </button>
       </footer>
     </div>
   </div>
 {/if}
 
 <style>
-  .sec { font-size: 1.1em; font-weight: 600; margin: 22px 0 10px; }
-  .sec:first-of-type { margin-top: 4px; }
+  .sec {
+    font-size: 1.1em;
+    font-weight: 600;
+    margin: 22px 0 10px;
+  }
+  .sec:first-of-type {
+    margin-top: 4px;
+  }
 
-  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
-  .mode { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: start; border: 1px solid var(--outline); border-radius: var(--radius); padding: 10px 12px; cursor: pointer; }
-  .mode:hover { background: var(--surface-hover); }
-  .mode.on { border-color: var(--accent); background: var(--surface-active); }
-  .mode:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .mname { font-weight: 600; }
-  .mhint { grid-column: 2; font-size: .88em; }
-  .sysrow { margin-top: 14px; }
-  .sysrow .field { margin-bottom: 0; }
+  .modes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 8px;
+  }
+  .mode {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    align-items: start;
+    border: 1px solid var(--outline);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    cursor: pointer;
+  }
+  .mode:hover {
+    background: var(--surface-hover);
+  }
+  .mode.on {
+    border-color: var(--accent);
+    background: var(--surface-active);
+  }
+  .mode:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .mname {
+    font-weight: 600;
+  }
+  .mhint {
+    grid-column: 2;
+    font-size: 0.88em;
+  }
+  .sysrow {
+    margin-top: 14px;
+  }
+  .sysrow .field {
+    margin-bottom: 0;
+  }
 
-  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 10px; }
-  .tcard { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-  .tcard.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .tcard.bad { border-color: var(--danger); }
-  .prev { display: flex; height: 92px; border: 1px solid var(--outline); border-radius: var(--radius-sm); overflow: hidden; padding: 0; cursor: pointer; width: 100%; text-align: left; }
-  .bad-prev { padding: 8px; overflow: auto; font-size: .88em; cursor: default; background: var(--panel); }
-  .prev .side { flex: none; width: 30%; border-right: 1px solid; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
-  .prev .side i { display: block; height: 7px; border-radius: 2px; }
-  .prev .main { flex: 1; padding: 7px 8px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .prev .line { display: block; height: 5px; border-radius: 2px; }
-  .prev .mbtn { display: block; width: 28px; height: 8px; border-radius: 3px; margin: 1px 0; }
-  .prev .mterm { display: flex; gap: 3px; align-items: center; padding: 4px 5px; border-radius: 3px; margin-top: auto; }
-  .prev .mterm b { width: 9px; height: 6px; border-radius: 1px; display: block; }
-  .tinfo { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .tname { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
-  .tag.act { color: var(--accent); border-color: var(--accent); }
-  .tact { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 -4px -2px; }
-  .helpbox { max-width: 760px; margin-top: 12px; line-height: 1.5; }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .tcard {
+    background: var(--surface);
+    border: 1px solid var(--outline);
+    border-radius: var(--radius);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tcard.on {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .tcard.bad {
+    border-color: var(--danger);
+  }
+  .prev {
+    display: flex;
+    height: 92px;
+    border: 1px solid var(--outline);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    padding: 0;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+  }
+  .bad-prev {
+    padding: 8px;
+    overflow: auto;
+    font-size: 0.88em;
+    cursor: default;
+    background: var(--panel);
+  }
+  .prev .side {
+    flex: none;
+    width: 30%;
+    border-right: 1px solid;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .prev .side i {
+    display: block;
+    height: 7px;
+    border-radius: 2px;
+  }
+  .prev .main {
+    flex: 1;
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .prev .line {
+    display: block;
+    height: 5px;
+    border-radius: 2px;
+  }
+  .prev .mbtn {
+    display: block;
+    width: 28px;
+    height: 8px;
+    border-radius: 3px;
+    margin: 1px 0;
+  }
+  .prev .mterm {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    padding: 4px 5px;
+    border-radius: 3px;
+    margin-top: auto;
+  }
+  .prev .mterm b {
+    width: 9px;
+    height: 6px;
+    border-radius: 1px;
+    display: block;
+  }
+  .tinfo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .tname {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+  .tag.act {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .tact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 0 -4px -2px;
+  }
+  .helpbox {
+    max-width: 760px;
+    margin-top: 12px;
+    line-height: 1.5;
+  }
 
-  .fonts { align-items: flex-start; }
-  .fonts .size { width: 90px; flex: none; }
-  .sample { padding: 10px 12px; background: var(--panel); border: 1px solid var(--outline); border-radius: var(--radius-sm); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .fonthead { align-items: center; gap: 8px; }
-  .fontlist { list-style: none; padding: 0; margin: 10px 0 0; }
-  .fontlist li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--outline); }
-  .fn { flex: 1; min-width: 0; font-size: 1.1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fw { font-size: .85em; }
+  .fonts {
+    align-items: flex-start;
+  }
+  .fonts .size {
+    width: 90px;
+    flex: none;
+  }
+  .sample {
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--outline);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .fonthead {
+    align-items: center;
+    gap: 8px;
+  }
+  .fontlist {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+  }
+  .fontlist li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-top: 1px solid var(--outline);
+  }
+  .fn {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.1em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fw {
+    font-size: 0.85em;
+  }
 
   /* editor */
-  .editor { width: min(1020px, 96vw); }
-  .editor .body { max-height: min(78vh, 760px); overflow: auto; }
-  .head .field { margin-bottom: 8px; }
-  .split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
-  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
-  .grp { margin: 14px 0 6px; font-size: .92em; color: var(--secondary); font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
-  .grp:first-child { margin-top: 0; }
-  .crow { display: grid; grid-template-columns: 32px minmax(0, 1fr) 96px 56px; gap: 8px; align-items: center; padding: 2px 0; }
-  .clabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hex { padding: 3px 6px; font-size: .92em; }
-  .pick { width: 32px; height: 26px; padding: 0; border: 1px solid var(--outline); border-radius: var(--radius-sm); background: none; cursor: pointer; }
-  .rst { visibility: visible; }
-  .rst:disabled { visibility: hidden; }
-  .ansi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
-  .acell { display: grid; grid-template-columns: 32px 76px minmax(0, 1fr); gap: 8px; align-items: center; }
-  .aname { font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .jsonbox { width: 100%; height: 420px; resize: vertical; white-space: pre; tab-size: 2; line-height: 1.45; }
+  .editor {
+    width: min(1020px, 96vw);
+  }
+  .editor .body {
+    max-height: min(78vh, 760px);
+    overflow: auto;
+  }
+  .head .field {
+    margin-bottom: 8px;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .split {
+      grid-template-columns: 1fr;
+    }
+  }
+  .grp {
+    margin: 14px 0 6px;
+    font-size: 0.92em;
+    color: var(--secondary);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .grp:first-child {
+    margin-top: 0;
+  }
+  .crow {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) 96px 56px;
+    gap: 8px;
+    align-items: center;
+    padding: 2px 0;
+  }
+  .clabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hex {
+    padding: 3px 6px;
+    font-size: 0.92em;
+  }
+  .pick {
+    width: 32px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--outline);
+    border-radius: var(--radius-sm);
+    background: none;
+    cursor: pointer;
+  }
+  .rst {
+    visibility: visible;
+  }
+  .rst:disabled {
+    visibility: hidden;
+  }
+  .ansi {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 14px;
+  }
+  .acell {
+    display: grid;
+    grid-template-columns: 32px 76px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+  .aname {
+    font-size: 0.85em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .jsonbox {
+    width: 100%;
+    height: 420px;
+    resize: vertical;
+    white-space: pre;
+    tab-size: 2;
+    line-height: 1.45;
+  }
 
-  .pvwrap { position: sticky; top: 0; }
-  .pvt { font-size: .85em; margin-bottom: 6px; }
-  .pv { display: flex; height: 340px; border: 1px solid var(--pv-outline); border-radius: var(--radius); overflow: hidden; background: var(--pv-window); color: var(--pv-text); font-size: 12px; }
-  .pv-side { flex: none; width: 52px; background: var(--pv-panel); border-right: 1px solid var(--pv-outline); padding: 8px 6px; display: flex; flex-direction: column; gap: 6px; }
-  .pv-side i { display: block; height: 8px; border-radius: 3px; background: var(--pv-surface); }
-  .pv-side i.sel { background: var(--pv-active); }
-  .pv-main { flex: 1; min-width: 0; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-  .pv-h { font-weight: 700; font-size: 14px; }
-  .pv-card { background: var(--pv-surface); border: 1px solid var(--pv-outline); border-radius: 8px; padding: 8px 10px; }
-  .pv-t { font-weight: 600; }
-  .pv-s { color: var(--pv-secondary); }
-  .pv-d { color: var(--pv-dim); font-size: 11px; }
-  .pv-btns { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-  .pv-btn { padding: 2px 9px; border-radius: 5px; border: 1px solid var(--pv-outline); background: var(--pv-hover); }
-  .pv-btn.pri { background: var(--pv-accent); color: var(--pv-onaccent); border-color: var(--pv-accent); }
-  .pv-dots { margin-left: auto; display: flex; gap: 4px; }
-  .pv-dots b { width: 8px; height: 8px; border-radius: 50%; display: block; }
-  .pv-dots .d { background: var(--pv-danger); } .pv-dots .w { background: var(--pv-warning); } .pv-dots .s { background: var(--pv-success); }
-  .pv-term { margin-top: auto; background: var(--pv-tbg); color: var(--pv-tfg); border-radius: 6px; padding: 8px; font-family: var(--font-term); font-size: 11px; display: flex; flex-direction: column; gap: 6px; }
-  .pv-term .g { color: var(--pv-success); } .pv-term .b { color: var(--pv-accent); }
-  .pv-term .sl { background: var(--pv-tsel); }
-  .pv-term .cur { background: var(--pv-tcur); display: inline-block; width: 6px; }
-  .pv-pal { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; }
-  .pv-pal b { height: 10px; border-radius: 2px; display: block; }
+  .pvwrap {
+    position: sticky;
+    top: 0;
+  }
+  .pvt {
+    font-size: 0.85em;
+    margin-bottom: 6px;
+  }
+  .pv {
+    display: flex;
+    height: 340px;
+    border: 1px solid var(--pv-outline);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--pv-window);
+    color: var(--pv-text);
+    font-size: 12px;
+  }
+  .pv-side {
+    flex: none;
+    width: 52px;
+    background: var(--pv-panel);
+    border-right: 1px solid var(--pv-outline);
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pv-side i {
+    display: block;
+    height: 8px;
+    border-radius: 3px;
+    background: var(--pv-surface);
+  }
+  .pv-side i.sel {
+    background: var(--pv-active);
+  }
+  .pv-main {
+    flex: 1;
+    min-width: 0;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pv-h {
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .pv-card {
+    background: var(--pv-surface);
+    border: 1px solid var(--pv-outline);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .pv-t {
+    font-weight: 600;
+  }
+  .pv-s {
+    color: var(--pv-secondary);
+  }
+  .pv-d {
+    color: var(--pv-dim);
+    font-size: 11px;
+  }
+  .pv-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .pv-btn {
+    padding: 2px 9px;
+    border-radius: 5px;
+    border: 1px solid var(--pv-outline);
+    background: var(--pv-hover);
+  }
+  .pv-btn.pri {
+    background: var(--pv-accent);
+    color: var(--pv-onaccent);
+    border-color: var(--pv-accent);
+  }
+  .pv-dots {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+  }
+  .pv-dots b {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: block;
+  }
+  .pv-dots .d {
+    background: var(--pv-danger);
+  }
+  .pv-dots .w {
+    background: var(--pv-warning);
+  }
+  .pv-dots .s {
+    background: var(--pv-success);
+  }
+  .pv-term {
+    margin-top: auto;
+    background: var(--pv-tbg);
+    color: var(--pv-tfg);
+    border-radius: 6px;
+    padding: 8px;
+    font-family: var(--font-term);
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pv-term .g {
+    color: var(--pv-success);
+  }
+  .pv-term .b {
+    color: var(--pv-accent);
+  }
+  .pv-term .sl {
+    background: var(--pv-tsel);
+  }
+  .pv-term .cur {
+    background: var(--pv-tcur);
+    display: inline-block;
+    width: 6px;
+  }
+  .pv-pal {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+  }
+  .pv-pal b {
+    height: 10px;
+    border-radius: 2px;
+    display: block;
+  }
 </style>
