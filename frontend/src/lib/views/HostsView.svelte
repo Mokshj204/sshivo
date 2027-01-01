@@ -483,7 +483,7 @@
         <path d="M28 20h18M28 44h18" />
       </svg>
       <h2>Add your first server</h2>
-      <p>Save a host to connect in one click, or or type <span class="mono">user@host</span> in the box above and press Enter.</p>
+      <p>Save a host to connect in one click, or type <span class="mono">user@host</span> in the box above and press Enter.</p>
       <div class="steps">
         <button class="step" onclick={() => newHost()}><b>New host</b><span>Label, address, user and a key or password</span></button>
         <button class="step" onclick={importConfig}><b>Import ssh config</b><span>Bring hosts over from <span class="mono">~/.ssh/config</span></span></button>
