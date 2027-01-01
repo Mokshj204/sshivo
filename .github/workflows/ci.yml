@@ -25,6 +25,7 @@ jobs:
   lint:
     name: Go format and lint
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -67,6 +68,7 @@ jobs:
           - { os: macos-latest, flags: -race }
           - { os: windows-latest, flags: "" }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     defaults:
       run:
         shell: bash
@@ -81,6 +83,7 @@ jobs:
   frontend:
     name: Frontend format, lint and tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend
@@ -110,6 +113,7 @@ jobs:
           - { os: ubuntu-22.04, tags: webkit2_41 }
           - { os: windows-latest, tags: "" }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     defaults:
       run:
         shell: bash
@@ -125,7 +129,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install Linux libraries
         if: runner.os == 'Linux'
+        timeout-minutes: 8 # package mirrors sometimes stall
         run: |
+          echo 'Acquire::Retries "3"; Acquire::http::Timeout "30"; Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-timeouts
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
       - name: Build
@@ -144,6 +150,7 @@ jobs:
     # Not on pull requests: a newly published problem is not the contributor's fault.
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
