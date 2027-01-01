@@ -68,9 +68,11 @@ jobs:
 
       - name: Package for Windows
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          mkdir -p dist
-          cp build/bin/sshivo.exe "dist/sshivo-$VERSION-windows-amd64.exe"
+          # Inno Setup 6 is part of GitHub's Windows image.
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$($env:VERSION.TrimStart('v'))" build\windows\sshivo.iss
+          exit $LASTEXITCODE
 
       - name: Package for Linux
         if: runner.os == 'Linux'

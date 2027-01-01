@@ -9,9 +9,9 @@ A lightweight SSH client for Windows/macOS/Linux. Go backend + Svelte/TypeScript
 Download the file for your system from the [releases page](https://github.com/Mokshj204/sshivo/releases).
 Every release has a `SHA256SUMS.txt` to check the download against.
 
-**Windows 10/11 (64-bit Intel/AMD)**: run `sshivo-<version>-windows-amd64.exe`. There is no installer. The exe is not
-code-signed, so SmartScreen may warn: choose "More info", then "Run anyway". It needs the WebView2 runtime, which
-Windows 11 already has.
+**Windows 10/11 (64-bit Intel/AMD)**: run `sshivo-<version>-windows-amd64-setup.exe`. It installs for your user without
+admin rights. The installer is not code-signed, so SmartScreen may warn: choose "More info", then "Run anyway". Sshivo
+needs the WebView2 runtime, which Windows 11 already has. Uninstalling keeps your hosts, settings and vault.
 
 **Linux (64-bit Intel/AMD)**: install GTK 3 and WebKitGTK 4.1, then unpack and run. It is built on Ubuntu 22.04, so it
 needs a distribution of about that age or newer.

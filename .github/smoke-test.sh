@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Unpacks the package in dist/, starts the app with a throwaway data folder and
+# Unpacks (or on Windows installs) the package in dist/, starts the app with a throwaway data folder and
 # checks that it stays up and creates its files. For CI machines only: it
 # captures the whole screen into smoke/.
 set -euo pipefail
@@ -20,7 +20,11 @@ case "$RUNNER_OS" in
     bin=$(echo "$work"/*/Sshivo.app/Contents/MacOS/*)
     ;;
   Windows)
-    bin=$(echo dist/*.exe)
+    MSYS_NO_PATHCONV=1 dist/*-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER "/DIR=$(cygpath -w "$work/app")"
+    ls -l "$work/app"
+    cmp THIRD_PARTY_NOTICES.md "$work/app/THIRD_PARTY_NOTICES.txt"
+    cmp LICENSE "$work/app/LICENSE.txt"
+    bin="$work/app/sshivo.exe"
     SSHIVO_HOME=$(cygpath -w "$SSHIVO_HOME")
     ;;
 esac

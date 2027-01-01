@@ -55,11 +55,13 @@ $env:Path += ";$(go env GOPATH)\bin"
 | Frontend type check | `cd frontend; npx svelte-check` (currently 0 errors, ~10 warnings) |
 
 ### Releasing
-`.github/workflows/release.yml` builds Windows (amd64 exe), Linux (amd64 tar.gz, WebKitGTK 4.1) and macOS (universal
+`.github/workflows/release.yml` builds Windows (amd64 installer, Inno Setup 6 script `build/windows/sshivo.iss`), Linux (amd64 tar.gz, WebKitGTK 4.1) and macOS (universal
 zip, ad-hoc signed only), runs the Go tests and launches each package (`.github/smoke-test.sh`). Pushing a
 `release/**` branch is a dry run; pushing a `v*` tag also publishes a GitHub pre-release. For a new version: change
 `appVersion` in `app.go` **and** `info.productVersion` in `wails.json` (the workflow checks they match the tag), add a
 `## x.y.z` section to `CHANGELOG.md` (it becomes the release notes), then tag `vx.y.z`.
+`THIRD_PARTY_NOTICES.md` holds the full licence text of everything shipped (DLLs, linked Go modules on each OS, bundled
+JS) and goes into the release. Update it by hand when a dependency is added, removed or upgraded.
 
 Environment variables:
 - `SSHIVO_HOME` — use this directory for all data. **Always set it to a temp dir when launching the app for tests**

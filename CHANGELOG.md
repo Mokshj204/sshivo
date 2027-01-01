@@ -11,7 +11,7 @@ change without migration.
 
 | System | File |
 |---|---|
-| Windows 10/11, 64-bit Intel/AMD | `sshivo-v0.1.0-windows-amd64.exe` (no installer, just run it) |
+| Windows 10/11, 64-bit Intel/AMD | `sshivo-v0.1.0-windows-amd64-setup.exe` (installer, no admin rights needed) |
 | Linux, 64-bit Intel/AMD | `sshivo-v0.1.0-linux-amd64.tar.gz` (needs GTK 3 and WebKitGTK 4.1) |
 | macOS 13 or later, Apple silicon and Intel | `sshivo-v0.1.0-macos-universal.zip` |
 
