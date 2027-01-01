@@ -10,6 +10,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
 
+	"sshivo/internal/paths"
 	"sshivo/internal/store"
 	"sshivo/internal/themes"
 )
@@ -41,8 +42,15 @@ func (fontServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func main() {
 	app := NewApp()
 
+	title, webviewData := "Sshivo", ""
+	if paths.Dev() {
+		// WebView2 otherwise names its folder after the exe, which is the same
+		// for the installed app.
+		title, webviewData = "Sshivo (dev)", paths.File("webview")
+	}
+
 	err := wails.Run(&options.App{
-		Title:            "Sshivo",
+		Title:            title,
 		Width:            1280,
 		Height:           800,
 		MinWidth:         720,
@@ -59,6 +67,7 @@ func main() {
 		OnShutdown:       app.shutdown,
 		Bind:             []interface{}{app},
 		Windows: &windows.Options{
+			WebviewUserDataPath:  webviewData,
 			WebviewIsTransparent: false,
 			WindowIsTranslucent:  false,
 			Theme:                windows.SystemDefault,

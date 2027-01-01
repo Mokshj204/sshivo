@@ -27,7 +27,11 @@ type State struct {
 }
 
 func (a *App) GetState() State {
-	return State{Data: a.store.Data(), Settings: a.store.Settings(), Vault: a.VaultStatus(), Version: appVersion, DataDir: paths.Root(), Platform: goos()}
+	version := appVersion
+	if paths.Dev() {
+		version += " (dev)"
+	}
+	return State{Data: a.store.Data(), Settings: a.store.Settings(), Vault: a.VaultStatus(), Version: version, DataDir: paths.Root(), Platform: goos()}
 }
 
 func (a *App) SaveSettings(s model.Settings) error {

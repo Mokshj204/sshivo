@@ -43,7 +43,6 @@ var (
 )
 
 const (
-	keyringService = "sshivo"
 	keyringUser    = "vault-key"
 	dekSize        = 32
 	slotPassword   = "password"
@@ -448,11 +447,11 @@ func (v *Vault) Remember(on bool) error {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	if !on {
-		_ = keyring.Delete(keyringService, keyringUser)
+		_ = keyring.Delete(paths.AppID(), keyringUser)
 		return nil
 	}
 	return v.withDEK(func(dek []byte) error {
-		return keyring.Set(keyringService, keyringUser, b64(dek))
+		return keyring.Set(paths.AppID(), keyringUser, b64(dek))
 	})
 }
 
@@ -464,7 +463,7 @@ func (v *Vault) AutoUnlock() bool {
 	if err != nil {
 		return false
 	}
-	s, err := keyring.Get(keyringService, keyringUser)
+	s, err := keyring.Get(paths.AppID(), keyringUser)
 	if err != nil {
 		return false
 	}
@@ -481,7 +480,7 @@ func (v *Vault) Wipe() error {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	v.lockLocked()
-	_ = keyring.Delete(keyringService, keyringUser)
+	_ = keyring.Delete(paths.AppID(), keyringUser)
 	err := os.Remove(v.path)
 	if os.IsNotExist(err) {
 		return nil

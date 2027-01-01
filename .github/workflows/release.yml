@@ -59,7 +59,8 @@ jobs:
         run: |
           go install "github.com/wailsapp/wails/v2/cmd/wails@$WAILS_VERSION"
           (cd frontend && npm ci)
-          "$(go env GOPATH)/bin/wails" build -clean -trimpath -platform "${{ matrix.platform }}" -tags "${{ matrix.tags }}"
+          "$(go env GOPATH)/bin/wails" build -clean -trimpath -platform "${{ matrix.platform }}" -tags "${{ matrix.tags }}" \
+            -ldflags "-X sshivo/internal/paths.channel=release"
 
       - name: Test
         run: |

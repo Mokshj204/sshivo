@@ -1,0 +1,75 @@
+# Contributing to Sshivo
+
+Thanks for helping. Sshivo is still a test build, so bug reports and testing on real servers are as useful as code.
+
+## Reporting a bug
+
+Open an [issue](https://github.com/Mokshj204/sshivo/issues) with:
+
+- your system and the Sshivo version (Settings shows it)
+- what you did, what you expected and what happened
+- the kind of server, if it is about a connection
+
+Remove host names, user names, keys and passwords from logs and screenshots first.
+
+**Security problems:** do not put the details in a public issue. Open one that only says you found a security problem
+and ask for a private way to send the details.
+
+## Before you write code
+
+- For anything bigger than a small fix, open an issue first so we can agree on the approach.
+- [ROADMAP.md](ROADMAP.md) lists what is planned. Mosh is not planned, and sync and mobile apps are not being built yet.
+- [CLAUDE.md](CLAUDE.md) explains the project layout and how the parts work together. It is useful for people too.
+
+## Setting up
+
+You need Go 1.27, Node.js and the Wails command line tool:
+
+    go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
+    wails dev      # live development
+    wails build    # build/bin/
+
+On Linux, also install `libgtk-3-dev` and `libwebkit2gtk-4.1-dev`, and add `-tags webkit2_41` to the Wails commands.
+
+Builds you make yourself are development builds. They keep their data in a separate `sshivo-dev` folder and show
+"(dev)" in the title, so they do not touch an installed Sshivo. They do still use your real `~/.ssh` keys and config.
+
+## Rules for changes
+
+- **No cgo in our own code.** The Windows build must work without a C compiler.
+- **Keep other systems compiling.** Put system-specific code in files for that system, with a fallback for the rest.
+- **Secrets:** never log them or write them to disk unencrypted. Keep them as `[]byte` and wipe them after use.
+- **Per-machine storage:** use `paths.Root()` and `paths.AppID()`, so dev and release data stay apart.
+- **Colours** come from the theme's CSS variables. Do not hard-code them in components.
+- **Do not copy** code, branding or colours from Termius or other closed-source apps.
+- **Generated files:** do not edit `frontend/wailsjs/` by hand. Run `wails generate module` after adding or changing an
+  exported `App` method, and commit the result.
+- **New or upgraded dependencies:** use a licence compatible with Apache-2.0 and update
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) with its full licence text.
+- **Keep the docs true.** If you change behaviour, commands or structure, update README.md and CLAUDE.md as well.
+
+## Before you open a pull request
+
+Build once first (`frontend/dist` must exist), then run:
+
+    go vet ./...
+    go test ./...
+    cd frontend
+    npx svelte-check    # must report 0 errors
+
+These checks do not run automatically on pull requests, so please run them yourself. Format Go code with `gofmt`, and
+add a test when you fix a bug or add logic in `internal/`. There are no frontend tests, so try UI changes by hand.
+
+In the pull request:
+
+- keep it to one topic
+- say what changed and why, and link the issue
+- say what you tested, on which system, and what you could not test
+- add a screenshot for visible UI changes
+
+Releases are made by the maintainer, so leave version numbers and tags alone.
+
+## Licence
+
+Sshivo is licensed under [Apache-2.0](LICENSE). By contributing, you agree that your contribution is under the same
+licence.

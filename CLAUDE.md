@@ -69,7 +69,12 @@ Environment variables:
 - `SSHIVO_NO_HARDEN=1` — skip process hardening (see Security). Use it if a debugger or tool needs access.
 - A `sshivo-data` folder next to the exe switches to portable mode.
 
-Data dir default: `%AppData%\sshivo` (Windows) / user config dir elsewhere. Contents: `data.json` (hosts, groups,
+**Dev and release builds are separate** (`internal/paths/channel.go`). Every local build (`wails build`, `wails dev`) is a
+dev build: data in `%AppData%\sshivo-dev`, its own keyring entry and WebView2 folder, and "(dev)" in the title and
+version. Only the release workflow passes `-ldflags "-X sshivo/internal/paths.channel=release"`, which uses the real
+`sshivo` names. Use `paths.AppID()` for anything new that is stored per machine.
+
+Data dir default: `%AppData%\sshivo`, or `sshivo-dev` for a dev build (Windows) / user config dir elsewhere. Contents: `data.json` (hosts, groups,
 snippets), `settings.json`, `vault.json`, `known_hosts`, `themes\`, `fonts\`, `logs\`, `native\` (unpacked FIDO DLLs).
 
 ## Rules for working here
@@ -100,6 +105,7 @@ sshivo/
 ├── wails.json         Wails project config
 ├── branding/          Logo masters (SVG): symbol, light/dark app icon, symbol on light/dark; renders/ = PNG previews
 ├── LICENSE            Apache-2.0
+├── CONTRIBUTING.md    Rules for outside contributors; keep in line with this file
 ├── CHANGELOG.md       One section per version; source of the GitHub release notes
 ├── .github/           Release workflow and the CI launch test
 ├── ROADMAP.md  README.md  THIRD_PARTY_NOTICES.md  CLAUDE.md
@@ -231,7 +237,7 @@ Dropping files or folders from Explorer onto an SSH pane uploads them to the fol
   password, cloud credentials) is **also** sealed on its own with a labelled AAD, so a JSON dump never holds plaintext.
 - Secrets are `[]byte` and must be wiped after use (`Key.Wipe()`, `secmem.Wipe`). `Vault.Key(id)` returns a
   decrypted **copy**; the caller wipes it.
-- "Remember" stores the DEK in the OS keyring (service `sshivo`, user `vault-key`) for auto-unlock.
+- "Remember" stores the DEK in the OS keyring (service `paths.AppID()`, user `vault-key`) for auto-unlock.
 - Recovery code: 32 random bytes shown as base32 in 4-character groups. `RecoveryFileText` / `ParseRecoveryFile`
   define the `sshivo-recovery.key` text format. Recovering sets a new master password and keeps the recovery slot.
 - Old v1 vaults are rejected with `ErrOldFormat` (no migration, by decision).

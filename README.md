@@ -66,6 +66,13 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 Data lives in `%AppData%\sshivo` on Windows, `~/.config/sshivo` on Linux and `~/Library/Application Support/sshivo` on
 macOS (set `SSHIVO_HOME` to override, or put a `sshivo-data` folder next to the exe for portable mode).
 
+Builds you make yourself are development builds: they use `sshivo-dev` instead of `sshivo` there, so they never touch the
+data of an installed release. To build a release version, add `-ldflags "-X sshivo/internal/paths.channel=release"`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report bugs, set up the project and send changes.
+
 ## License
 
 Sshivo is licensed under the [Apache License 2.0](LICENSE). Third-party components keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -13,7 +13,8 @@ var (
 )
 
 // Root returns the data directory. Order: $SSHIVO_HOME, a "sshivo-data"
-// folder beside the executable (portable mode), then the user config dir.
+// folder beside the executable (portable mode), then the user config dir
+// (see AppID: development builds use their own folder there).
 func Root() string {
 	once.Do(func() {
 		if v := os.Getenv("SSHIVO_HOME"); v != "" {
@@ -29,7 +30,7 @@ func Root() string {
 			if err != nil {
 				base = "."
 			}
-			root = filepath.Join(base, "sshivo")
+			root = filepath.Join(base, AppID())
 		}
 		_ = os.MkdirAll(root, 0o700)
 	})
