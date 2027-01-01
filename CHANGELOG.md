@@ -2,6 +2,10 @@
 
 Each release has one section here; the release workflow uses it as the GitHub release notes.
 
+## Unreleased
+
+- Clearer message when an upload did not finish
+
 ## 0.1.1
 
 Your hosts are now encrypted, SSHivo updates itself, and large uploads survive a lost connection. **This is still a

@@ -62,7 +62,7 @@
           ? 'Upload to '
           : finished
             ? failed.length
-              ? 'Upload finished with problems'
+              ? 'Upload did not finish: '
               : 'Uploaded to '
             : 'Uploading to '}{d.plan.host}
       </b>

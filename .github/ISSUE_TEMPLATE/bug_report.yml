@@ -1,0 +1,64 @@
+name: Something does not work
+description: Report a bug, or something confusing
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing SSHivo! **Please remove host names, user names, keys and passwords from everything you paste.**
+        Found a security problem? Do not describe it here. Just write that you found one, and ask for a private way to send it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      placeholder: |
+        1. Open a host with a jump host
+        2. Split the pane
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your system
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS, Apple silicon
+        - macOS, Intel
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SSHivo version
+      description: You find it at the bottom of Settings.
+      placeholder: 0.1.1
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What is it about?
+      options:
+        - Connecting and signing in
+        - Terminal
+        - Files and uploads
+        - Port forwarding
+        - Vault, keys and passwords
+        - Updates and installing
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: The kind of server, an error message, or a screenshot. Check screenshots for private details first.

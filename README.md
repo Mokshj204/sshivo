@@ -20,6 +20,20 @@
 Terminals, file transfer, port forwarding and an encrypted vault for your keys, in one small app of about 16 MB. It is
 written in Go with a Svelte interface on [Wails](https://wails.io), and uses the system's web view instead of Electron.
 
+<p align="center">
+  <img src="docs/screenshots/terminal.png" alt="Three split terminal panes on one server" width="900">
+</p>
+
+| Your servers, in groups | Files on both sides |
+|---|---|
+| ![Host list with groups and tags](docs/screenshots/hosts.png) | ![File manager with local and remote folders](docs/screenshots/files.png) |
+
+**Drop a file onto a terminal to upload it. If the connection breaks, press Resume:**
+
+![An upload that stops at 64 percent and continues after pressing Resume](docs/screenshots/resume-upload.gif)
+
+<sub>The pictures show made-up servers.</sub>
+
 **Status: test build.** It has not had an independent security review, and the vault format may change without migration.
 
 ## Install
@@ -97,6 +111,12 @@ macOS (set `SSHIVO_HOME` to override, or put a `sshivo-data` folder next to the 
 
 Builds you make yourself are development builds: they use `sshivo-dev` instead of `sshivo` there, so they never touch the
 data of an installed release. To build a release version, add `-ldflags "-X sshivo/internal/paths.channel=release"`.
+
+## Feedback
+
+SSHivo is young, and hearing what does not work for you helps most.
+[Report a problem](https://github.com/Mokshj204/sshivo/issues/new?template=bug_report.yml) or
+[open an issue](https://github.com/Mokshj204/sshivo/issues/new/choose) with an idea or a question.
 
 ## Contributing
 

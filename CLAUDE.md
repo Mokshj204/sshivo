@@ -116,6 +116,7 @@ sshivo/
 ├── api_update.go      Update status, manual check, restart to update, install on quit
 ├── api_themes.go      Theme/font list/get/save/delete/import, open folders
 ├── wails.json         Wails project config
+├── docs/screenshots/  README pictures: the real UI with a fake backend and made-up servers
 ├── branding/          Logo masters (SVG): symbol, light/dark app icon, symbol on light/dark; renders/ = PNG previews
 ├── LICENSE            Apache-2.0
 ├── CONTRIBUTING.md    Rules for outside contributors; keep in line with this file
