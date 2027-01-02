@@ -116,7 +116,10 @@ sshivo/
 ├── api_update.go      Update status, manual check, restart to update, install on quit
 ├── api_themes.go      Theme/font list/get/save/delete/import, open folders
 ├── wails.json         Wails project config
-├── docs/screenshots/  README pictures: the real UI with a fake backend and made-up servers
+├── docs/              User guide (README.md is its index). Update it when something a user sees changes; mark what is
+│                      not released yet with "(from x.y.z)". screenshots/: the real UI, fake backend, made-up servers.
+│                      GitHub Pages serves it at mokshj204.github.io/sshivo (_config.yml: theme, page order); links
+│                      to files outside docs/ must be full URLs
 ├── branding/          Logo masters (SVG): symbol, light/dark app icon, symbol on light/dark; renders/ = PNG previews
 ├── LICENSE            Apache-2.0
 ├── CONTRIBUTING.md    Rules for outside contributors; keep in line with this file

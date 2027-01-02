@@ -8,6 +8,7 @@
   <p>
     <a href="https://github.com/Mokshj204/sshivo/releases">Download</a> ·
     <a href="#install">Install</a> ·
+    <a href="docs/README.md">Guide</a> ·
     <a href="#features">Features</a> ·
     <a href="CHANGELOG.md">Changelog</a> ·
     <a href="CONTRIBUTING.md">Contribute</a>
@@ -61,6 +62,12 @@ Applications. The app is not notarised by Apple, so macOS blocks the first start
 System Settings > Privacy & Security and choose "Open Anyway".
 
 The Linux and macOS builds pass the unit tests and a launch test on GitHub's machines, but nobody has used them by hand yet.
+
+## Guide
+
+New to SSHivo? [Getting started](docs/getting-started.md) takes you to your first connection, and the
+[guide](docs/README.md) covers everything else: files, vault and keys, port forwarding, backups, settings and common problems.
+It is also a [website](https://mokshj204.github.io/sshivo/) with search.
 
 ## Features
 - SSH (password, key, agent, keyboard-interactive), jump hosts, agent forwarding, keepalive, auto-reconnect, startup commands, TOFU host-key checks

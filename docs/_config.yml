@@ -1,0 +1,40 @@
+# The guide as a website: GitHub Pages builds this folder from the main branch.
+# The pages have no front matter, so that they also read well on GitHub; their order is set here.
+title: SSHivo guide
+description: How to use SSHivo, a lightweight SSH client for Windows, macOS and Linux
+url: https://mokshj204.github.io
+baseurl: /sshivo
+remote_theme: just-the-docs/just-the-docs@v0.12.0
+color_scheme: sshivo
+logo: /assets/logo.svg
+search_enabled: true
+heading_anchors: true
+aux_links:
+  Download: https://github.com/Mokshj204/sshivo/releases
+  GitHub: https://github.com/Mokshj204/sshivo
+footer_content: The pictures show made-up servers.
+readme_index:
+  with_frontmatter: true
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }
+  - scope: { path: README.md }
+    values: { title: Home, nav_order: 1 }
+  - scope: { path: getting-started.md }
+    values: { title: Getting started, nav_order: 2 }
+  - scope: { path: hosts.md }
+    values: { title: Hosts, nav_order: 3 }
+  - scope: { path: terminal.md }
+    values: { title: Terminal, nav_order: 4 }
+  - scope: { path: files.md }
+    values: { title: Files, nav_order: 5 }
+  - scope: { path: vault-and-keys.md }
+    values: { title: Vault and keys, nav_order: 6 }
+  - scope: { path: port-forwarding.md }
+    values: { title: Port forwarding, nav_order: 7 }
+  - scope: { path: backup-and-updates.md }
+    values: { title: Backup and updates, nav_order: 8 }
+  - scope: { path: settings.md }
+    values: { title: Look and settings, nav_order: 9 }
+  - scope: { path: troubleshooting.md }
+    values: { title: Problems and fixes, nav_order: 10 }
