@@ -44,7 +44,7 @@ Builds you make yourself are development builds. They keep their data in a separ
 - **Do not forget promises.** Await them, or write `void f()` if you really do not wait. Errors nobody catches are shown to
   the user as a message.
 - **In Go**, check errors, compare them with `errors.Is`/`errors.As`, and do not use type assertions that can panic.
-- **Never trust names from a server.** Write downloads through `os.Root`, as `sftp.go` does, so a hostile server cannot
+- **Never trust names from a server.** Write downloads through `os.Root`, as `download.go` does, so a hostile server cannot
   reach files outside the chosen folder. Read files the user picks with `paths.ReadSmall`.
 - **No warnings.** The checks fail on any. If one is wrong, silence that line only and say why:
   `//nolint:gosec // the reason`.

@@ -189,7 +189,7 @@ for pwsh/powershell/cmd/Git Bash/WSL), `serial`. Optional session logging to `lo
 - `session.go`: shell session with PTY, auto-reconnect with backoff, startup command, agent forwarding.
   States: `connecting | connected | reconnecting | closed | error`.
 - `forward.go` (local/remote/dynamic SOCKS5, pooled connection), `sftp.go` (pooled connection, 3 concurrent
-  transfers; downloads go through `os.Root` because file names come from the server and may be hostile, see
+  transfers; downloads (`download.go`) go through `os.Root` because file names come from the server and may be hostile, see
   `sftp_evil_test.go`), `hostkeys.go` (trust-on-first-use, `known_hosts` in the data dir), `keytool.go`
   (generate/import keys, deploy to `authorized_keys`, test connection), `importconf.go` (`~/.ssh/config` import),
   `sk.go` (FIDO2 `sk-ssh-ed25519` / `sk-ecdsa` signer and key-file import).
@@ -255,10 +255,17 @@ Dropping files or folders from Explorer onto an SSH pane uploads them to the fol
   the link keeps up, so the terminal on the same connection stays usable. `CancelTransfer` removes the part file,
   `StopTransfer` keeps it, `RetryTransfer` resumes and reconnects if needed. `CloseTerm` uses `CloseWhenIdle`, so
   typing `exit` does not stop an upload; closing a pane or tab by hand asks first (`requestCloseTabs`,
-  `requestClosePane`). Downloads cannot be resumed.
+  `requestClosePane`).
+- **Downloads** (`internal/sshx/download.go`): every file goes to a `.part` file next to its target and is renamed when
+  complete. The part is kept for files from 8 MB; its hash covers the server, path, size and time. `Retry`, `Stop` and
+  `Cancel` work as for uploads. An early end of file is checked with the server (`endedEarly`), because the SFTP library
+  can report a lost connection that way. `DownloadConflicts` asks before replacing. The Download button in `TermTab`
+  (`openPaneFiles`, `SftpOpenTerm`) opens a file tab in the shell's folder, also for quick connections.
 - **Replacing files**: `DropConflicts` / `UploadConflicts` list what already exists, and the UI asks before overwriting.
 - **scp command**: `Env.ScpCommand` only *builds* the equivalent `scp` line for the user to see/copy (adds `-r` for
   folders, `-P`, `-i`, `-J`; double-quoted on Windows). SSHivo never runs it; the upload itself is SFTP.
+  `ScpDownloadCommand` does the same for downloads and refuses names that a shell could run (`safeInCommand`), because
+  they come from the server.
 - `DropCard` closes 6 s after a fully successful upload; the Cancel button stops the transfers.
 
 ### Vault (`internal/vault`, file `vault.json`)

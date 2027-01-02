@@ -2,6 +2,18 @@
 
 Each release has one section here; the release workflow uses it as the GitHub release notes.
 
+## Unreleased
+
+- **Resumable downloads:** downloads of 8 MB and more continue after a lost connection, with the Resume button or by
+  downloading the same file again
+- **Download button** above SSH terminals: opens the server's files in the folder you are in
+- SSHivo asks before a download replaces files on your computer, and the old file stays intact until the new one is
+  complete
+- Right-click files on a server to copy the matching `scp` command. For servers without SFTP, the error message shows a
+  command that may still work
+- Fixed: a small file could be cut short without an error when the connection was lost
+- Fixed: downloading a link to a file or folder saved nothing
+
 ## 0.1.0
 
 First public release. **This is a test build:** keep a backup, which the Export button makes easy, and expect the vault

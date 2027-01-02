@@ -37,6 +37,8 @@ export interface Backend {
   StopTransfer(id: string): Promise<void>
   RetryTransfer(id: string, sftpID: string): Promise<void>
   UploadConflicts(id: string, locals: string[], dir: string): Promise<string[] | null>
+  DownloadConflicts(remotes: string[], dir: string): Promise<string[] | null>
+  DownloadCommand(id: string, remotes: string[], folders: boolean, dir: string): Promise<string>
   DropConflicts(termID: string, paths: string[], dest: string): Promise<string[] | null>
   ChangeVaultPassword(oldPw: string, newPw: string): Promise<void>
   CheckHosts(): Promise<Record<string, HostIssue[]> | null>
@@ -123,6 +125,7 @@ export interface Backend {
   SftpList(id: string, dir: string): Promise<FileEntry[] | null>
   SftpMkdir(id: string, p: string): Promise<void>
   SftpOpen(hostID: string): Promise<Record<string, string>>
+  SftpOpenTerm(termID: string): Promise<Record<string, string>>
   SftpReadText(id: string, p: string): Promise<string>
   SftpRealPath(id: string, p: string): Promise<string>
   SftpRename(id: string, from: string, to: string): Promise<void>

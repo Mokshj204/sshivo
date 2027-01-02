@@ -1,11 +1,14 @@
 <script lang="ts">
   import PaneTree from './PaneTree.svelte'
-  import { app, leaves, requestClosePane, sendToTerminal, splitPane } from './store.svelte'
+  import { app, leaves, openPaneFiles, requestClosePane, sendToTerminal, splitPane } from './store.svelte'
   import type { TermTab } from './types'
 
   let { tab, visible }: { tab: TermTab; visible: boolean } = $props()
   let snipMenu = $state(false)
   const count = $derived(leaves(tab.root).length)
+  const remote = $derived(
+    ['ssh', 'quick'].includes(leaves(tab.root).find((l) => l.id === tab.focused)?.spec.kind ?? ''),
+  )
   const status = $derived(app.termStates[tab.focused] ?? '')
 
   function runSnippet(cmd: string) {
@@ -46,6 +49,16 @@
           </div>
         {/if}
       </div>
+    {/if}
+    {#if remote}
+      <button
+        class="btn sm ghost"
+        onclick={() => openPaneFiles(tab)}
+        disabled={status !== 'connected'}
+        title="Show the files in this terminal's folder, to download them"
+      >
+        ⤓ Download
+      </button>
     {/if}
     {#if count > 1}
       <button

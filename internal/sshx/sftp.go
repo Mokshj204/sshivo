@@ -61,7 +61,7 @@ type xfer struct {
 	cancel context.CancelFunc // guarded by SFTPService.mu
 
 	host    model.Host           // to connect again when resuming
-	sent    map[string]fileStamp // files of an upload that arrived; only its own goroutine uses it
+	sent    map[string]fileStamp // files that arrived completely; only its own goroutine uses it
 	discard atomic.Bool          // the user cancelled: do not keep the unfinished file
 }
 
@@ -110,7 +110,7 @@ func (s *SFTPService) Open(ctx context.Context, id string, h model.Host) (string
 	cl, err := sftp.NewClient(conn.Client, sftp.UseConcurrentWrites(true), sftp.MaxConcurrentRequestsPerFile(64))
 	if err != nil {
 		conn.Close()
-		return "", fmt.Errorf("the server did not start an SFTP subsystem: %w", err)
+		return "", fmt.Errorf("this server has no file transfer (SFTP): %w. The older scp may still work from a terminal on this computer: %s", err, s.env.scpLegacyExample(h))
 	}
 	s.mu.Lock()
 	if old := s.sess[id]; old != nil {
@@ -145,6 +145,17 @@ func (s *SFTPService) get(id string) (*sftp.Client, error) {
 		return nil, errors.New("the SFTP connection is closed")
 	}
 	return ss.client, nil
+}
+
+// Host is the server an open SFTP connection belongs to.
+func (s *SFTPService) Host(id string) (model.Host, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	ss := s.sess[id]
+	if ss == nil {
+		return model.Host{}, errors.New("the SFTP connection is closed")
+	}
+	return ss.host, nil
 }
 
 // Has reports whether an SFTP connection with this id is open.
@@ -407,10 +418,10 @@ func (s *SFTPService) run(ctx context.Context, x *xfer) {
 	s.emit(x)
 }
 
-// CancelTransfer stops a transfer for good: an unfinished upload is removed from the server.
+// CancelTransfer stops a transfer for good: the unfinished file is removed.
 func (s *SFTPService) CancelTransfer(id string) { s.stop(id, true) }
 
-// StopTransfer stops a transfer but keeps what was uploaded, so that it can be resumed.
+// StopTransfer stops a transfer but keeps what has arrived, so that it can be resumed.
 func (s *SFTPService) StopTransfer(id string) { s.stop(id, false) }
 
 func (s *SFTPService) stop(id string, discard bool) {
@@ -509,74 +520,4 @@ func (s *SFTPService) copyProgress(ctx context.Context, x *xfer, dst io.Writer, 
 			return err
 		}
 	}
-}
-
-func (s *SFTPService) runDownload(ctx context.Context, x *xfer) error {
-	cl, err := s.get(x.t.SftpID)
-	if err != nil {
-		return err
-	}
-	var total int64
-	w := cl.Walk(x.t.Source)
-	for w.Step() {
-		if w.Err() == nil && !w.Stat().IsDir() {
-			total += w.Stat().Size()
-		}
-	}
-	x.update(func(t *Transfer) { t.Total = total })
-
-	// File names come from the server, which may be hostile: on Windows even "..\\..\\x" is a single
-	// name to it. Everything is written through root, which refuses to leave the chosen folder.
-	parent := filepath.Dir(x.t.Target)
-	if err := os.MkdirAll(parent, 0o755); err != nil { //nolint:gosec // the user's own folder, normal permissions
-		return err
-	}
-	root, err := os.OpenRoot(parent)
-	if err != nil {
-		return err
-	}
-	defer root.Close()
-
-	w = cl.Walk(x.t.Source)
-	for w.Step() {
-		if err := w.Err(); err != nil {
-			return err
-		}
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		rel := strings.TrimPrefix(strings.TrimPrefix(w.Path(), x.t.Source), "/")
-		local := filepath.Join(filepath.Base(x.t.Target), filepath.FromSlash(rel))
-		if w.Stat().IsDir() {
-			if err := root.MkdirAll(local, 0o755); err != nil {
-				return err
-			}
-			continue
-		}
-		if !w.Stat().Mode().IsRegular() {
-			continue
-		}
-		if err := root.MkdirAll(filepath.Dir(local), 0o755); err != nil {
-			return err
-		}
-		in, err := cl.Open(w.Path())
-		if err != nil {
-			return err
-		}
-		out, err := root.Create(local)
-		if err != nil {
-			in.Close()
-			return err
-		}
-		err = s.copyProgress(ctx, x, out, in)
-		in.Close()
-		if cerr := out.Close(); err == nil {
-			err = cerr // a full disk may only show up here
-		}
-		if err != nil {
-			_ = root.Remove(local)
-			return err
-		}
-	}
-	return nil
 }

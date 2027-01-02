@@ -12,6 +12,8 @@ import {
   leaves,
   libraryLocked,
   moveTab,
+  openPaneFiles,
+  confirmReplace,
   openHost,
   openQuick,
   requestVault,
@@ -237,4 +239,27 @@ test('quick connect opens the vault first, because the trusted keys are in it', 
   app.vault.unlocked = true
   vaultDialogClosed()
   await vi.waitFor(() => expect(app.tabs).toHaveLength(1))
+})
+
+test('the files of a terminal open for that terminal, and only over SSH', () => {
+  openQuick('me@srv')
+  const t = tab()
+  openPaneFiles(t) // not connected yet
+  expect(app.tabs).toHaveLength(1)
+  termIds.set(ids(t)[0], 'T')
+  openPaneFiles(t)
+  expect(app.tabs[1]).toMatchObject({ kind: 'sftp', hostId: '', termId: 'T' })
+  openHost({ id: 'h1', label: 'web', kind: 'ssh', color: '' } as Host)
+  termIds.set(ids(tab(2))[0], 'U')
+  openPaneFiles(tab(2))
+  expect(app.tabs[3]).toMatchObject({ kind: 'sftp', hostId: 'h1', termId: 'U' })
+})
+
+test('replacing files says where they are', async () => {
+  const done = confirmReplace(['a.txt'], 'on this computer')
+  await vi.waitFor(() => expect(app.dialog).not.toBeNull())
+  expect(app.dialog).toMatchObject({ title: 'Replace it on this computer?' })
+  await answer(false)
+  expect(await done).toBe(false)
+  expect(await confirmReplace([])).toBe(true)
 })

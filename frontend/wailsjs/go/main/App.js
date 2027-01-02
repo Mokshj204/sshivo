@@ -78,6 +78,14 @@ export function DeployKey(arg1, arg2) {
   return window['go']['main']['App']['DeployKey'](arg1, arg2);
 }
 
+export function DownloadCommand(arg1, arg2, arg3, arg4) {
+  return window['go']['main']['App']['DownloadCommand'](arg1, arg2, arg3, arg4);
+}
+
+export function DownloadConflicts(arg1, arg2) {
+  return window['go']['main']['App']['DownloadConflicts'](arg1, arg2);
+}
+
 export function DropConflicts(arg1, arg2, arg3) {
   return window['go']['main']['App']['DropConflicts'](arg1, arg2, arg3);
 }
@@ -388,6 +396,10 @@ export function SftpMkdir(arg1, arg2) {
 
 export function SftpOpen(arg1) {
   return window['go']['main']['App']['SftpOpen'](arg1);
+}
+
+export function SftpOpenTerm(arg1) {
+  return window['go']['main']['App']['SftpOpenTerm'](arg1);
 }
 
 export function SftpReadText(arg1, arg2) {

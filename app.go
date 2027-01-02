@@ -111,7 +111,7 @@ func (a *App) beforeClose(ctx context.Context) bool {
 	}
 	message := what + " still open. Quit and close all connections?"
 	if a.sftp.Active() > 0 {
-		message = "Files are still being transferred. Quit and stop the transfers?\n\nUploading a large file again later continues where it stopped."
+		message = "Files are still being transferred. Quit and stop the transfers?\n\nStarting a large file again later continues where it stopped."
 	}
 	// Windows shows its own Yes/No buttons for a question and returns "Yes"/"No",
 	// ignoring custom labels, so answer in those terms.

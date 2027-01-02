@@ -31,6 +31,28 @@ func (a *App) SftpOpen(hostID string) (map[string]string, error) {
 	return map[string]string{"id": id, "home": home}, nil
 }
 
+// SftpOpenTerm opens the files of the server a terminal is connected to, over the same connection, so
+// there is no new login. dir is the folder the shell is in; source says how sure that is (see DropPlan).
+func (a *App) SftpOpenTerm(termID string) (map[string]string, error) {
+	a.touch()
+	t, sess, err := a.sshTerm(termID)
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := contextWithMinute(a)
+	defer cancel()
+	id := "sftp-" + termID + "-" + strings.ReplaceAll(a.newID(), "-", "")
+	home, err := a.sftp.Open(ctx, id, t.host)
+	if err != nil {
+		return nil, err
+	}
+	dir, source, ok := sess.Cwd(ctx)
+	if !ok {
+		dir, source = home, "home"
+	}
+	return map[string]string{"id": id, "home": home, "dir": dir, "source": source}, nil
+}
+
 func (a *App) SftpClose(id string) { a.sftp.Close(id) }
 func (a *App) SftpList(id, dir string) ([]sshx.FileEntry, error) {
 	a.touch()
@@ -57,13 +79,27 @@ func (a *App) UploadConflicts(id string, locals []string, dir string) ([]string,
 	return a.sftp.Existing(id, locals, dir)
 }
 
-// CancelTransfer stops a transfer and removes an unfinished upload from the server.
+// DownloadConflicts returns the names that already exist in the folder on this computer.
+func (a *App) DownloadConflicts(remotes []string, dir string) ([]string, error) {
+	return sshx.ExistingLocal(remotes, dir)
+}
+
+// DownloadCommand is the scp command that would do the same download, for the user to copy.
+func (a *App) DownloadCommand(id string, remotes []string, folders bool, dir string) (string, error) {
+	h, err := a.sftp.Host(id)
+	if err != nil {
+		return "", err
+	}
+	return a.env.ScpDownloadCommand(h, remotes, folders, dir)
+}
+
+// CancelTransfer stops a transfer and removes the unfinished file.
 func (a *App) CancelTransfer(id string) { a.sftp.CancelTransfer(id) }
 
-// StopTransfer stops an upload but keeps the unfinished file, so that it can be resumed.
+// StopTransfer stops a transfer but keeps the unfinished file, so that it can be resumed.
 func (a *App) StopTransfer(id string) { a.sftp.StopTransfer(id) }
 
-// RetryTransfer resumes a failed or stopped upload on the given SFTP connection, connecting again if needed.
+// RetryTransfer resumes a failed or stopped transfer on the given SFTP connection, connecting again if needed.
 func (a *App) RetryTransfer(id, sftpID string) error {
 	a.touch()
 	ctx, cancel := contextWithMinute(a)

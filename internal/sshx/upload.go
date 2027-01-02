@@ -330,7 +330,7 @@ func (s *SFTPService) unclaim(part string) {
 	s.mu.Unlock()
 }
 
-// Retry runs a failed or stopped upload again; large files continue where they stopped. sftpID is the
+// Retry runs a failed or stopped transfer again; large files continue where they stopped. sftpID is the
 // connection to use; if it is gone, it is opened again.
 func (s *SFTPService) Retry(ctx context.Context, id, sftpID string) error {
 	s.mu.Lock()
@@ -339,9 +339,6 @@ func (s *SFTPService) Retry(ctx context.Context, id, sftpID string) error {
 	if x == nil {
 		return errors.New("that transfer is no longer in the list")
 	}
-	if x.snapshot().Direction != "upload" {
-		return errors.New("only uploads can be resumed")
-	}
 	if !s.alive(sftpID) {
 		if _, err := s.Open(ctx, sftpID, x.host); err != nil {
 			return err
@@ -349,7 +346,7 @@ func (s *SFTPService) Retry(ctx context.Context, id, sftpID string) error {
 	}
 	ctx, ok := s.requeue(x, sftpID)
 	if !ok {
-		return errors.New("that upload is already running")
+		return errors.New("that transfer is already running")
 	}
 	s.emit(x)
 	go s.run(ctx, x)

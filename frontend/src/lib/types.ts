@@ -323,7 +323,8 @@ export interface SftpTab {
   kind: 'sftp'
   title: string
   color: string
-  hostId: string
+  hostId: string // empty for a quick connection, which is not saved
+  termId?: string // opened from this terminal: start in its folder
 }
 
 export type Tab = TermTab | SftpTab

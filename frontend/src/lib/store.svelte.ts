@@ -242,6 +242,15 @@ export function openSftp(h: Host) {
   addTab({ id: uid(), kind: 'sftp', title: h.label + ' · files', color: h.color, hostId: h.id })
 }
 
+/** Opens the files of the server the focused pane is connected to, in the folder its shell is in. */
+export function openPaneFiles(tab: TermTab) {
+  const termId = termIds.get(tab.focused)
+  const spec = leaves(tab.root).find((l) => l.id === tab.focused)?.spec
+  if (!termId || (spec?.kind !== 'ssh' && spec?.kind !== 'quick')) return
+  const hostId = spec.kind === 'ssh' ? spec.hostId : ''
+  addTab({ id: uid(), kind: 'sftp', title: tab.title + ' · files', color: tab.color, hostId, termId })
+}
+
 export function closeTab(id: string) {
   const i = app.tabs.findIndex((t) => t.id === id)
   if (i < 0) return
@@ -275,7 +284,7 @@ async function stopTransfers(list: Transfer[]): Promise<boolean> {
   const what = list.length === 1 ? `"${list[0].name}" is` : `${list.length} items are`
   const ok = await confirmDialog(
     'Stop the transfer?',
-    `${what} still being transferred. Closing this stops it. Uploading a large file again later continues where it stopped.`,
+    `${what} still being transferred. Closing this stops it. Starting a large file again later continues where it stopped.`,
     'Stop and close',
     true,
   )
@@ -283,12 +292,12 @@ async function stopTransfers(list: Transfer[]): Promise<boolean> {
   return ok
 }
 
-/** Asks before files on the server are replaced. Resolves to true when it is fine to go on. */
-export async function confirmReplace(names: string[] | null): Promise<boolean> {
+/** Asks before files are replaced. Resolves to true when it is fine to go on. */
+export async function confirmReplace(names: string[] | null, where = 'on the server'): Promise<boolean> {
   if (!names?.length) return true
   const list = names.slice(0, 5).join(', ') + (names.length > 5 ? ` and ${names.length - 5} more` : '')
   return confirmDialog(
-    names.length === 1 ? 'Replace it on the server?' : `Replace ${names.length} items on the server?`,
+    names.length === 1 ? `Replace it ${where}?` : `Replace ${names.length} items ${where}?`,
     `Already there: ${list}. Files with the same name are overwritten; in folders, other files stay.`,
     'Replace',
     true,

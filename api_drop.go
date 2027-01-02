@@ -29,7 +29,7 @@ func (a *App) sshTerm(termID string) (*term, *sshx.Session, error) {
 	}
 	sess, ok := t.t.(*sshx.Session)
 	if t.kind != "ssh" || !ok {
-		return nil, nil, errors.New("files can only be dropped onto an SSH terminal")
+		return nil, nil, errors.New("this only works in an SSH terminal")
 	}
 	return t, sess, nil
 }

@@ -221,14 +221,15 @@
   async function connect() {
     conn = 'connecting'
     connError = ''
-    const prev = panes.remote.cwd
+    const first = !sids.length
     const oldId = sid
     unsubClosed?.()
     unsubClosed = null
     if (oldId) api.SftpClose(oldId).catch(() => {})
     sid = ''
     try {
-      const r = await api.SftpOpen(tab.hostId)
+      const fromTerm = tab.termId && (first || !tab.hostId)
+      const r = await (fromTerm ? api.SftpOpenTerm(tab.termId ?? '') : api.SftpOpen(tab.hostId))
       if (destroyed) {
         api.SftpClose(r.id).catch(() => {})
         return
@@ -241,7 +242,15 @@
         if (!destroyed) conn = 'lost'
       })
       conn = 'ready'
-      if (!(prev && (await load('remote', prev)))) await load('remote', home)
+      const start = panes.remote.cwd || r.dir
+      if (!(start && (await load('remote', start)))) await load('remote', home)
+      if (fromTerm && first && r.source !== 'session')
+        toast(
+          r.source === 'home'
+            ? 'The server does not show which folder the terminal is in, so this is the home folder.'
+            : 'This folder was found on the same connection, but it may belong to another pane.',
+          'info',
+        )
     } catch (e) {
       conn = 'error'
       connError = errText(e)
@@ -576,7 +585,7 @@
 
   // ---------- transfers ----------
 
-  /** Continues an upload that failed, reconnecting first when that is why it failed. */
+  /** Continues a transfer that failed, reconnecting first when that is why it failed. */
   async function resume(t: Transfer) {
     try {
       if (conn !== 'ready') await connect()
@@ -593,7 +602,10 @@
       if (from === 'local') {
         if (!(await confirmReplace(await api.UploadConflicts(sid, paths, dir)))) return
         await api.SftpUpload(sid, paths, dir)
-      } else await api.SftpDownload(sid, paths, dir)
+      } else {
+        if (!(await confirmReplace(await api.DownloadConflicts(paths, dir), 'on this computer'))) return
+        await api.SftpDownload(sid, paths, dir)
+      }
       transfersOpen = true
       toast(
         `${from === 'local' ? 'Uploading' : 'Downloading'} ${paths.length} item${paths.length === 1 ? '' : 's'}`,
@@ -637,6 +649,22 @@
           list.map((e) => e.path),
           dir,
         )
+    } catch (e) {
+      toast(errText(e), 'error')
+    }
+  }
+
+  async function copyScp() {
+    const list = selectedEntries('remote')
+    try {
+      const cmd = await api.DownloadCommand(
+        sid,
+        list.map((e) => e.path),
+        list.some((e) => e.isDir),
+        panes.local.cwd,
+      )
+      await api.ClipboardSet(cmd)
+      toast('scp command copied. Run it in a terminal on this computer.', 'ok')
     } catch (e) {
       toast(errText(e), 'error')
     }
@@ -740,6 +768,7 @@
       else {
         out.push({ label: 'Download to local folder', run: downloadSelected })
         out.push({ label: 'Download to…', run: pickDownload })
+        out.push({ label: 'Copy scp command', run: copyScp })
       }
       out.push('-')
     }
@@ -1039,7 +1068,7 @@
             </span>
             {#if t.state === 'queued' || t.state === 'running'}
               <button class="btn sm" onclick={() => api.CancelTransfer(t.id)}>Cancel</button>
-            {:else if t.direction === 'upload' && (t.state === 'error' || t.state === 'cancelled')}
+            {:else if t.state === 'error' || t.state === 'cancelled'}
               <button class="btn sm" onclick={() => resume(t)}>Resume</button>
             {:else}
               <span class="cancelslot"></span>
